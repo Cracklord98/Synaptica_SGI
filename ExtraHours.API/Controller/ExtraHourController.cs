@@ -14,7 +14,7 @@ namespace ExtraHours.API.Controller
         private readonly IEmployeeService _employeeService;
         private readonly IExtraHourCalculationService _calculationService;
 
-        public ExtraHourController(IExtraHourService extraHourService, IEmployeeService employeeService, IExtraHourCalculationService calculationService) 
+        public ExtraHourController(IExtraHourService extraHourService, IEmployeeService employeeService, IExtraHourCalculationService calculationService)
         {
             _extraHourService = extraHourService;
             _employeeService = employeeService;
@@ -101,7 +101,7 @@ namespace ExtraHours.API.Controller
                             nocturnal = extraHour.nocturnal,
                             diurnalHoliday = extraHour.diurnalHoliday,
                             nocturnalHoliday = extraHour.nocturnalHoliday,
-                            extrasHours = extraHour.extraHours,
+                            extrasHours = extraHour.extraHours, // mantener el nombre esperado por el frontend
                             date = extraHour.date.ToString("yyyy-MM-dd"),
                             startTime = extraHour.startTime,
                             endTime = extraHour.endTime,
@@ -458,7 +458,7 @@ namespace ExtraHours.API.Controller
 
         }
 
-      
+
     }
 
     public class ExtraHourCalculationRequest

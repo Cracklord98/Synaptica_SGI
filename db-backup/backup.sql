@@ -294,14 +294,14 @@ COPY public.users (id, email, name, password, role, username) FROM stdin;
 123541	isabel.pineda@example.com	Isabel Pineda Salcedo	$2a$11$bfIDtLD1BZlpvmoyt25eH.oqIRE1pKaIuXL3VPTgUFVqGP6ENsLNK	empleado	isabel_pineda
 123495	antonio.salcedo@example.com	Antonio Salcedo López	$2a$11$bfIDtLD1BZlpvmoyt25eH.oqIRE1pKaIuXL3VPTgUFVqGP6ENsLNK	empleado	antonio_salcedo
 123525	anapaula.montoya@example.com	Ana Paula Montoya Estrada	$2a$11$bfIDtLD1BZlpvmoyt25eH.oqIRE1pKaIuXL3VPTgUFVqGP6ENsLNK	empleado	anapaula_montoya
-123456	jagallob@eafit.edu.co	Ana María García López	$2a$11$tczvVYybkPoXrWWSb1tXD.GtN/rLAPjDlNYmB1P7m3EUsLMTcUkNO	empleado	ana_garcia
+123456	jagallob@eafit.edu.co	Ana María García López	$2a$11$bfIDtLD1BZlpvmoyt25eH.oqIRE1pKaIuXL3VPTgUFVqGP6ENsLNK	empleado	ana_garcia
 123643	lina.morales@example.com	Lina Morales Díaz	$2a$11$bfIDtLD1BZlpvmoyt25eH.oqIRE1pKaIuXL3VPTgUFVqGP6ENsLNK	empleado	lina_morales
 123529	julio.calderon@example.com	Julio Calderón Pineda	$2a$11$bfIDtLD1BZlpvmoyt25eH.oqIRE1pKaIuXL3VPTgUFVqGP6ENsLNK	empleado	julio_calderon
-654321	juan.peréz@empresa.com	Juan Peréz	$2a$11$.GDnP3HMrFBlqVaae0icPemnm4ILWSGOGrL8.bNDRs9k93TyaVN2.	empleado	juan.peréz
-123462	miguel.torres@example.com	Miguel Ángel Torres Jiménez	$2a$11$d90xNNYtc5Hj22bf5L/Js.y3O8XTNxjl/ThO0yIbp4dr.pCt5SaIW	empleado	miguel_torres
-2	laura.gomez@example.com	Laura Patricia Gómez Torres	$2a$11$1QOaFBTiLbleZPim1cmdDucYuN4AOV/8IlDd14O21JqBq3M/k7iSK	superusuario	laura_gomez
+654321	juan.peréz@empresa.com	Juan Peréz	$2a$11$bfIDtLD1BZlpvmoyt25eH.oqIRE1pKaIuXL3VPTgUFVqGP6ENsLNK	empleado	juan.peréz
+123462	miguel.torres@example.com	Miguel Ángel Torres Jiménez	$2a$11$bfIDtLD1BZlpvmoyt25eH.oqIRE1pKaIuXL3VPTgUFVqGP6ENsLNK	empleado	miguel_torres
+2	laura.gomez@example.com	Laura Patricia Gómez Torres	$2a$11$bfIDtLD1BZlpvmoyt25eH.oqIRE1pKaIuXL3VPTgUFVqGP6ENsLNK	superusuario	laura_gomez
 1	jaialgallo@gmail.com	Carlos Miguel Pérez Sánchez	$2a$11$bfIDtLD1BZlpvmoyt25eH.oqIRE1pKaIuXL3VPTgUFVqGP6ENsLNK	manager	carlos_perez
-12349	jose.miguel.ospina.@empresa.com	Jose Miguel Ospina 	$2a$11$3svdu7h1LR59PDZcif3wbeijWVd54Pp82RtLr.psKThPHZKt0s7TS	empleado	jose.miguel.ospina.
+12349	jose.miguel.ospina.@empresa.com	Jose Miguel Ospina 	$2a$11$bfIDtLD1BZlpvmoyt25eH.oqIRE1pKaIuXL3VPTgUFVqGP6ENsLNK	empleado	jose.miguel.ospina.
 \.
 
 

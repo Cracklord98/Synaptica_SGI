@@ -130,7 +130,7 @@ try
             else
             {
                 // En producción, más permisivo
-                policy.WithOrigins("https://gestor-horas-extra.vercel.app", "http://localhost:5173")
+                policy.WithOrigins("https://gestor-horas-extra.vercel.app", "https://supercoders-extrahours-ui.onrender.com", "http://localhost:5173")
                       .AllowAnyHeader()
                       .AllowAnyMethod()
                       .AllowCredentials();

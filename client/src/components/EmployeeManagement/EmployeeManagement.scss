@@ -43,6 +43,7 @@ $shadow-color: rgba(0, 0, 0, 0.1);
       width: 90%;
       max-width: 1200px;
       margin: 0 auto;
+      box-shadow: 0 2px 12px rgba(22, 22, 43, 0.795);
 
       .form-column {
         flex: 1;
@@ -63,6 +64,7 @@ $shadow-color: rgba(0, 0, 0, 0.1);
     width: 100%;
     max-width: 900px;
     margin: 0 auto;
+    box-shadow: 0 2px 12px rgba(22, 22, 43, 0.795);
 
     .ant-form-item {
       max-width: 100%;

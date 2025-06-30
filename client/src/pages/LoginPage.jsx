@@ -1,23 +1,31 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Form, Input, Button, message } from "antd";
+import { Form, Input, Button, message, Typography, Divider } from "antd";
 import { useAuth } from "../utils/useAuth";
 import { UserService } from "../services/UserService";
-import "./LoginPage.scss";
 import { jwtDecode } from "jwt-decode";
+import {
+  LockOutlined,
+  MailOutlined,
+  EyeInvisibleOutlined,
+  EyeTwoTone,
+} from "@ant-design/icons";
+import "./LoginPage.scss";
+
+const { Title, Text } = Typography;
 
 const Login = () => {
   const [loading, setLoading] = useState(false);
+  const [form] = Form.useForm();
   const navigate = useNavigate();
   const { login } = useAuth();
+  const [errorMsg, setErrorMsg] = useState("");
 
   const handleLogin = async (values) => {
     setLoading(true);
-
+    setErrorMsg("");
     try {
       const data = await UserService.login(values.email, values.password);
-      console.log("Respuesta del backend:", data);
-
       const { token } = data;
       const decodedToken = jwtDecode(token);
 
@@ -26,49 +34,61 @@ const Login = () => {
         navigate("/menu");
         message.success(`Bienvenid@ ${decodedToken.unique_name}`);
       } else {
-        message.error("No se pudo determinar el rol del usuario");
+        setErrorMsg("No se pudo determinar el rol del usuario");
       }
     } catch (error) {
-      message.error("Usuario o contraseña incorrectos");
+      setErrorMsg("Usuario o contraseña incorrectos");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div id="login-page">
-      <div id="login-background"></div>
-      <div className="login-container">
+    <div className="login-container">
+      <div className="login-card">
+        <div className="login-header">
+          {/* <img src={Logo} alt="Logo Amadeus" className="logo" /> */}
+          <Title level={2} className="welcome-title">
+            Bienvenid@
+          </Title>
+          <Text type="secondary" className="welcome-subtitle">
+            Accede a tu cuenta corporativa para gestionar tus horas extra
+          </Text>
+        </div>
+
+        <Divider className="divider" />
+
         <Form
+          form={form}
           name="login-form"
           onFinish={handleLogin}
           layout="vertical"
           className="login-form"
+          initialValues={{ remember: true }}
         >
-         <div className="login-header">
-  <img 
-    src="/src/assets/images/amadeus.png"
-    alt="Logo" 
-    className="login-logo" 
-  />
-  <h2>Inicia sesión</h2>
-</div>
-          
           <Form.Item
-            label="Correo Electrónico"
             name="email"
             rules={[
               {
                 required: true,
                 message: "Por favor ingrese su correo electrónico",
               },
+              {
+                type: "email",
+                message: "Ingrese un correo electrónico válido",
+              },
             ]}
           >
-            <Input placeholder="example@mail.com" />
+            <Input
+              prefix={<MailOutlined />}
+              placeholder="correo@empresa.com"
+              size="large"
+              className="form-input"
+              autoComplete="username"
+            />
           </Form.Item>
-          
+
           <Form.Item
-            label="Contraseña"
             name="password"
             rules={[
               {
@@ -77,19 +97,43 @@ const Login = () => {
               },
             ]}
           >
-            <Input.Password placeholder="Contraseña" />
+            <Input.Password
+              prefix={<LockOutlined />}
+              placeholder="Contraseña"
+              size="large"
+              className="form-input"
+              iconRender={(visible) =>
+                visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
+              }
+              autoComplete="current-password"
+            />
           </Form.Item>
-          
+
+          {errorMsg && (
+            <div className="login-error-message">
+              <Text type="danger">{errorMsg}</Text>
+            </div>
+          )}
+
           <Form.Item>
             <Button
               type="primary"
               htmlType="submit"
               loading={loading}
               block
+              size="large"
+              className="login-button"
             >
               Iniciar Sesión
             </Button>
           </Form.Item>
+
+          <div className="login-footer">
+            <Text className="footer-text">
+              ¿Problemas para ingresar?{" "}
+              <a href="mailto:soporte@empresa.com">Contacta al soporte</a>
+            </Text>
+          </div>
         </Form>
       </div>
     </div>

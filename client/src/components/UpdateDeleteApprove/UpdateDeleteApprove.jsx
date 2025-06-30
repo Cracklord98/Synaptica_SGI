@@ -27,11 +27,13 @@ import {
   SaveOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-import { findExtraHoursByManager } from "../../services/extraHourService";
-import { findAllExtraHours } from "@services/extraHourService";
-import { updateExtraHour } from "@services/extraHourService";
-import { deleteExtraHour } from "../../services/extraHourService";
-import { approveExtraHour } from "@services/extraHourService";
+import {
+  findExtraHoursByManager,
+  findAllExtraHours,
+  updateExtraHour,
+  deleteExtraHour,
+  approveExtraHour,
+} from "../../services/extraHourService";
 import { columns as staticColumns } from "@utils/tableColumns";
 import { useConfig } from "../../utils/useConfig";
 import { useAuth } from "../../utils/useAuth";

@@ -19,10 +19,12 @@ import {
   SearchOutlined,
   PlusOutlined,
 } from "@ant-design/icons";
-import { addEmployee } from "@services/employeeService";
-import { findEmployee } from "@services/employeeService";
-import { updateEmployee } from "@services/employeeService";
-import { deleteEmployee } from "@services/employeeService";
+import {
+  addEmployee,
+  findEmployee,
+  updateEmployee,
+  deleteEmployee,
+} from "../../services/employeeService";
 import { UserService } from "../../services/UserService";
 import "./EmployeeManagement.scss";
 

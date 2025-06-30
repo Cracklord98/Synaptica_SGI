@@ -1,16 +1,16 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../utils/useAuth";
 import "./Header.scss";
 import ChangePasswordModal from "../ChangePasswordModal/ChangePasswordModal";
-import LogoutIcon from "../../assets/images/logout_4034229.png";
-import ChangePasswordIcon from "../../assets/images/password-reset_18954456.png";
+import { Home, User, ChevronDown, LogOut, Key } from "lucide-react";
 
 const Header = () => {
   const { auth, logout } = useAuth();
   const navigate = useNavigate();
   const [showDropdown, setShowDropdown] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const dropdownRef = useRef(null);
 
   const toggleDropdown = () => {
     setShowDropdown(!showDropdown);
@@ -34,48 +34,107 @@ const Header = () => {
     setIsModalOpen(false);
   };
 
+  // Cerrar dropdown al hacer clic fuera
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setShowDropdown(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  const getRoleDisplayName = (role) => {
+    switch (role) {
+      case "superusuario":
+        return "Administrador";
+      case "manager":
+        return "Supervisor";
+      case "empleado":
+        return "Empleado";
+      default:
+        return role;
+    }
+  };
+
   return (
-    <header className="app-header">
-      {/* Logo que lleva al menú */}
-      <img
-        src="src/assets/images/logoamadeus.png"
-        alt="Logo"
-        className="login"
-        onClick={() => navigate("/menu")}
-        style={{ cursor: "pointer" }}
-      />
-
-      <div className="header-title">
-        {auth && (
-          <div className="user-info">
-            <div className="user-name-container" onClick={toggleDropdown}>
-              <span className="user-name">{auth.uniqueName || "Usuario"}</span>
-              <span className="user-role">{auth.role && `(${auth.role})`}</span>
+    <>
+      <header className="app-header">
+        <div className="header-content">
+          {/* Brand Section */}
+          <div className="brand-section" onClick={() => navigate("/menu")}>
+            <div className="logo-container">
+              <Home className="brand-icon" />
             </div>
+            <div className="brand-info">
+              <h1 className="brand-title">INICIO</h1>
+              <span className="brand-subtitle">Panel de control</span>
+            </div>
+          </div>
 
-            {showDropdown && (
-              <div className="button-container">
-                <img
-                  src={LogoutIcon}
-                  alt="Cerrar Sesión"
-                  className="icon-button"
-                  onClick={handleLogout}
-                  title="Cerrar sesión"
-                />
-                <img
-                  src={ChangePasswordIcon}
-                  alt="Cambiar Contraseña"
-                  className="icon-button"
-                  onClick={openModal}
-                  title="Cambiar contraseña"
+          {/* User Section */}
+          {auth && (
+            <div className="user-section" ref={dropdownRef}>
+              <div className="user-profile" onClick={toggleDropdown}>
+                <div className="user-avatar styled-avatar">
+                  <User size={20} />
+                </div>
+                <div className="user-details">
+                  <span className="user-name">
+                    {auth.uniqueName || "Usuario"}
+                  </span>
+                  <span className="user-role">
+                    {getRoleDisplayName(auth.role)}
+                  </span>
+                </div>
+                <ChevronDown
+                  className={`dropdown-arrow ${showDropdown ? "rotated" : ""}`}
+                  size={16}
                 />
               </div>
-            )}
-            {isModalOpen && <ChangePasswordModal onClose={closeModal} />}
-          </div>
-        )}
-      </div>
-    </header>
+
+              {showDropdown && (
+                <div className="user-dropdown">
+                  <div className="dropdown-header">
+                    <div className="dropdown-user-info">
+                      <span className="dropdown-name">
+                        {auth.uniqueName || "Usuario"}
+                      </span>
+                      <span className="dropdown-role">
+                        {getRoleDisplayName(auth.role)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="dropdown-divider"></div>
+
+                  <button className="dropdown-item" onClick={openModal}>
+                    <Key size={16} />
+                    <span>Cambiar Contraseña</span>
+                  </button>
+
+                  <div className="dropdown-divider"></div>
+
+                  <button
+                    className="dropdown-item logout-item"
+                    onClick={handleLogout}
+                  >
+                    <LogOut size={16} />
+                    <span>Cerrar Sesión</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </header>
+
+      {isModalOpen && <ChangePasswordModal onClose={closeModal} />}
+    </>
   );
 };
 

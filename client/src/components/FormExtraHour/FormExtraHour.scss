@@ -76,6 +76,7 @@ $transition-speed: 0.3s;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   color: $text-color;
   animation: fadeIn 0.5s ease-in-out;
+  box-shadow: 0 2px 12px rgba(22, 22, 43, 0.795);
 }
 
 .form-title {

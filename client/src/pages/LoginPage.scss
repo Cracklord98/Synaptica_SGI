@@ -1,106 +1,175 @@
 // Variables
-$primary-color: #005eb8;
-$background-color: rgb(7, 15, 58);
-$card-background: rgba(14, 26, 99, 0.9);
+$primary-color: #005baf;
+$primary-hover: #40a9ff;
+$accent-blue: #2563eb;
+$accent-gradient: linear-gradient(
+  135deg,
+  #e0e7ff 0%,
+  #a5b4fc 50%,
+  #2563eb 100%
+);
+$text-color: rgba(0, 0, 0, 0.85);
+$secondary-text: rgba(0, 0, 0, 0.45);
+$border-radius: 8px;
+$box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+$transition: all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
 
-// Mixins
-@mixin flex-center {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+// Reset global para eliminar márgenes y padding por defecto
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-@mixin smooth-transition {
-  transition: all 0.3s ease;
-}
-
-#login-page {
-  height: 100vh;
-  width: 100%;
-  display: flex;
-  overflow: hidden;
-}
-
-#login-background {
-  width: calc(100% - 400px);
+// Asegurar que html y body ocupen toda la pantalla
+html,
+body {
   height: 100%;
-  background-image: url("../assets/images/imgfondo.png");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden; // Evitar scroll horizontal
+}
 
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-  }
+#root {
+  height: 100%;
+  width: 100%;
 }
 
 .login-container {
-  width: 400px;
-  height: 100%;
-  padding: 2rem;
   display: flex;
-  flex-direction: column;
   justify-content: center;
-  background-color: #fff;
+  align-items: center;
+  min-height: 100vh;
+  height: 100vh; // Altura fija para ocupar toda la pantalla
+  width: 100vw; // Ancho completo de la ventana
+  background: $accent-gradient;
+  background-attachment: fixed; // Mantener el fondo fijo
+  background-size: cover; // Cubrir toda la pantalla
+  background-repeat: no-repeat;
+  padding: 24px;
+  margin: 0; // Eliminar cualquier margen
+  position: relative; // Para posicionamiento absoluto si es necesario
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px;
+  background: #fff;
+  border-radius: $border-radius;
+  box-shadow: $box-shadow;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+  z-index: 1; // Asegurar que esté encima del fondo
+
+  &:hover {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
+  }
 }
 
 .login-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 2rem;
   text-align: center;
+  margin-bottom: 24px;
+
+  .logo {
+    height: 48px;
+    margin-bottom: 16px;
+  }
+
+  .welcome-title {
+    color: $accent-blue;
+    background: linear-gradient(90deg, #2563eb 60%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+    margin-top: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    font-size: 2rem;
+  }
+
+  .welcome-subtitle {
+    color: $secondary-text;
+    font-size: 14px;
+  }
 }
 
-.login-logo {
-  max-width: 100%;
-  height: auto;
-  margin-bottom: 1rem;
-  width: 120px;
+.divider {
+  margin: 16px 0 24px;
 }
 
-.login-header h2 {
-  font-size: 1.2rem;
-  font-weight: normal;
-  color: #666;
-  margin-bottom: 0;
-  margin-top: 5px;
+.login-form {
+  .form-input {
+    border-radius: $border-radius;
+    padding: 10px 12px;
+    transition: $transition;
+
+    &:hover {
+      border-color: $primary-hover;
+    }
+
+    &:focus {
+      border-color: $primary-color;
+      box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+    }
+
+    .ant-input-prefix {
+      margin-right: 8px;
+      color: $secondary-text;
+    }
+  }
+
+  .login-button {
+    height: 42px;
+    border-radius: $border-radius;
+    font-weight: 500;
+    background: $primary-color;
+    border: none;
+    transition: $transition;
+
+    &:hover {
+      background: $primary-hover;
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
 }
 
-.login-form .ant-form-item-label {
-  padding-bottom: 4px;
+.login-footer {
+  text-align: center;
+  margin-top: 16px;
+
+  .footer-text {
+    color: $secondary-text;
+    font-size: 13px;
+
+    a {
+      color: $primary-color;
+    }
+  }
 }
 
-.login-form .ant-form-item-label > label {
-  font-size: 0.9rem;
-  color: #555;
-}
+// Responsive
+@media (max-width: 480px) {
+  .login-container {
+    padding: 16px;
+  }
 
-.login-form .ant-input,
-.login-form .ant-input-password {
-  padding: 10px 12px;
-  border-radius: 4px;
-}
+  .login-card {
+    padding: 24px;
+    max-width: 100%;
+    margin: 0 8px;
+  }
 
-.login-form .ant-btn {
-  height: 44px;
-  font-size: 1rem;
-  margin-top: 1rem;
-  border-radius: 4px;
-}
-
-.login-form .ant-btn-primary {
-  background-color: $primary-color;
-  border-color: $primary-color;
-
-  &:hover,
-  &:focus {
-    background-color: darken($primary-color, 10%);
-    border-color: darken($primary-color, 10%);
+  .login-header {
+    .welcome-title {
+      font-size: 1.5rem;
+    }
   }
 }

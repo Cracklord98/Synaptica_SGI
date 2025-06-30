@@ -1,72 +1,49 @@
 import { useNavigate, Outlet, useLocation } from "react-router-dom";
 import "./SettingsPage.scss";
-import parametroset from "../../assets/images/parametroset.png";
-import agregarset from "../../assets/images/agregarset.png";
+import { Settings, Users } from "lucide-react";
 
 const SettingsPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const isSubPage = location.pathname !== "/settings";
-  const currentSubPage = location.pathname.split("/").pop();
-
   return (
-    <div>
-      <div className={isSubPage ? "subpage-container" : "settings-container"}>
-        <header className="page__header"></header>
-        <div className="settingsMenu">
-          {isSubPage && (
-            <div className="submenu-navigation">
-              <div className="navigation-buttons">
-                <div
-                  className={`nav-button ${
-                    currentSubPage === "ExtraHoursSettings" ? "active" : ""
-                  }`}
-                  onClick={() => navigate("/settings/ExtraHoursSettings")}
-                >
-                  <img src={parametroset} alt="Engranage" />
-                  <p>Parámetros Horas Extra</p>
-                </div>
-                <div
-                  className={`nav-button ${
-                    currentSubPage === "EmployeeManagement" ? "active" : ""
-                  }`}
-                  onClick={() => navigate("/settings/EmployeeManagement")}
-                >
-                  <img src={agregarset} alt="Signo más dentro de un círculo" />
-                  <p>Gestionar Empleados</p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <h2>Configuraciones</h2>
-
-          {!isSubPage && (
-            <div className="grid">
-              <div
-                className="menu-item"
-                id="extra-hours-settings"
-                onClick={() => navigate("/settings/ExtraHoursSettings")}
-              >
-                <div id="imgagregar">
-                  <img src={parametroset} alt="Engranage" />
-                </div>
-                <p>Parámetros Horas Extra</p>
-              </div>
-              <div
-                className="menu-item"
-                id="extra-hours-settings"
-                onClick={() => navigate("/settings/EmployeeManagement")}
-              >
-                <img src={agregarset} alt="Ícono de perfil con engranage" />
-                <p>Gestionar Empleados</p>
-              </div>
-            </div>
-          )}
-          <Outlet />
+    <div className="settings-page-container">
+      <header className="page__header"></header>
+      <h2 className="settings-title">Configuraciones</h2>
+      <p className="settings-subtitle">
+        Administra los parámetros del sistema y la gestión de empleados
+      </p>
+      <div className="settings-grid">
+        <div
+          className={`settings-card${
+            location.pathname.includes("ExtraHoursSettings") ? " active" : ""
+          }`}
+          onClick={() => navigate("/settings/ExtraHoursSettings")}
+        >
+          <div className="settings-card-icon">
+            <Settings size={28} />
+          </div>
+          <div className="settings-card-title">Parámetros Horas Extra</div>
+          <div className="settings-card-desc">
+            Configura los límites y reglas de horas extra
+          </div>
+        </div>
+        <div
+          className={`settings-card${
+            location.pathname.includes("EmployeeManagement") ? " active" : ""
+          }`}
+          onClick={() => navigate("/settings/EmployeeManagement")}
+        >
+          <div className="settings-card-icon">
+            <Users size={28} />
+          </div>
+          <div className="settings-card-title">Gestionar Empleados</div>
+          <div className="settings-card-desc">
+            Agrega, edita y administra empleados del sistema
+          </div>
         </div>
       </div>
+      <Outlet />
     </div>
   );
 };

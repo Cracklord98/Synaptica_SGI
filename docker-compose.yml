@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 services:
   db:
     image: postgres:latest
@@ -16,7 +16,7 @@ services:
   backend:
     build:
       context: .
-      dockerfile: ExtraHours.API/Dockerfile
+      dockerfile: Backend/Dockerfile
     ports:
       - "7086:80"
     env_file:
@@ -26,25 +26,27 @@ services:
       ASPNETCORE_URLS: "http://+:80"
       ConnectionStrings__DefaultConnection: "Host=${DB_HOST};Port=${DB_PORT};Database=${DB_NAME};Username=${DB_USER};Password=${DB_PASSWORD}"
     volumes:
-      - ./ExtraHours.API/appsettings.json:/app/appsettings.json:ro
+      - ./Backend/appsettings.json:/app/appsettings.json:ro
     depends_on:
       - db
 
   frontend:
     build:
-      context: ./client
+      context: ./Frontend
       dockerfile: Dockerfile
     ports:
       - "5173:80"
     environment:
       VITE_API_BASE_URL: "http://backend:80"
+      VITE_API_USE_LOCAL: "false"
+      VITE_API_BASE_URL_LOCAL: "http://localhost:7086"
     depends_on:
       - backend
 
   test-backend:
     build:
       context: .
-      dockerfile: ExtraHours.API/Dockerfile.test
+      dockerfile: Backend/Dockerfile.test
     depends_on:
       - db
     env_file:

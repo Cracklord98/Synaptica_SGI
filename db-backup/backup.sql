@@ -87,6 +87,11 @@ CREATE TABLE public.extra_hours (
     "diurnalHoliday" double precision NOT NULL,
     "nocturnalHoliday" double precision NOT NULL,
     "extraHours" double precision NOT NULL,
+    "diurnalAmount" double precision NOT NULL DEFAULT 0,
+    "nocturnalAmount" double precision NOT NULL DEFAULT 0,
+    "diurnalHolidayAmount" double precision NOT NULL DEFAULT 0,
+    "nocturnalHolidayAmount" double precision NOT NULL DEFAULT 0,
+    "totalAmount" double precision NOT NULL DEFAULT 0,
     observations text,
     approved boolean NOT NULL,
     approved_by_manager_id bigint

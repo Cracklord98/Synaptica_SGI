@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExtraHours.API", "ExtraHours.API\ExtraHours.API.csproj", "{627EAEEB-3BDD-4CDC-B995-B24E9969A63C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExtraHours.API", "Backend\ExtraHours.API.csproj", "{627EAEEB-3BDD-4CDC-B995-B24E9969A63C}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExtraHours.API.Tests", "ExtraHours.API.Tests\ExtraHours.API.Tests.csproj", "{A3873357-6E54-4BA7-8C71-B44346260A73}"
 EndProject

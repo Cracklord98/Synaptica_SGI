@@ -1,0 +1,323 @@
+.payroll-dashboard {
+  min-height: 100vh;
+  background: var(--bg-primary, #f8fafc);
+  padding: 1.5rem;
+
+  .payroll-header {
+    margin-bottom: 1.5rem;
+
+    .back-button {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: none;
+      border: none;
+      color: var(--text-secondary, #64748b);
+      cursor: pointer;
+      padding: 0.5rem;
+      margin-bottom: 1rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: var(--bg-secondary, #e2e8f0);
+        color: var(--text-primary, #1e293b);
+      }
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+
+      .header-icon {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+      }
+
+      .header-text {
+        h1 {
+          font-size: 2rem;
+          font-weight: 700;
+          color: var(--text-primary, #1e293b);
+          margin: 0;
+        }
+
+        p {
+          color: var(--text-secondary, #64748b);
+          margin: 0.25rem 0 0;
+        }
+      }
+    }
+  }
+
+  .payroll-stats-bar {
+    display: flex;
+    gap: 1.5rem;
+    background: var(--bg-card, white);
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    flex-wrap: wrap;
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding-right: 1.5rem;
+      border-right: 1px solid var(--border-color, #e2e8f0);
+
+      &:last-child {
+        border-right: none;
+        padding-right: 0;
+      }
+
+      svg {
+        color: var(--primary-color, #3b82f6);
+      }
+
+      .stat-content {
+        display: flex;
+        flex-direction: column;
+
+        .stat-value {
+          font-size: 1.25rem;
+          font-weight: 700;
+          color: var(--text-primary, #1e293b);
+        }
+
+        .stat-label {
+          font-size: 0.75rem;
+          color: var(--text-secondary, #64748b);
+        }
+      }
+    }
+  }
+
+  .payroll-content {
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .module-card {
+      background: var(--bg-card, white);
+      border-radius: 16px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 1px solid var(--border-color, #e2e8f0);
+      position: relative;
+      overflow: hidden;
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: currentColor;
+        opacity: 0.8;
+      }
+
+      &:hover,
+      &.hovered {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+      }
+
+      &.blue {
+        --accent: #3b82f6;
+        &::before {
+          background: linear-gradient(90deg, #3b82f6, #60a5fa);
+        }
+      }
+      &.green {
+        --accent: #10b981;
+        &::before {
+          background: linear-gradient(90deg, #10b981, #34d399);
+        }
+      }
+      &.red {
+        --accent: #ef4444;
+        &::before {
+          background: linear-gradient(90deg, #ef4444, #f87171);
+        }
+      }
+      &.teal {
+        --accent: #14b8a6;
+        &::before {
+          background: linear-gradient(90deg, #14b8a6, #2dd4bf);
+        }
+      }
+      &.purple {
+        --accent: #8b5cf6;
+        &::before {
+          background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+        }
+      }
+      &.indigo {
+        --accent: #6366f1;
+        &::before {
+          background: linear-gradient(90deg, #6366f1, #818cf8);
+        }
+      }
+      &.amber {
+        --accent: #f59e0b;
+        &::before {
+          background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        }
+      }
+      &.slate {
+        --accent: #64748b;
+        &::before {
+          background: linear-gradient(90deg, #64748b, #94a3b8);
+        }
+      }
+      &.cyan {
+        --accent: #06b6d4;
+        &::before {
+          background: linear-gradient(90deg, #06b6d4, #22d3ee);
+        }
+      }
+
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+
+        .icon-container {
+          width: 48px;
+          height: 48px;
+          background: color-mix(in srgb, var(--accent) 15%, transparent);
+          border-radius: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: var(--accent);
+        }
+
+        .card-arrow {
+          color: var(--text-tertiary, #94a3b8);
+          transition: transform 0.2s ease;
+        }
+      }
+
+      &:hover .card-arrow {
+        transform: translateX(4px);
+        color: var(--accent);
+      }
+
+      .card-body {
+        h3 {
+          font-size: 1.125rem;
+          font-weight: 600;
+          color: var(--text-primary, #1e293b);
+          margin: 0 0 0.25rem;
+        }
+
+        p {
+          font-size: 0.875rem;
+          color: var(--text-secondary, #64748b);
+          margin: 0;
+        }
+      }
+
+      .card-footer {
+        margin-top: 1rem;
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+
+        .badge {
+          font-size: 0.75rem;
+          padding: 0.25rem 0.75rem;
+          border-radius: 20px;
+          font-weight: 500;
+
+          &.pending {
+            background: #fef3c7;
+            color: #d97706;
+          }
+
+          &.active {
+            background: #fee2e2;
+            color: #dc2626;
+          }
+
+          &.info {
+            background: #dbeafe;
+            color: #2563eb;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Dark mode support
+[data-theme="dark"] {
+  .payroll-dashboard {
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-card: #1e293b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-tertiary: #64748b;
+    --border-color: #334155;
+  }
+}
+
+@media (max-width: 768px) {
+  .payroll-dashboard {
+    padding: 1rem;
+
+    .payroll-header .header-content {
+      .header-icon {
+        width: 48px;
+        height: 48px;
+
+        svg {
+          width: 24px;
+          height: 24px;
+        }
+      }
+
+      .header-text h1 {
+        font-size: 1.5rem;
+      }
+    }
+
+    .payroll-stats-bar {
+      flex-direction: column;
+      gap: 1rem;
+
+      .stat-item {
+        border-right: none;
+        padding-right: 0;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+
+        &:last-child {
+          border-bottom: none;
+          padding-bottom: 0;
+        }
+      }
+    }
+
+    .modules-grid {
+      grid-template-columns: 1fr !important;
+    }
+  }
+}

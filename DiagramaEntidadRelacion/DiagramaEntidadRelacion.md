@@ -1,76 +1,89 @@
-# Diagrama de Entidad Relación del Sistema de Administración de Horas Extra
+# Modelo de Datos Strategico - Synaptica Operations Hub
 
-Este es el diagrama de entidad relación que representa el sistema de administración de horas extra. A continuación, se explica las entidades y sus relaciones:
+Este documento detalla la arquitectura de datos de **Synaptica**, una solución de **Professional Services Automation (PSA)** diseñada para escalar las operaciones de consultoría de datos. El modelo ha sido estructurado para garantizar la trazabilidad total de la rentabilidad por proyecto, la eficiencia del talento y el cumplimiento normativo.
 
-1. **MANAGER**: Almacena información de los gerentes con un ID único y nombre.
-2. **EMPLOYEE**: Contiene datos de los empleados, incluyendo nombre, posición y salario. Cada empleado puede tener un gerente asignado (relación con MANAGER).
-3. **EXTRA_HOUR**: Registra las horas extra trabajadas por un empleado, con información como fecha, hora de inicio y fin, diferentes tipos de horas (diurnas, nocturnas, en días festivos), observaciones y estado de aprobación.
-4. **EXTRA_HOURS_CONFIG**: Contiene la configuración del sistema para el cálculo de horas extra, incluyendo límites semanales, multiplicadores para diferentes tipos de horas y rangos horarios.
-5. **USER**: Almacena información de usuarios del sistema, como credenciales, roles y datos personales.
+---
 
-Relaciones principales:
+## 🏗 Arquitectura de Entidades
 
-- User es la entidad base para MANAGER y EMPLOYEE (1:1)
-- Un gerente puede supervisar a muchos empleados (1:N)
-- Un gerente puede aprobar a muchas horas extra (1:N)
-- Un empleado puede registrar muchas horas extra (1:N)
-- La configuración de horas extra se aplica a todos los registros de horas extra (1:N)
+### 👥 Núcleo de Talento y Jerarquía
+- **USER**: La base de la identidad digital. Gestiona credenciales, roles de acceso (RBAC) y perfiles únicos.
+- **EMPLOYEE**: Perfil profesional extendido. Almacena data crítica como posición corporativa y base salarial para cálculos de rentabilidad.
+- **MANAGER**: Define la estructura de liderazgo. Actúa como el puente de aprobación para procesos operativos y administrativos.
+
+### 📊 Gestión de Proyectos (Core Business)
+- **PROJECT**: Representa el compromiso con el cliente. Controla presupuestos (`budget_hours`), cronogramas y estados de salud del proyecto.
+- **PROJECT_ASSIGNMENT**: El tejido que une al talento con la estrategia. Define qué consultor trabaja en qué proyecto, bajo qué rol y en qué periodo de tiempo.
+
+### ⏱ Operación y Productividad (Execution Layer)
+- **ACTIVITY**: La unidad mínima de trabajo. Captura el esfuerzo diario (Timesheets), categorizando el tiempo entre proyectos externos, formación interna y soporte técnico. Permite el análisis de desviación entre horas estimadas y reales.
+- **EXTRA_HOUR**: Sistema de gestión de tiempos excedentes. Integra un motor de cálculo legal que transforma horas brutas en valores ponderados según la normativa laboral colombiana.
+- **COMPENSATION_REQUEST**: Módulo de balance vida-trabajo. Permite la redención de tiempo laborado en días de descanso, gestionando el flujo completo de solicitud y aprobación.
+
+### ⚙ Configuración y Reglas de Negocio
+- **EXTRA_HOURS_CONFIG**: El cerebro paramétrico del sistema. Define los límites de seguridad, multiplicadores legales y franjas horarias operativas globales.
+
+---
+
+## 🔗 Relaciones Estratégicas
+
+1. **Visibilidad de Proyecto**: Un `PROJECT` centraliza múltiples `ACTIVITY` y `PROJECT_ASSIGNMENT`, permitiendo auditar el consumo del presupuesto en tiempo real.
+2. **Supervisión Directa**: Un `MANAGER` tiene visibilidad sobre los `EMPLOYEE` a su cargo, siendo el autorizador final de sus reportes de `EXTRA_HOUR` y `COMPENSATION_REQUEST`.
+3. **Productividad del Consultor**: Un `EMPLOYEE` genera un historial de `ACTIVITY` que alimenta directamente los dashboards de eficiencia y los reportes de facturación.
+
+---
+
+## 📝 Diagrama ER (Mermaid)
 
 ```mermaid
 erDiagram
-    USER ||--|| MANAGER : es
-    USER ||--|| EMPLOYEE : es
-    MANAGER ||--o{ EMPLOYEE : supervisa
-    EMPLOYEE ||--o{ EXTRA_HOUR : registra
-    MANAGER ||--o{ EXTRA_HOUR : aprueba
-    EXTRA_HOURS_CONFIG ||..o{ EXTRA_HOUR : configura
+    USER ||--|| MANAGER : "define identidad de"
+    USER ||--|| EMPLOYEE : "define identidad de"
+    MANAGER ||--o{ EMPLOYEE : "lidera equipo de"
+    
+    PROJECT ||--o{ PROJECT_ASSIGNMENT : "requiere"
+    EMPLOYEE ||--o{ PROJECT_ASSIGNMENT : "es asignado a"
+    
+    PROJECT ||--o{ ACTIVITY : "consume tiempo en"
+    EMPLOYEE ||--o{ ACTIVITY : "reporta esfuerzo en"
+    
+    EMPLOYEE ||--o{ EXTRA_HOUR : "genera registros de"
+    MANAGER ||--o{ EXTRA_HOUR : "valida y aprueba"
+    
+    EMPLOYEE ||--o{ COMPENSATION_REQUEST : "solicita"
+    MANAGER ||--o{ COMPENSATION_REQUEST : "gestiona"
+    
+    EXTRA_HOURS_CONFIG ||..o{ EXTRA_HOUR : "parametriza motor de"
 
     USER {
+        long id PK "Identificador único"
+        string email "Correo corporativo"
+        string username "ID de acceso"
+        string role "Admin, Manager, Consultor"
+    }
+
+    PROJECT {
         long id PK
-        string email
-        string name
-        string password
-        string role
-        string username
+        string name "Nombre del proyecto"
+        string client_name "Nombre del cliente"
+        string status "Active, Completed, OnHold"
+        double budget_hours "Presupuesto de horas"
     }
 
-    MANAGER {
-        long manager_id PK, FK
-        string manager_name
-    }
-
-    EMPLOYEE {
-        long id PK, FK
-        string name
-        string position
-        double salary
-        long manager_id FK
+    ACTIVITY {
+        long id PK
+        long project_id FK "Enlace a proyecto"
+        long employee_id FK "Enlace a consultor"
+        string activity_type "Project, Training, Support"
+        double estimated_hours "Esfuerzo planificado"
+        double actual_hours "Esfuerzo real ejecutado"
     }
 
     EXTRA_HOUR {
         int registry PK
-        long id FK
-        datetime date
-        timespan startTime
-        timespan endTime
-        double diurnal
-        double nocturnal
-        double diurnalHoliday
-        double nocturnalHoliday
-        double extraHours
-        string observations
-        boolean approved
-        long approved_by_manager_id FK
-    }
-
-    EXTRA_HOURS_CONFIG {
-        long id PK
-        double weeklyExtraHoursLimit
-        double diurnalMultiplier
-        double nocturnalMultiplier
-        double diurnalHolidayMultiplier
-        double nocturnalHolidayMultiplier
-        timespan diurnalStart
-        timespan diurnalEnd
+        long employee_id FK
+        datetime date "Fecha del reporte"
+        double total_hours "Horas trabajadas"
+        boolean approved "Estado de validación"
     }
 ```

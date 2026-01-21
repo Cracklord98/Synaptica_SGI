@@ -1,0 +1,215 @@
+.activity-tracking-page {
+  padding: 24px;
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #1a1a1a;
+      
+      .anticon {
+        margin-right: 12px;
+        color: #1890ff;
+      }
+    }
+  }
+
+  .statistics-section {
+    margin-bottom: 24px;
+
+    .ant-card {
+      height: 100%;
+    }
+  }
+
+  .main-card {
+    margin-top: 16px;
+  }
+
+  // Weekly View Styles
+  .weekly-view {
+    .week-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f0f0;
+
+      h3 {
+        margin: 0;
+        font-size: 16px;
+      }
+    }
+
+    .week-days {
+      .day-column {
+        background: #fafafa;
+        border-radius: 8px;
+        padding: 12px;
+        min-height: 400px;
+
+        &.today {
+          background: #e6f7ff;
+          border: 1px solid #91d5ff;
+        }
+
+        .day-header {
+          text-align: center;
+          padding-bottom: 12px;
+          border-bottom: 1px solid #e8e8e8;
+          margin-bottom: 12px;
+
+          strong {
+            display: block;
+            font-size: 14px;
+          }
+
+          span {
+            color: #666;
+            font-size: 12px;
+          }
+        }
+
+        .day-activities {
+          .activity-card {
+            background: white;
+            border-radius: 6px;
+            padding: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border-left: 3px solid #1890ff;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+
+            &:hover {
+              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+              transform: translateY(-1px);
+            }
+
+            &.pending {
+              border-left-color: #d9d9d9;
+            }
+
+            &.in_progress {
+              border-left-color: #1890ff;
+            }
+
+            &.completed {
+              border-left-color: #52c41a;
+              opacity: 0.8;
+            }
+
+            &.blocked {
+              border-left-color: #f5222d;
+            }
+
+            &.cancelled {
+              border-left-color: #bfbfbf;
+              opacity: 0.6;
+            }
+
+            .activity-title {
+              font-size: 13px;
+              font-weight: 500;
+              margin-bottom: 6px;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+            }
+
+            .activity-meta {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              font-size: 11px;
+              color: #666;
+
+              .ant-tag {
+                margin-right: 0;
+                font-size: 10px;
+                padding: 0 4px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Monthly Calendar Styles
+  .ant-picker-calendar {
+    .calendar-activities {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+
+      li {
+        font-size: 11px;
+        margin-bottom: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        .ant-badge-status-text {
+          font-size: 11px;
+        }
+      }
+    }
+  }
+
+  // Table Styles
+  .ant-table {
+    .ant-tag {
+      margin-right: 0;
+    }
+  }
+}
+
+// Modal Styles
+.ant-modal {
+  .ant-form-item {
+    margin-bottom: 16px;
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 1200px) {
+  .activity-tracking-page {
+    .weekly-view {
+      .week-days {
+        .day-column {
+          min-height: 300px;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .activity-tracking-page {
+    padding: 16px;
+
+    .page-header {
+      flex-direction: column;
+      gap: 12px;
+
+      h1 {
+        font-size: 20px;
+      }
+    }
+
+    .weekly-view {
+      overflow-x: auto;
+
+      .week-days {
+        min-width: 700px;
+      }
+    }
+  }
+}

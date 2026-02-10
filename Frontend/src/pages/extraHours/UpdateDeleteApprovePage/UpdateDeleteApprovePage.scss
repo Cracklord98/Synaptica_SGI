@@ -1,0 +1,44 @@
+// =====================================================
+// UPDATE DELETE APPROVE PAGE - Con soporte para temas
+// =====================================================
+
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  background: var(--bg-secondary);
+  min-height: calc(100vh - 4rem);
+}
+
+.h2Update {
+  color: var(--text-primary);
+  text-align: center;
+  font-family: 'Roboto', Arial, Helvetica, sans-serif;
+  margin-bottom: 20px;
+}
+
+.page__header {
+  padding-block: 1rem;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: left;
+
+  a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    .logo1 {
+      width: 10rem;
+      padding: 0;
+      margin-bottom: 0.1px;
+    }
+
+    .logo2 {
+      width: 2rem;
+      margin-top: 0.1px;
+    }
+  }
+}

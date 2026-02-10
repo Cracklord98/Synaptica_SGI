@@ -37,6 +37,9 @@ namespace ExtraHours.API.Controllers
             try
             {
                 var user = await _userService.GetUserByIdAsync(id);
+                if (user == null)
+                    return NotFound(new { error = "Usuario no encontrado" });
+
                 return Ok(new UserDTO
                 {
                     Id = user.id,
@@ -58,6 +61,9 @@ namespace ExtraHours.API.Controllers
             try
             {
                 var user = await _userService.GetUserByEmailAsync(email);
+                if (user == null)
+                    return NotFound(new { error = "Usuario no encontrado" });
+
                 return Ok(new UserDTO
                 {
                     Id = user.id,
@@ -108,6 +114,8 @@ namespace ExtraHours.API.Controllers
             try
             {
                 var existingUser = await _userService.GetUserByIdAsync(id);
+                if (existingUser == null)
+                    return NotFound(new { error = "Usuario no encontrado" });
 
                 // Actualizar solo los campos proporcionados
                 if (!string.IsNullOrEmpty(dto.Email))

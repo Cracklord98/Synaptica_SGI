@@ -1,0 +1,302 @@
+// =====================================================
+// SYNAPTICA - Variables Globales y Sistema de Temas
+// =====================================================
+
+// Paleta de Colores Synaptica (Base)
+// Azul más visible (no tan oscuro que se confunda con negro)
+$synaptica-dark: #1a1b2e;      // Azul oscuro principal (más distinguible)
+$synaptica-gold: #f1a323;      // Dorado/Amarillo principal
+$synaptica-white: #ffffff;     // Blanco
+$synaptica-copper: #af6f2a;    // Marrón/Cobre
+
+// Variaciones del azul oscuro
+$synaptica-dark-deeper: #0f1019;   // Más oscuro para contrastes
+$synaptica-dark-light: #252742;    // Más claro
+$synaptica-dark-lighter: #323557;  // Aún más claro
+$synaptica-dark-muted: #3d406b;    // Para textos secundarios
+
+// Variaciones del dorado
+$synaptica-gold-light: #f5c04d;
+$synaptica-gold-lighter: #fad77a;
+$synaptica-gold-dark: #d9921f;
+$synaptica-gold-darker: #b87a15;
+
+// Variaciones del cobre
+$synaptica-copper-light: #c9884a;
+$synaptica-copper-lighter: #daa06d;
+$synaptica-copper-dark: #8f5a1f;
+
+// Grises neutros
+$gray-50: #fafafa;
+$gray-100: #f5f5f5;
+$gray-200: #e5e5e5;
+$gray-300: #d4d4d4;
+$gray-400: #a3a3a3;
+$gray-500: #737373;
+$gray-600: #525252;
+$gray-700: #404040;
+$gray-800: #262626;
+$gray-900: #171717;
+
+// Estados
+$success: #10b981;
+$success-light: #34d399;
+$warning: #f59e0b;
+$warning-light: #fbbf24;
+$danger: #ef4444;
+$danger-light: #f87171;
+$info: #3b82f6;
+$info-light: #60a5fa;
+
+// Tipografía
+$font-family-primary: 'Roboto', Helvetica, Arial, 'Lucida Grande', sans-serif;
+$font-family-mono: 'Roboto Mono', 'Consolas', 'Monaco', monospace;
+
+// Tamaños de fuente
+$font-size-xs: 0.75rem;    // 12px
+$font-size-sm: 0.875rem;   // 14px
+$font-size-base: 1rem;     // 16px
+$font-size-lg: 1.125rem;   // 18px
+$font-size-xl: 1.25rem;    // 20px
+$font-size-2xl: 1.5rem;    // 24px
+$font-size-3xl: 1.875rem;  // 30px
+$font-size-4xl: 2.25rem;   // 36px
+$font-size-5xl: 3rem;      // 48px
+
+// Pesos de fuente
+$font-weight-light: 300;
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+$font-weight-black: 900;
+
+// Espaciado
+$spacing-1: 0.25rem;   // 4px
+$spacing-2: 0.5rem;    // 8px
+$spacing-3: 0.75rem;   // 12px
+$spacing-4: 1rem;      // 16px
+$spacing-5: 1.25rem;   // 20px
+$spacing-6: 1.5rem;    // 24px
+$spacing-8: 2rem;      // 32px
+$spacing-10: 2.5rem;   // 40px
+$spacing-12: 3rem;     // 48px
+$spacing-16: 4rem;     // 64px
+$spacing-20: 5rem;     // 80px
+
+// Bordes
+$border-radius-sm: 0.25rem;   // 4px
+$border-radius-md: 0.5rem;    // 8px
+$border-radius-lg: 0.75rem;   // 12px
+$border-radius-xl: 1rem;      // 16px
+$border-radius-2xl: 1.5rem;   // 24px
+$border-radius-full: 9999px;
+
+// Sombras
+$shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+$shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+$shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+$shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+$shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+$shadow-glow-gold: 0 0 20px rgba($synaptica-gold, 0.25), 0 0 60px rgba($synaptica-gold, 0.1);
+$shadow-gold: 0 4px 20px rgba($synaptica-gold, 0.3);
+$shadow-dark: 0 4px 20px rgba($synaptica-dark, 0.3);
+
+// Transiciones
+$transition-fast: all 0.15s ease;
+$transition-base: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+$transition-slow: all 0.3s ease;
+$transition-spring: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+// Glassmorphism
+$glass-bg-light: rgba(255, 255, 255, 0.7);
+$glass-bg-dark: rgba(26, 27, 46, 0.7);
+$glass-blur: blur(16px);
+$glass-border-light: 1px solid rgba(255, 255, 255, 0.2);
+$glass-border-dark: 1px solid rgba(255, 255, 255, 0.08);
+
+// Breakpoints
+$breakpoint-sm: 640px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 1024px;
+$breakpoint-xl: 1280px;
+$breakpoint-2xl: 1536px;
+
+// Z-index
+$z-dropdown: 100;
+$z-sticky: 200;
+$z-fixed: 300;
+$z-modal-backdrop: 400;
+$z-modal: 500;
+$z-popover: 600;
+$z-tooltip: 700;
+
+// =====================================================
+// CSS CUSTOM PROPERTIES - TEMA CLARO (Default)
+// =====================================================
+:root,
+[data-theme="light"] {
+  // Fondos
+  --bg-primary: #{$synaptica-white};
+  --bg-secondary: #{$gray-50};
+  --bg-tertiary: #{$gray-100};
+  --bg-card: #{$synaptica-white};
+  --bg-elevated: #{$synaptica-white};
+  --bg-overlay: rgba(0, 0, 0, 0.5);
+  --bg-accent: #{$synaptica-gold};
+  --bg-accent-subtle: rgba(241, 163, 35, 0.1);
+  --bg-dark-section: #{$synaptica-dark};
+  
+  // Textos
+  --text-primary: #{$gray-900};
+  --text-secondary: #{$gray-600};
+  --text-muted: #{$gray-400};
+  --text-inverse: #{$synaptica-white};
+  --text-accent: #{$synaptica-gold-dark};
+  --text-on-accent: #{$synaptica-dark};
+  --text-on-dark: #{$synaptica-white};
+  
+  // Bordes
+  --border-color: #{$gray-200};
+  --border-color-light: #{$gray-100};
+  --border-color-dark: #{$gray-300};
+  --border-accent: #{$synaptica-gold};
+  
+  // Colores principales Synaptica
+  --synaptica-dark: #{$synaptica-dark};
+  --synaptica-gold: #{$synaptica-gold};
+  --synaptica-white: #{$synaptica-white};
+  --synaptica-copper: #{$synaptica-copper};
+  
+  // Variaciones
+  --synaptica-dark-light: #{$synaptica-dark-light};
+  --synaptica-dark-lighter: #{$synaptica-dark-lighter};
+  --synaptica-gold-light: #{$synaptica-gold-light};
+  --synaptica-gold-dark: #{$synaptica-gold-dark};
+  --synaptica-copper-light: #{$synaptica-copper-light};
+  --synaptica-copper-dark: #{$synaptica-copper-dark};
+  
+  // Header/Nav
+  --header-bg: rgba(255, 255, 255, 0.85);
+  --header-bg-scrolled: rgba(255, 255, 255, 0.96);
+  --header-border: #{$gray-200};
+  --header-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  
+  // Cards
+  --card-bg: #{$synaptica-white};
+  --card-border: #{$gray-200};
+  --card-shadow: #{$shadow-md};
+  --card-hover-shadow: #{$shadow-lg};
+  
+  // Inputs
+  --input-bg: #{$synaptica-white};
+  --input-border: #{$gray-300};
+  --input-focus-border: #{$synaptica-gold};
+  --input-placeholder: #{$gray-400};
+  
+  // Scrollbar
+  --scrollbar-track: #{$gray-100};
+  --scrollbar-thumb: #{$gray-400};
+  --scrollbar-thumb-hover: #{$synaptica-gold};
+  
+  // Estados
+  --success: #{$success};
+  --warning: #{$warning};
+  --danger: #{$danger};
+  --info: #{$info};
+  
+  // Aliases semánticos
+  --primary-color: #{$synaptica-gold};
+  --primary-dark: #{$synaptica-dark};
+  --accent-color: #{$synaptica-copper};
+  --background-dark: #{$synaptica-dark};
+  
+  // Legacy (compatibilidad)
+  --primary-blue: #{$synaptica-gold};
+  --primary-blue-light: #{$synaptica-gold-light};
+  --primary-gray: #{$gray-700};
+  --secondary-gray: #{$gray-500};
+  --light-gray: #{$gray-100};
+  --white: #{$synaptica-white};
+  --hover-gray: #{$gray-50};
+  --success-green: #{$success};
+  --danger-red: #{$danger};
+  
+  // Tipografía
+  --font-family: #{$font-family-primary};
+  --font-family-mono: #{$font-family-mono};
+  
+  // Sombras
+  --shadow-sm: #{$shadow-sm};
+  --shadow-md: #{$shadow-md};
+  --shadow-lg: #{$shadow-lg};
+  --shadow-xl: #{$shadow-xl};
+  --shadow-gold: 0 4px 20px rgba(241, 163, 35, 0.3);
+  
+  // Transiciones
+  --transition: #{$transition-base};
+  --transition-fast: #{$transition-fast};
+  --transition-slow: #{$transition-slow};
+}
+
+// =====================================================
+// CSS CUSTOM PROPERTIES - TEMA OSCURO
+// =====================================================
+[data-theme="dark"] {
+  // Fondos
+  --bg-primary: #{$synaptica-dark};
+  --bg-secondary: #{$synaptica-dark-deeper};
+  --bg-tertiary: #{$synaptica-dark-light};
+  --bg-card: #{$synaptica-dark-light};
+  --bg-elevated: #{$synaptica-dark-lighter};
+  --bg-overlay: rgba(0, 0, 0, 0.7);
+  --bg-accent: #{$synaptica-gold};
+  --bg-accent-subtle: rgba(241, 163, 35, 0.15);
+  --bg-dark-section: #{$synaptica-dark-deeper};
+  
+  // Textos
+  --text-primary: #{$gray-100};
+  --text-secondary: #{$gray-400};
+  --text-muted: #{$gray-500};
+  --text-inverse: #{$synaptica-dark};
+  --text-accent: #{$synaptica-gold};
+  --text-on-accent: #{$synaptica-dark};
+  --text-on-dark: #{$synaptica-white};
+  
+  // Bordes
+  --border-color: #{$synaptica-dark-lighter};
+  --border-color-light: #{$synaptica-dark-light};
+  --border-color-dark: #{$synaptica-dark-muted};
+  --border-accent: #{$synaptica-gold};
+  
+  // Header/Nav
+  --header-bg: rgba(26, 27, 46, 0.85);
+  --header-bg-scrolled: rgba(26, 27, 46, 0.96);
+  --header-border: #{$synaptica-dark-lighter};
+  --header-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  
+  // Cards
+  --card-bg: #{$synaptica-dark-light};
+  --card-border: #{$synaptica-dark-lighter};
+  --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+  --card-hover-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+  
+  // Inputs
+  --input-bg: #{$synaptica-dark-light};
+  --input-border: #{$synaptica-dark-lighter};
+  --input-focus-border: #{$synaptica-gold};
+  --input-placeholder: #{$gray-500};
+  
+  // Scrollbar
+  --scrollbar-track: #{$synaptica-dark-light};
+  --scrollbar-thumb: #{$synaptica-dark-lighter};
+  --scrollbar-thumb-hover: #{$synaptica-gold};
+  
+  // Sombras ajustadas para dark mode
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6);
+  --shadow-gold: 0 4px 20px rgba(241, 163, 35, 0.4);
+}

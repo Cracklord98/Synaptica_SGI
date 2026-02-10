@@ -1,0 +1,39 @@
+import { createContext, useState, useEffect } from "react";
+
+export const ThemeContext = createContext();
+
+export const ThemeProvider = ({ children }) => {
+  const [theme, setTheme] = useState(() => {
+    const savedTheme = localStorage.getItem("synaptica-theme");
+    return savedTheme || "light";
+  });
+
+  useEffect(() => {
+    localStorage.setItem("synaptica-theme", theme);
+    document.documentElement.setAttribute("data-theme", theme);
+
+    // Actualizar el color del tema en el meta tag
+    const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+    if (metaThemeColor) {
+      metaThemeColor.setAttribute(
+        "content",
+        theme === "dark" ? "#1a1b2e" : "#ffffff",
+      );
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === "light" ? "dark" : "light"));
+  };
+
+  const value = {
+    theme,
+    setTheme,
+    toggleTheme,
+    isDark: theme === "dark",
+  };
+
+  return (
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+  );
+};

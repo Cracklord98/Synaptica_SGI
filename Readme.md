@@ -1,6 +1,12 @@
 # Synaptica One - Plataforma de Gestión
 
-**Synaptica One** es el ecosistema digital definitivo de **Synaptica**, diseñado específicamente para la gestión de consultoría de datos de alto impacto. Nuestra plataforma ha evolucionado de ser una herramienta de registro de tiempos a un robusto **Professional Services Automation (PSA)** que integra la planeación estratégica de proyectos, la gestión de talento humano, el seguimiento operativo de actividades y la optimización de compensaciones laborales bajo un mismo centro de mando.
+**Synaptica ONE** es el ecosistema digital definitivo Synaptica One es el ecosistema digital integral de Synaptica, diseñado para potenciar la gestión de proyectos de consultoría con inteligencia, eficiencia y enfoque en el talento humano.Synaptica One es **el ecosistema digital integral** de Synaptica hoy es una **plataforma de Professional Services Automation (PSA)** que centraliza:
+
+- **Planeación estratégica** de proyectos.
+- **Gestión de talento** con enfoque en bienestar y productividad.
+- **Seguimiento operativo** en tiempo real.
+- **Optimización de tiempos** basadas en métricas claras.
+
 
 Esta solución permite a los líderes de Synaptica tomar decisiones basadas en datos reales sobre la eficiencia de los equipos, la rentabilidad de los proyectos y el bienestar de nuestros consultores, asegurando que cada hora invertida genere valor estratégico.
 
@@ -103,7 +109,18 @@ Si prefiere ejecutar los componentes de manera independiente:
    npm run dev
    ```
 
----
-© 2026 **Synaptica** - *Leading the Data Strategy Era. Todos los derechos reservados.*
 
+---
+
+## 🤝 Contribución y Feedback
+
+Synaptica One está en constante evolución. Si tienes ideas para mejorar la plataforma o encuentras algún error, contáctanos:
+- **Reporte de bugs**: [enlace al repositorio o formulario].
+- **Sugerencias**: envía un correo a feedback@synaptica.com.co.
+
+---
+
+
+© 2026 **Synaptica** - *Leading the Data Strategy Era. Todos los derechos reservados.*
+Elaborado por Andrés Felipe Toro González.
 

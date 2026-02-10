@@ -13,12 +13,12 @@ namespace ExtraHours.API.Service.Implementations
             _userRepository = userRepository;
         }
 
-        public async Task<User> GetUserByIdAsync(long userId)
+        public async Task<User?> GetUserByIdAsync(long userId)
         {
             return await _userRepository.GetUserByIdAsync(userId);
         }
 
-        public async Task<User> GetUserByEmailAsync(string email)
+        public async Task<User?> GetUserByEmailAsync(string email)
         {
             return await _userRepository.GetUserByEmailAsync(email);
         }

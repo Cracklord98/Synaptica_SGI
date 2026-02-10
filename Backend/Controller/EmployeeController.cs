@@ -53,7 +53,7 @@ namespace ExtraHours.API.Controllers
                 return NotFound(new { error = "Empleado no encontrado" });
             }
         }
-        
+
 
         //[Authorize(Roles = "manager, empleado, superusuario")]
         [HttpGet]
@@ -68,6 +68,11 @@ namespace ExtraHours.API.Controllers
         {
             if (dto.ManagerId == null)
                 return BadRequest(new { error = "Manager ID es requerido" });
+
+            if (string.IsNullOrEmpty(dto.Name))
+                return BadRequest(new { error = "El nombre es requerido" });
+
+            string name = dto.Name!;
 
             try
             {
@@ -88,21 +93,21 @@ namespace ExtraHours.API.Controllers
                 var user = new User
                 {
                     id = (int)dto.Id,
-                    email = dto.Email ?? (dto.Name.ToLower().Replace(" ", ".") + "@empresa.com"),
-                    name = dto.Name,
+                    email = dto.Email ?? (name.ToLower().Replace(" ", ".") + "@empresa.com"),
+                    name = name,
                     passwordHash = hashedPassword,
-                    role = dto.Role,
-                    username = dto.Username ?? dto.Name.ToLower().Replace(" ", ".")
+                    role = dto.Role ?? "empleado",
+                    username = dto.Username ?? name.ToLower().Replace(" ", ".")
                 };
                 await _userRepository.SaveAsync(user);
 
                 // Si el rol es "manager", necesitamos crear también un registro en la tabla manager
-                if (dto.Role?.ToLower() == "manager")
+                if (user.role?.ToLower() == "manager")
                 {
                     var newManager = new Manager
                     {
                         manager_id = dto.Id,
-                        manager_name = dto.Name
+                        manager_name = name
                     };
                     await _managerRepository.AddAsync(newManager);
                 }
@@ -111,7 +116,7 @@ namespace ExtraHours.API.Controllers
                 var employee = new Employee
                 {
                     id = dto.Id,
-                    name = dto.Name,
+                    name = name,
                     position = dto.Position,
                     salary = dto.Salary,
                     manager_id = dto.ManagerId,
@@ -150,7 +155,7 @@ namespace ExtraHours.API.Controllers
 
                 // Verificar si el usuario existe
                 var user = await _userService.GetUserByIdAsync(id);
-                string currentRole = user?.role;
+                string? currentRole = user?.role;
 
                 // Si no se proporciona ManagerId, usamos el actual del empleado
                 if (dto.ManagerId == null)
@@ -180,11 +185,11 @@ namespace ExtraHours.API.Controllers
                         var newManager = new Manager
                         {
                             manager_id = id,
-                            manager_name = dto.Name
+                            manager_name = dto.Name ?? updatedEmployee.name
                         };
                         await _managerRepository.AddAsync(newManager);
                     }
-                    else if (existingManager.manager_name != dto.Name)
+                    else if (dto.Name != null && existingManager.manager_name != dto.Name)
                     {
                         // Actualizar el nombre del manager si cambió
                         existingManager.manager_name = dto.Name;
@@ -294,7 +299,7 @@ namespace ExtraHours.API.Controllers
             try
             {
                 var user = await _userService.GetUserByIdAsync((int)id);
-                return user?.role;
+                return user?.role ?? "empleado";
             }
             catch
             {

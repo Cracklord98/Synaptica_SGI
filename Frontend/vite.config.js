@@ -11,9 +11,14 @@ export default defineConfig({
   resolve: {
     alias: {
       "@components": path.resolve("./src/components"),
-      "@scss": path.resolve("./src/scss"),
-      "@services": path.resolve("./src/services"),
+      "@api": path.resolve("./src/api"),
+      "@hooks": path.resolve("./src/hooks"),
+      "@context": path.resolve("./src/context"),
+      "@providers": path.resolve("./src/providers"),
+      "@styles": path.resolve("./src/styles"),
       "@utils": path.resolve("./src/utils"),
+      "@pages": path.resolve("./src/pages"),
+      "@assets": path.resolve("./src/assets"),
       "@images": "/server/public/images",
     },
   },

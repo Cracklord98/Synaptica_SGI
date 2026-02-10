@@ -14,9 +14,14 @@ export default {
   // Mapea los alias que usas en tu proyecto
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",
-    "^@services/(.*)$": "<rootDir>/src/services/$1",
+    "^@api/(.*)$": "<rootDir>/src/api/$1",
     "^@components/(.*)$": "<rootDir>/src/components/$1",
+    "^@hooks/(.*)$": "<rootDir>/src/hooks/$1",
+    "^@context/(.*)$": "<rootDir>/src/context/$1",
+    "^@providers/(.*)$": "<rootDir>/src/providers/$1",
     "^@utils/(.*)$": "<rootDir>/src/utils/$1",
+    "^@pages/(.*)$": "<rootDir>/src/pages/$1",
+    "^@styles/(.*)$": "<rootDir>/src/styles/$1",
     "\\.(css|less|scss|sass)$": "identity-obj-proxy", // Para manejar imports de estilos
   },
 

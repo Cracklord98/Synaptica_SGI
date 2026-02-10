@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ExtraHours.API\ExtraHours.API.csproj" />
+    <ProjectReference Include="..\Backend\ExtraHours.API.csproj" />
   </ItemGroup>
 
 </Project>

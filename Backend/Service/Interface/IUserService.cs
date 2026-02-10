@@ -4,8 +4,8 @@ namespace ExtraHours.API.Service.Interface
 {
     public interface IUserService
     {
-        Task<User> GetUserByIdAsync(long userId);
-        Task<User> GetUserByEmailAsync(string email);
+        Task<User?> GetUserByIdAsync(long userId);
+        Task<User?> GetUserByEmailAsync(string email);
         Task<User?> FindByEmailAsync(string email);
         Task<List<User>> GetAllAsync();
         Task SaveUserAsync(User user);

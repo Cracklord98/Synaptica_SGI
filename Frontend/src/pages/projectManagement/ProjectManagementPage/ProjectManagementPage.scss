@@ -1,0 +1,187 @@
+.project-management-page {
+  padding: 24px;
+  background: var(--bg-secondary);
+  min-height: calc(100vh - 4rem);
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      color: var(--text-primary);
+      
+      .anticon {
+        margin-right: 12px;
+        color: var(--synaptica-gold);
+      }
+    }
+  }
+
+  // Project Details Panel
+  .project-details {
+    .details-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+
+      h2 {
+        margin: 0;
+        font-size: 20px;
+        color: var(--text-primary);
+      }
+    }
+
+    .client-name {
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .description {
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      padding: 12px;
+      background: var(--bg-tertiary);
+      border-radius: 6px;
+    }
+
+    .project-stats {
+      margin-bottom: 16px;
+
+      .ant-statistic-title {
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+      
+      .ant-statistic-content {
+        color: var(--text-primary);
+      }
+    }
+
+    .team-section {
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+
+        h3 {
+          margin: 0;
+          font-size: 16px;
+          color: var(--text-primary);
+          
+          .anticon {
+            margin-right: 8px;
+          }
+        }
+      }
+
+      .ant-list-item {
+        padding: 12px;
+        background: var(--bg-tertiary);
+        border-radius: 6px;
+        margin-bottom: 8px;
+        border: 1px solid var(--border-color);
+      }
+    }
+  }
+
+  // Dashboard Section
+  .dashboard-section {
+    .ant-card {
+      height: 100%;
+      background: var(--card-bg);
+      border-color: var(--border-color);
+    }
+  }
+
+  // Table Styles
+  .ant-table {
+    background: var(--card-bg);
+    
+    .selected-row {
+      background-color: var(--bg-accent-subtle);
+    }
+
+    .ant-table-row {
+      cursor: pointer;
+
+      &:hover {
+        background-color: var(--bg-tertiary);
+      }
+    }
+  }
+
+  // Avatar Group
+  .ant-avatar-group {
+    .ant-avatar {
+      cursor: pointer;
+    }
+  }
+  
+  // Ant Design Card overrides
+  .ant-card {
+    background: var(--card-bg);
+    border-color: var(--border-color);
+    
+    .ant-card-head {
+      border-bottom-color: var(--border-color);
+      
+      .ant-card-head-title {
+        color: var(--text-primary);
+      }
+    }
+    
+    .ant-card-body {
+      color: var(--text-primary);
+    }
+  }
+  
+  // Ant Design Table overrides
+  .ant-table-wrapper {
+    .ant-table-thead > tr > th {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border-bottom-color: var(--border-color);
+    }
+    
+    .ant-table-tbody > tr > td {
+      border-bottom-color: var(--border-color);
+      color: var(--text-primary);
+    }
+    
+    .ant-table-tbody > tr:hover > td {
+      background: var(--bg-tertiary);
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 1200px) {
+  .project-management-page {
+    .ant-row {
+      > .ant-col:first-child {
+        margin-bottom: 16px;
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .project-management-page {
+    padding: 16px;
+
+    .page-header {
+      flex-direction: column;
+      gap: 12px;
+
+      h1 {
+        font-size: 20px;
+      }
+    }
+  }
+}

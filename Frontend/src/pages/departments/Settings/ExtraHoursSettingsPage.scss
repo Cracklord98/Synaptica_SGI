@@ -1,0 +1,133 @@
+// Colores Synaptica
+$synaptica-dark: #1a1b2e;
+$synaptica-gold: #f1a323;
+$synaptica-copper: #af6f2a;
+$synaptica-gold-light: #f5c04d;
+$synaptica-dark-light: #252742;
+
+$primary-color: $synaptica-gold;
+$background-color: var(--card-bg);
+$text-color: var(--text-primary);
+$info-bg-color: var(--bg-tertiary);
+$danger-color: #ff4d4f;
+$shadow-color: rgba(0, 0, 0, 0.1);
+
+.settingsMenu {
+  min-height: calc(100vh - 60px);
+  padding: 1rem;
+  background: var(--bg-secondary);
+  background-size: cover;
+  background-position: center;
+
+  h2 {
+    font-size: 24px;
+    font-weight: 600;
+    color: $synaptica-gold;
+    margin-bottom: 24px;
+    border-bottom: 2px solid $synaptica-gold;
+    padding-bottom: 12px;
+  }
+}
+
+.page__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+}
+
+.settings__container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  @media (min-width: 992px) {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+
+.settings__article {
+  flex: 1;
+  max-width: 100%;
+
+  background-color: var(--bg-tertiary);
+  padding: 32px;
+  border-radius: 12px;
+  border-left: 4px solid $synaptica-gold;
+  box-shadow: 0 2px 8px $shadow-color;
+  overflow: auto;
+  max-height: none;
+  min-height: 400px;
+  color: var(--text-primary);
+
+  h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: $synaptica-gold;
+    margin-bottom: 16px;
+  }
+
+  article {
+    color: var(--text-secondary);
+    font-family: Arial, Helvetica, sans-serif;
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+
+  ol {
+    margin-left: 20px;
+    margin-bottom: 16px;
+
+    li {
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+  }
+
+  strong {
+    color: var(--text-primary);
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 600;
+  }
+
+  @media (min-width: 992px) {
+    flex: 0 0 32%;
+    max-width: 32%;
+  }
+}
+
+.settings__form {
+  flex: 2;
+  max-width: 100%;
+  padding: 1.5rem;
+  background-color: var(--card-bg);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px $shadow-color;
+  border: 1px solid var(--border-color, transparent);
+  color: var(--text-primary);
+
+  div {
+    margin-bottom: 0.5rem;
+  }
+
+  button {
+    background-color: $synaptica-gold;
+    color: $synaptica-dark;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    font-weight: 600;
+
+    &:hover {
+      background-color: $synaptica-gold-light;
+    }
+  }
+
+  @media (min-width: 992px) {
+    flex: 0 0 65%;
+    max-width: 65%;
+  }
+}

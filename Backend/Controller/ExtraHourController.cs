@@ -65,7 +65,7 @@ namespace ExtraHours.API.Controller
 
         [HttpGet("manager/employees-extra-hours")]
         [Authorize(Roles = "manager")]
-        public async Task<IActionResult> GetEmployeesExtraHoursByManager([FromQuery] string startDate = null, [FromQuery] string endDate = null)
+        public async Task<IActionResult> GetEmployeesExtraHoursByManager([FromQuery] string? startDate = null, [FromQuery] string? endDate = null)
         {
 
             var managerId = User.Claims.FirstOrDefault(c => c.Type == "id")?.Value;
@@ -340,9 +340,9 @@ namespace ExtraHours.API.Controller
                 var savedExtraHour = await _extraHourService.AddExtraHourAsync(extraHour);
 
                 // Enviar correo al manager si existe
-                if (employee?.manager_id != null)
+                if (employee != null && employee.manager_id != null)
                 {
-                    var managerEmail = employee?.manager?.User?.email;
+                    var managerEmail = employee.manager?.User?.email;
 
                     if (!string.IsNullOrEmpty(managerEmail))
                     {
@@ -459,7 +459,7 @@ namespace ExtraHours.API.Controller
 
         [HttpGet("all-employees-extra-hours")]
         [Authorize(Roles = "superusuario")]
-        public async Task<IActionResult> GetAllEmployeesExtraHours([FromQuery] string startDate = null, [FromQuery] string endDate = null)
+        public async Task<IActionResult> GetAllEmployeesExtraHours([FromQuery] string? startDate = null, [FromQuery] string? endDate = null)
         {
             var result = new List<object>();
             var allEmployees = await _employeeService.GetAllAsync();

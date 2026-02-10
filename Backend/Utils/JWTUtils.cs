@@ -10,6 +10,8 @@ namespace ExtraHours.API.Utils
     public class JWTUtils : IJWTUtils
     {
         private readonly SymmetricSecurityKey _key;
+        private readonly string _issuer;
+        private readonly string _audience;
         private const long ACCESS_TOKEN_EXPIRATION = 3600000; // 1 hora
         private const long REFRESH_TOKEN_EXPIRATION = 604800000; // 7 días
 
@@ -19,16 +21,18 @@ namespace ExtraHours.API.Utils
             if (string.IsNullOrEmpty(secretString))
                 throw new Exception("JWT SecretKey is not configured.");
             _key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretString));
+
+            _issuer = configuration["JWT_ISSUER"] ?? configuration["JwtSettings:Issuer"] ?? "ExtraHours.API";
+            _audience = configuration["JWT_AUDIENCE"] ?? configuration["JwtSettings:Audience"] ?? "ExtraHours.Client";
         }
 
         public string GenerateToken(User user)
         {
             var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.Name, user.email.Trim()),
+                new Claim("unique_name", user.email.Trim()),
                 new Claim("role", user.role),
-                new Claim("id", user.id
-                .ToString())
+                new Claim("id", user.id.ToString())
             };
             return CreateToken(claims, ACCESS_TOKEN_EXPIRATION);
         }
@@ -37,7 +41,7 @@ namespace ExtraHours.API.Utils
         {
             var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.Name, user.email.Trim()),
+                new Claim("unique_name", user.email.Trim()),
                 new Claim("id", user.id.ToString())
             };
             return CreateToken(claims, REFRESH_TOKEN_EXPIRATION);
@@ -49,8 +53,8 @@ namespace ExtraHours.API.Utils
             {
                 Subject = new ClaimsIdentity(claims),
                 Expires = DateTime.UtcNow.AddMilliseconds(expiration),
-                Issuer = "ExtraHours.API",
-                Audience = "ExtraHours.Client",
+                Issuer = _issuer,
+                Audience = _audience,
                 SigningCredentials = new SigningCredentials(_key, SecurityAlgorithms.HmacSha256Signature)
             };
             var tokenHandler = new JwtSecurityTokenHandler();

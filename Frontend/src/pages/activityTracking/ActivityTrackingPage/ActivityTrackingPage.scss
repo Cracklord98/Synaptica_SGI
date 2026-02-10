@@ -1,0 +1,228 @@
+// =====================================================
+// ACTIVITY TRACKING PAGE - Con soporte para temas
+// =====================================================
+
+.activity-tracking-page {
+  padding: 24px;
+  background: var(--bg-secondary);
+  min-height: calc(100vh - 4rem);
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      color: var(--text-primary);
+      
+      .anticon {
+        margin-right: 12px;
+        color: var(--synaptica-gold);
+      }
+    }
+  }
+
+  .statistics-section {
+    margin-bottom: 24px;
+
+    .ant-card {
+      height: 100%;
+      background: var(--card-bg);
+      border-color: var(--border-color);
+    }
+  }
+
+  .main-card {
+    margin-top: 16px;
+    background: var(--card-bg);
+    border-color: var(--border-color);
+  }
+
+  // Weekly View Styles
+  .weekly-view {
+    .week-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-color);
+
+      h3 {
+        margin: 0;
+        font-size: 16px;
+        color: var(--text-primary);
+      }
+    }
+
+    .week-days {
+      .day-column {
+        background: var(--bg-tertiary);
+        border-radius: 8px;
+        padding: 12px;
+        min-height: 400px;
+
+        &.today {
+          background: var(--bg-accent-subtle);
+          border: 1px solid var(--synaptica-gold);
+        }
+
+        .day-header {
+          text-align: center;
+          padding-bottom: 12px;
+          border-bottom: 1px solid var(--border-color);
+          margin-bottom: 12px;
+
+          strong {
+            display: block;
+            font-size: 14px;
+            color: var(--text-primary);
+          }
+
+          span {
+            color: var(--text-secondary);
+            font-size: 12px;
+          }
+        }
+
+        .day-activities {
+          .activity-card {
+            background: var(--card-bg);
+            border-radius: 6px;
+            padding: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border-left: 3px solid var(--synaptica-gold);
+            transition: all 0.2s;
+            box-shadow: var(--shadow-sm);
+
+            &:hover {
+              box-shadow: var(--shadow-md);
+              transform: translateY(-1px);
+            }
+
+            &.pending {
+              border-left-color: var(--text-muted);
+            }
+
+            &.in_progress {
+              border-left-color: var(--synaptica-gold);
+            }
+
+            &.completed {
+              border-left-color: #52c41a;
+              opacity: 0.8;
+            }
+
+            &.blocked {
+              border-left-color: #f5222d;
+            }
+
+            &.cancelled {
+              border-left-color: var(--text-muted);
+              opacity: 0.6;
+            }
+
+            .activity-title {
+              font-size: 13px;
+              font-weight: 500;
+              margin-bottom: 6px;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              color: var(--text-primary);
+            }
+
+            .activity-meta {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              font-size: 11px;
+              color: var(--text-secondary);
+
+              .ant-tag {
+                margin-right: 0;
+                font-size: 10px;
+                padding: 0 4px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Monthly Calendar Styles
+  .ant-picker-calendar {
+    .calendar-activities {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+
+      li {
+        font-size: 11px;
+        margin-bottom: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        .ant-badge-status-text {
+          font-size: 11px;
+        }
+      }
+    }
+  }
+
+  // Table Styles
+  .ant-table {
+    .ant-tag {
+      margin-right: 0;
+    }
+  }
+}
+
+// Modal Styles
+.ant-modal {
+  .ant-form-item {
+    margin-bottom: 16px;
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 1200px) {
+  .activity-tracking-page {
+    .weekly-view {
+      .week-days {
+        .day-column {
+          min-height: 300px;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .activity-tracking-page {
+    padding: 16px;
+
+    .page-header {
+      flex-direction: column;
+      gap: 12px;
+
+      h1 {
+        font-size: 20px;
+      }
+    }
+
+    .weekly-view {
+      overflow-x: auto;
+
+      .week-days {
+        min-width: 700px;
+      }
+    }
+  }
+}

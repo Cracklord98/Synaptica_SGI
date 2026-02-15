@@ -4,7 +4,7 @@ import { useAuth } from "../../../hooks/useAuth";
 import "./Header.scss";
 import ChangePasswordModal from "../../modals/ChangePasswordModal/ChangePasswordModal";
 import ThemeToggle from "../ThemeToggle/ThemeToggle";
-import { Zap, ChevronDown, LogOut, Key, Home, LayoutGrid } from "lucide-react";
+import { Zap, ChevronDown, LogOut, Key, Home, LayoutGrid, User } from "lucide-react";
 
 const Header = () => {
   const { auth, logout } = useAuth();
@@ -145,6 +145,19 @@ const Header = () => {
                         </span>
                       </div>
                     </div>
+
+                    <div className="dropdown-divider"></div>
+
+                    <button
+                      className="dropdown-item"
+                      onClick={() => {
+                        navigate("/profile");
+                        setShowDropdown(false);
+                      }}
+                    >
+                      <User size={16} />
+                      <span>Mi Perfil</span>
+                    </button>
 
                     <div className="dropdown-divider"></div>
 

@@ -11,12 +11,14 @@ import {
   ArrowLeft,
   Plus,
   Search,
+  Edit3,
 } from "lucide-react";
 
 const VacationPage = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("requests");
   const [showModal, setShowModal] = useState(false);
+  const [editingRequest, setEditingRequest] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
 
@@ -86,17 +88,51 @@ const VacationPage = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const newRequest = {
-      id: vacationRequests.length + 1,
-      employee: "Usuario Actual",
-      ...formData,
-      days: calculateDays(formData.startDate, formData.endDate),
-      status: "pending",
-      createdAt: new Date().toISOString().split("T")[0],
-    };
-    setVacationRequests([newRequest, ...vacationRequests]);
+    if (editingRequest) {
+      // Update existing request
+      setVacationRequests(
+        vacationRequests.map((req) =>
+          req.id === editingRequest.id
+            ? {
+                ...req,
+                ...formData,
+                days: calculateDays(formData.startDate, formData.endDate),
+              }
+            : req,
+        ),
+      );
+      setEditingRequest(null);
+    } else {
+      // Create new request
+      const newRequest = {
+        id: vacationRequests.length + 1,
+        employee: "Usuario Actual",
+        ...formData,
+        days: calculateDays(formData.startDate, formData.endDate),
+        status: "pending",
+        createdAt: new Date().toISOString().split("T")[0],
+      };
+      setVacationRequests([newRequest, ...vacationRequests]);
+    }
     setShowModal(false);
     setFormData({ startDate: "", endDate: "", type: "ordinarias", notes: "" });
+  };
+
+  const handleEdit = (request) => {
+    setEditingRequest(request);
+    setFormData({
+      startDate: request.startDate,
+      endDate: request.endDate,
+      type: request.type,
+      notes: request.notes || "",
+    });
+    setShowModal(true);
+  };
+
+  const handleNewRequest = () => {
+    setEditingRequest(null);
+    setFormData({ startDate: "", endDate: "", type: "ordinarias", notes: "" });
+    setShowModal(true);
   };
 
   const calculateDays = (start, end) => {
@@ -179,6 +215,12 @@ const VacationPage = () => {
           >
             Calendario
           </button>
+          <button
+            className={`tab ${activeTab === "approve" ? "active" : ""}`}
+            onClick={() => setActiveTab("approve")}
+          >
+            Solicitudes para Aprobar
+          </button>
         </div>
         <div className="actions">
           <div className="search-box">
@@ -200,70 +242,256 @@ const VacationPage = () => {
             <option value="approved">Aprobadas</option>
             <option value="rejected">Rechazadas</option>
           </select>
-          <button className="btn-primary" onClick={() => setShowModal(true)}>
+          <button className="btn-primary" onClick={handleNewRequest}>
             <Plus size={18} />
             Nueva Solicitud
           </button>
         </div>
       </div>
 
-      {/* Lista de solicitudes */}
-      <div className="requests-list">
-        {filteredRequests.length === 0 ? (
-          <div className="empty-state">
-            <Palmtree size={48} />
-            <h3>No hay solicitudes</h3>
-            <p>Crea tu primera solicitud de vacaciones</p>
+      {/* Calendar Tab */}
+      {activeTab === "calendar" && (
+        <div className="calendar-view">
+          <div className="calendar-header">
+            <h3>Calendario de Vacaciones</h3>
+            <p>Vista general de las vacaciones programadas</p>
           </div>
-        ) : (
-          filteredRequests.map((request) => (
-            <div key={request.id} className="request-card">
-              <div className="request-header">
-                <div className="employee-info">
-                  <span className="employee-name">{request.employee}</span>
-                  <span className="request-type">{request.type}</span>
-                </div>
-                {getStatusBadge(request.status)}
-              </div>
-              <div className="request-body">
-                <div className="date-range">
-                  <Calendar size={16} />
-                  <span>
-                    {new Date(request.startDate).toLocaleDateString("es-CO")} -{" "}
-                    {new Date(request.endDate).toLocaleDateString("es-CO")}
-                  </span>
-                </div>
-                <div className="days-count">
-                  <Clock size={16} />
-                  <span>{request.days} días</span>
-                </div>
-              </div>
-              <div className="request-footer">
-                <span className="created-date">
-                  Solicitado el{" "}
-                  {new Date(request.createdAt).toLocaleDateString("es-CO")}
-                </span>
-                {request.status === "pending" && (
-                  <div className="request-actions">
-                    <button className="btn-outline btn-sm">Editar</button>
-                    <button className="btn-danger btn-sm">Cancelar</button>
+          <div className="calendar-timeline">
+            {vacationRequests
+              .filter((r) => r.status === "approved" || r.status === "pending")
+              .sort((a, b) => new Date(a.startDate) - new Date(b.startDate))
+              .map((request) => (
+                <div
+                  key={request.id}
+                  className={`calendar-item ${request.status}`}
+                >
+                  <div className="calendar-item-date">
+                    <Calendar size={16} />
+                    <span>
+                      {new Date(request.startDate).toLocaleDateString("es-CO", {
+                        day: "2-digit",
+                        month: "short",
+                      })}{" "}
+                      -{" "}
+                      {new Date(request.endDate).toLocaleDateString("es-CO", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </span>
                   </div>
-                )}
+                  <div className="calendar-item-info">
+                    <span className="calendar-employee">
+                      {request.employee}
+                    </span>
+                    <span className="calendar-days">{request.days} días</span>
+                    {getStatusBadge(request.status)}
+                  </div>
+                </div>
+              ))}
+            {vacationRequests.filter(
+              (r) => r.status === "approved" || r.status === "pending",
+            ).length === 0 && (
+              <div className="empty-state">
+                <Calendar size={48} />
+                <h3>Sin vacaciones programadas</h3>
+                <p>No hay vacaciones aprobadas o pendientes</p>
               </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Approve Tab */}
+      {activeTab === "approve" && (
+        <div className="requests-list">
+          {vacationRequests.filter((r) => r.status === "pending").length ===
+          0 ? (
+            <div className="empty-state">
+              <CheckCircle size={48} />
+              <h3>No hay solicitudes pendientes</h3>
+              <p>Todas las solicitudes han sido procesadas</p>
             </div>
-          ))
-        )}
-      </div>
+          ) : (
+            vacationRequests
+              .filter((r) => r.status === "pending")
+              .map((request) => (
+                <div key={request.id} className="request-card">
+                  <div className="request-header">
+                    <div className="employee-info">
+                      <h3 className="employee-name">{request.employee}</h3>
+                      <span className="request-type-badge">{request.type}</span>
+                    </div>
+                    {getStatusBadge(request.status)}
+                  </div>
+                  
+                  <div className="request-content">
+                    <div className="info-grid">
+                      <div className="info-item">
+                        <div className="info-label">Periodo</div>
+                        <div className="info-value">
+                          <Calendar size={14} />
+                          <span>
+                            {new Date(request.startDate).toLocaleDateString("es-CO")} -{" "}
+                            {new Date(request.endDate).toLocaleDateString("es-CO")}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="info-item">
+                        <div className="info-label">Duración</div>
+                        <div className="info-value highlight">
+                          <Clock size={14} />
+                          <span>{request.days} días hábiles</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="request-footer">
+                    <div className="request-meta">
+                      <span className="created-date">
+                        Solicitado el {new Date(request.createdAt).toLocaleDateString("es-CO")}
+                      </span>
+                    </div>
+                    <div className="request-actions">
+                      <button
+                        className="btn-success"
+                        onClick={() => {
+                          setVacationRequests(
+                            vacationRequests.map((r) =>
+                              r.id === request.id
+                                ? { ...r, status: "approved" }
+                                : r,
+                            ),
+                          );
+                        }}
+                      >
+                        Aprobar
+                      </button>
+                      <button
+                        className="btn-danger-outline"
+                        onClick={() => {
+                          setVacationRequests(
+                            vacationRequests.map((r) =>
+                              r.id === request.id
+                                ? { ...r, status: "rejected" }
+                                : r,
+                            ),
+                          );
+                        }}
+                      >
+                        Rechazar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))
+          )}
+        </div>
+      )}
+
+      {/* Lista de solicitudes */}
+      {activeTab === "requests" && (
+        <div className="requests-list">
+          {filteredRequests.length === 0 ? (
+            <div className="empty-state">
+              <Palmtree size={48} />
+              <h3>No hay solicitudes</h3>
+              <p>Crea tu primera solicitud de vacaciones</p>
+            </div>
+          ) : (
+            filteredRequests.map((request) => (
+              <div key={request.id} className="request-card">
+                <div className="request-header">
+                  <div className="employee-info">
+                    <h3 className="employee-name">{request.employee}</h3>
+                    <span className="request-type-badge">{request.type}</span>
+                  </div>
+                  {getStatusBadge(request.status)}
+                </div>
+                
+                <div className="request-content">
+                  <div className="info-grid">
+                    <div className="info-item">
+                      <div className="info-label">Periodo</div>
+                      <div className="info-value">
+                        <Calendar size={14} />
+                        <span>
+                          {new Date(request.startDate).toLocaleDateString("es-CO")} -{" "}
+                          {new Date(request.endDate).toLocaleDateString("es-CO")}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="info-item">
+                      <div className="info-label">Duración</div>
+                      <div className="info-value highlight">
+                        <Clock size={14} />
+                        <span>{request.days} días hábiles</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {request.notes && (
+                    <div className="request-notes">
+                      <strong>Nota:</strong> {request.notes}
+                    </div>
+                  )}
+                </div>
+
+                <div className="request-footer">
+                  <div className="request-meta">
+                    <span className="created-date">
+                      Solicitado el {new Date(request.createdAt).toLocaleDateString("es-CO")}
+                    </span>
+                  </div>
+                  {request.status === "pending" && (
+                    <div className="request-actions">
+                      <button
+                        className="btn-edit"
+                        onClick={() => handleEdit(request)}
+                        title="Editar solicitud"
+                      >
+                        <Edit3 size={14} />
+                        <span>Editar</span>
+                      </button>
+                      <button
+                        className="btn-cancel"
+                        onClick={() => {
+                          if(confirm("¿Estás seguro de que deseas cancelar esta solicitud?")) {
+                            setVacationRequests(
+                              vacationRequests.filter((r) => r.id !== request.id),
+                            );
+                          }
+                        }}
+                        title="Cancelar solicitud"
+                      >
+                        <span>Cancelar</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      )}
 
       {/* Modal de nueva solicitud */}
       {showModal && (
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>Nueva Solicitud de Vacaciones</h2>
+              <h2>
+                {editingRequest
+                  ? "Editar Solicitud de Vacaciones"
+                  : "Nueva Solicitud de Vacaciones"}
+              </h2>
               <button
                 className="close-button"
-                onClick={() => setShowModal(false)}
+                onClick={() => {
+                  setShowModal(false);
+                  setEditingRequest(null);
+                }}
               >
                 ×
               </button>

@@ -1,0 +1,42 @@
+
+> client@0.0.0 lint
+> eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0
+
+
+C:\Users\pipet\Documents\Synaptica.NET\Frontend\src\App.jsx
+  134:11  error  'auth' is assigned a value but never used       no-unused-vars
+  134:17  error  'isLoading' is assigned a value but never used  no-unused-vars
+
+C:\Users\pipet\Documents\Synaptica.NET\Frontend\src\components\features\employee\EmployeeManagement\EmployeeManagement.jsx
+  48:6  warning  React Hook useEffect has a missing dependency: 'newEmployeeForm'. Either include it or remove the dependency array                        react-hooks/exhaustive-deps
+  48:7  warning  React Hook useEffect has a complex expression in the dependency array. Extract it to a separate variable so it can be statically checked  react-hooks/exhaustive-deps
+
+C:\Users\pipet\Documents\Synaptica.NET\Frontend\src\components\features\extraHours\UpdateDeleteApprove\UpdateDeleteApprove.jsx
+  75:6  warning  React Hook useEffect has a missing dependency: 'loadEmployeeData'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Users\pipet\Documents\Synaptica.NET\Frontend\src\components\features\reports\ReportInfo\ReportInfo.jsx
+   93:6  warning  React Hook useEffect has a missing dependency: 'handleSearch'. Either include it or remove the dependency array                react-hooks/exhaustive-deps
+  101:6  warning  React Hook useEffect has a missing dependency: 'filterDataByApprovalStatus'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Users\pipet\Documents\Synaptica.NET\Frontend\src\components\forms\FormExtraHour\FormExtraHour.jsx
+  147:6  warning  React Hook useEffect has a missing dependency: 'calculateExtraHours'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Users\pipet\Documents\Synaptica.NET\Frontend\src\context\ThemeContext.jsx
+  4:14  warning  Fast refresh only works when a file only exports components. Move your React context(s) to a separate file  react-refresh/only-export-components
+
+C:\Users\pipet\Documents\Synaptica.NET\Frontend\src\pages\activityTracking\ActivityTrackingPage\ActivityTrackingPage.jsx
+  106:6  warning  React Hook useCallback has an unnecessary dependency: 'selectedDate'. Either exclude it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Users\pipet\Documents\Synaptica.NET\Frontend\src\pages\departments\HumanResources\HRDashboard.jsx
+   88:5  error  'setIsLoading' is not defined  no-undef
+  101:7  error  'setIsLoading' is not defined  no-undef
+
+C:\Users\pipet\Documents\Synaptica.NET\Frontend\src\pages\departments\Marketing\MarketingDashboard.jsx
+  53:5  error  'setIsLoading' is not defined  no-undef
+  61:7  error  'setIsLoading' is not defined  no-undef
+
+C:\Users\pipet\Documents\Synaptica.NET\Frontend\src\pages\projectManagement\EstimationCalculatorPage\EstimationCalculatorPage.jsx
+  192:7  error  'setRecentEstimations' is not defined  no-undef
+
+✖ 15 problems (7 errors, 8 warnings)
+

@@ -2,6 +2,8 @@
 // LOGIN PAGE - Split Screen Design
 // =====================================================
 
+@use "sass:color";
+
 $synaptica-dark: #1a1b2e;
 $synaptica-dark-deep: #0f1019;
 $synaptica-dark-light: #252742;
@@ -44,12 +46,10 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     .branding-gradient {
       position: absolute;
       inset: 0;
-      background: linear-gradient(
-        160deg,
-        $synaptica-dark 0%,
-        $synaptica-dark-light 40%,
-        darken($synaptica-dark-light, 3%) 100%
-      );
+      background: linear-gradient(160deg,
+          $synaptica-dark 0%,
+          $synaptica-dark-light 40%,
+          color.adjust($synaptica-dark-light, $lightness: -3%) 100%);
     }
 
     .branding-pattern {
@@ -62,34 +62,34 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
       position: absolute;
       border-radius: 50%;
       filter: blur(80px);
-      animation: orbFloat 8s ease-in-out infinite;
+      z-index: 1;
+      opacity: 0.6;
 
       &.orb-1 {
-        width: 400px;
-        height: 400px;
-        background: rgba($synaptica-gold, 0.12);
-        top: -100px;
-        right: -50px;
-        animation-delay: 0s;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(circle, rgba($synaptica-gold, 0.2) 0%, transparent 70%);
+        top: -150px;
+        right: -100px;
+        animation: orbFloat 10s ease-in-out infinite;
       }
 
       &.orb-2 {
-        width: 350px;
-        height: 350px;
-        background: rgba($synaptica-copper, 0.1);
-        bottom: -80px;
-        left: -60px;
-        animation-delay: -3s;
+        width: 450px;
+        height: 450px;
+        background: radial-gradient(circle, rgba($synaptica-copper, 0.15) 0%, transparent 70%);
+        bottom: -120px;
+        left: -100px;
+        animation: orbFloat 12s ease-in-out infinite reverse;
       }
 
       &.orb-3 {
-        width: 200px;
-        height: 200px;
-        background: rgba($synaptica-gold, 0.08);
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        animation-delay: -5s;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba($synaptica-gold, 0.1) 0%, transparent 70%);
+        top: 40%;
+        left: 30%;
+        animation: orbPulse 8s ease-in-out infinite;
       }
     }
   }
@@ -155,10 +155,11 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .branding-description {
-    font-size: 1.05rem;
-    color: rgba(255, 255, 255, 0.7);
-    line-height: 1.7;
-    margin-bottom: 2.5rem;
+    font-size: 1.15rem;
+    color: rgba(255, 255, 255, 0.65);
+    line-height: 1.8;
+    margin-bottom: 3rem;
+    font-weight: 300;
   }
 
   .branding-highlights {
@@ -204,10 +205,13 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .branding-footer {
+    opacity: 0.6;
+
     p {
-      font-size: 0.9rem;
+      font-size: 0.95rem;
       color: rgba(255, 255, 255, 0.5);
-      font-style: italic;
+      font-weight: 400;
+      letter-spacing: 0.02em;
       margin: 0;
     }
   }
@@ -217,21 +221,19 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 // RIGHT PANEL - LOGIN FORM
 // ============================================
 .login-form-panel {
-  flex: 0 0 520px;
+  flex: 0 0 600px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
-  background: #fafbfc;
+  padding: 3rem;
+  background: #f8fafc;
   position: relative;
 
   @media (max-width: 968px) {
     flex: 1;
-    background: linear-gradient(
-      160deg,
-      $synaptica-dark 0%,
-      $synaptica-dark-light 100%
-    );
+    background: linear-gradient(160deg,
+        $synaptica-dark 0%,
+        $synaptica-dark-light 100%);
   }
 
   @media (max-width: 480px) {
@@ -241,12 +243,22 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
 .login-card {
   width: 100%;
-  max-width: 400px;
-  animation: slideIn 0.5s ease-out;
+  max-width: 460px;
+  background: white;
+  padding: 3.5rem;
+  border-radius: 24px;
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.05),
+    0 4px 6px -2px rgba(0, 0, 0, 0.03),
+    0 20px 40px -10px rgba($synaptica-dark, 0.05);
+  border: 1px solid rgba($synaptica-dark, 0.05);
+  animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
 
   @media (max-width: 968px) {
+    max-width: 440px;
     background: rgba(255, 255, 255, 0.98);
-    padding: 2.5rem;
+    padding: 3rem 2.5rem;
     border-radius: 20px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -254,14 +266,14 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .login-header {
-  margin-bottom: 2rem;
+  margin-bottom: 2.5rem;
 
   .mobile-logo {
     display: none;
     align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 2rem;
-    font-size: 1.25rem;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+    font-size: 1.5rem;
     font-weight: 800;
     color: $synaptica-dark;
 
@@ -275,35 +287,71 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .welcome-title {
-    font-size: 1.75rem;
+    font-size: 2rem;
     font-weight: 800;
     color: $synaptica-dark;
-    margin-bottom: 0.5rem;
-    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.03em;
     line-height: 1.2;
   }
 
   .welcome-subtitle {
-    font-size: 0.95rem;
+    font-size: 1rem;
     color: #64748b;
-    line-height: 1.5;
+    line-height: 1.6;
+    max-width: 320px;
   }
 }
 
 .login-form {
+  background: linear-gradient(135deg, #ffffff 0%, #fcfdfe 100%);
+  border: 1px solid rgba($synaptica-dark, 0.04);
+  padding: 3rem 2.5rem;
+  border-radius: 24px;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.02),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  margin-top: 1rem;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, rgba($synaptica-gold, 0.3), transparent);
+  }
+
+  .ant-form-item {
+    margin-bottom: 2rem;
+
+    &:last-of-type {
+      margin-bottom: 0.5rem;
+    }
+  }
+
   .form-label {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: #374151;
+    display: inline-block;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: $synaptica-dark;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.8;
   }
 
   .form-input {
-    border-radius: 10px;
-    padding: 10px 14px;
+    border-radius: 12px;
+    height: 52px;
+    padding: 12px 18px;
     border: 1.5px solid #e5e7eb;
     transition: $transition;
     background: white;
-    font-size: 0.95rem;
+    font-size: 1.05rem;
 
     &:hover {
       border-color: rgba($synaptica-gold, 0.5);
@@ -312,37 +360,58 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     &:focus,
     &:focus-within {
       border-color: $synaptica-gold !important;
-      box-shadow: 0 0 0 3px rgba($synaptica-gold, 0.12) !important;
+      box-shadow: 0 0 0 4px rgba($synaptica-gold, 0.1) !important;
     }
 
     .ant-input-prefix {
-      margin-right: 10px;
+      margin-right: 12px;
       color: #9ca3af;
+      font-size: 1.2rem;
     }
   }
 
   .login-button {
-    height: 48px;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 1rem;
+    height: 58px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 1.15rem;
     background: linear-gradient(135deg, $synaptica-gold 0%, $synaptica-copper 100%);
     border: none;
-    transition: $transition;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     color: $synaptica-dark;
-    letter-spacing: 0.01em;
-    box-shadow: 0 4px 16px rgba($synaptica-gold, 0.3);
+    letter-spacing: 0.03em;
+    box-shadow: 0 10px 25px rgba($synaptica-gold, 0.3);
+    margin-top: 1rem;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent);
+      transform: rotate(45deg);
+      transition: 0.6s;
+    }
 
     &:hover {
       background: linear-gradient(135deg, $synaptica-gold-light 0%, $synaptica-gold 100%) !important;
-      transform: translateY(-2px);
-      box-shadow: 0 6px 24px rgba($synaptica-gold, 0.4);
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 15px 35px rgba($synaptica-gold, 0.45);
       color: $synaptica-dark !important;
+
+      &::after {
+        left: 100%;
+      }
     }
 
     &:active {
-      transform: translateY(0);
-      box-shadow: 0 2px 8px rgba($synaptica-gold, 0.3);
+      transform: translateY(-1px) scale(0.98);
     }
   }
 
@@ -372,11 +441,11 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
 .login-footer {
   text-align: center;
-  margin-top: 1rem;
+  margin-top: 2rem;
 
   .footer-text {
     color: #94a3b8;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
 
     a {
       color: $synaptica-gold;
@@ -396,8 +465,8 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  margin-top: 2rem;
-  padding: 0.75rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
   border-top: 1px solid #f1f5f9;
 
   svg {
@@ -419,6 +488,7 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     opacity: 0;
     transform: translateX(20px);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -426,15 +496,45 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @keyframes shakeIn {
-  0% { opacity: 0; transform: translateX(-10px); }
-  50% { transform: translateX(5px); }
-  100% { opacity: 1; transform: translateX(0); }
+  0% {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+
+  50% {
+    transform: translateX(5px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 @keyframes orbFloat {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(20px, -15px) scale(1.05); }
-  66% { transform: translate(-10px, 10px) scale(0.95); }
+
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  50% {
+    transform: translate(30px, -40px);
+  }
+}
+
+@keyframes orbPulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.4;
+  }
+
+  50% {
+    transform: scale(1.2);
+    opacity: 0.7;
+  }
 }
 
 // ============================================
@@ -448,18 +548,89 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .login-form-panel {
-    flex: 0 0 460px;
+    flex: 0 0 540px;
+  }
+}
+
+@media (max-width: 968px) {
+  .login-page {
+    overflow-y: auto; // Permitir scroll si el contenido excede la pantalla pequeña
+  }
+
+  .login-form-panel {
+    padding: 2rem 1.5rem;
+    align-items: flex-start; // Alineación superior para mejor scroll móvil
+    padding-top: 4rem;
+  }
+
+  .login-card {
+    max-width: 100%;
+    padding: 0; // Remitimos el padding al formulario interno en móvil
+    box-shadow: none;
+    border: none;
+    background: transparent;
+  }
+
+  .login-header {
+    text-align: center;
+
+    .welcome-subtitle {
+      margin: 0 auto;
+    }
+  }
+
+  .login-form {
+    padding: 2rem 1.5rem;
+    border-radius: 24px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
   }
 }
 
 @media (max-width: 480px) {
-  .login-card {
-    padding: 1.5rem !important;
+  .login-header {
+    margin-bottom: 2rem;
+
+    .welcome-title {
+      font-size: 1.75rem;
+    }
+
+    .welcome-subtitle {
+      font-size: 0.9rem;
+    }
   }
 
-  .login-header {
-    .welcome-title {
-      font-size: 1.5rem;
+  .login-form {
+    padding: 1.5rem 1.25rem;
+
+    .form-input {
+      height: 48px;
     }
+
+    .login-button {
+      height: 50px;
+    }
+  }
+
+  .login-secure-badge {
+    margin-top: 2rem;
+  }
+}
+
+// Para pantallas con poca altura
+@media (max-height: 700px) {
+  .login-page {
+    overflow-y: auto;
+  }
+
+  .login-branding .branding-logo {
+    margin-bottom: 1.5rem;
+  }
+
+  .login-branding .branding-headline {
+    font-size: 2rem;
+  }
+
+  .login-branding .branding-highlights {
+    margin-bottom: 1.5rem;
   }
 }

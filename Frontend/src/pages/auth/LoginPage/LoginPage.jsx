@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Form, Input, Button, message, Typography } from "antd";
 import { useAuth } from "../../../hooks/useAuth";
-import { UserService } from "../../../api/user.api";
+import { login as loginApi } from "../../../api/user.api";
 import { jwtDecode } from "jwt-decode";
 import {
   LockOutlined,
@@ -33,7 +33,7 @@ const Login = () => {
     setLoading(true);
     setErrorMsg("");
     try {
-      const data = await UserService.login(values.email, values.password);
+      const data = await loginApi(values.email, values.password);
       const { token } = data;
       const decodedToken = jwtDecode(token);
 

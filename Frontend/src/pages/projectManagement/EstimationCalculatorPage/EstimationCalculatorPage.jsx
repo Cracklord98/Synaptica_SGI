@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useRef } from "react";
+import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import {
   Card,
   Button,
@@ -42,6 +42,7 @@ import {
   Lightbulb,
   BarChart3,
 } from "lucide-react";
+import { createEstimation, getAllEstimations } from "../../../api/estimation.api";
 import "./EstimationCalculatorPage.scss";
 
 const { Option } = Select;
@@ -181,7 +182,22 @@ const EstimationCalculatorPage = () => {
     includeWeekends: false,
   });
   const [showEducation, setShowEducation] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  // const [recentEstimations, setRecentEstimations] = useState([]); // Removed unused
   const resultsRef = useRef(null);
+
+  const fetchEstimations = useCallback(async () => {
+    try {
+      const data = await getAllEstimations();
+      // setRecentEstimations(data); // Removed unused
+    } catch (error) {
+      console.error("Error fetching estimations:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchEstimations();
+  }, [fetchEstimations]);
 
   // ---- Cálculos ----
 
@@ -384,44 +400,94 @@ const EstimationCalculatorPage = () => {
   };
 
   const exportEstimation = () => {
-    const data = {
-      fecha: new Date().toLocaleDateString("es-CO"),
-      configuracion: globalConfig,
-      tareas: taskResults.map((t) => ({
-        nombre: t.name,
-        horasIdeales: t.idealHours,
-        complejidad: COMPLEXITY_LEVELS.find((c) => c.key === t.complexity)
-          ?.label,
-        factorCombinado: t.result.combinedFactor,
-        esfuerzoTotal: t.result.totalEffort + " horas",
-        diasReales: t.result.realDays,
-        diasConBuffer: t.result.withBuffer,
-        riesgo: t.result.riskLabel,
-        confianza: t.result.confidence + "%",
-      })),
-      resumen: {
-        horasIdealesTotal: totals.idealHours,
-        esfuerzoTotalHoras: totals.totalEffort.toFixed(1),
-        diasRealesTotal: totals.realDays.toFixed(1),
-        diasConBufferTotal: totals.withBuffer.toFixed(1),
-        confianzaPromedio: totals.avgConfidence + "%",
-      },
-    };
+    // Build CSV content
+    const headers = [
+      "Tarea",
+      "Horas Ideales",
+      "Complejidad",
+      "Factor Combinado",
+      "Esfuerzo Total (h)",
+      "Días Reales",
+      "Días con Buffer",
+      "Riesgo",
+      "Confianza (%)",
+    ];
 
-    const blob = new Blob([JSON.stringify(data, null, 2)], {
-      type: "application/json",
+    const rows = taskResults.map((t) => [
+      `"${t.name}"`,
+      t.idealHours,
+      COMPLEXITY_LEVELS.find((c) => c.key === t.complexity)?.label || "",
+      t.result.combinedFactor,
+      t.result.totalEffort,
+      t.result.realDays,
+      t.result.withBuffer,
+      t.result.riskLabel,
+      t.result.confidence,
+    ]);
+
+    // Add summary row
+    rows.push([]);
+    rows.push(["RESUMEN"]);
+    rows.push(["Horas Ideales Total", totals.idealHours]);
+    rows.push(["Esfuerzo Total (horas)", totals.totalEffort.toFixed(1)]);
+    rows.push(["Días Reales Total", totals.realDays.toFixed(1)]);
+    rows.push(["Días con Buffer Total", totals.withBuffer.toFixed(1)]);
+    rows.push(["Confianza Promedio", totals.avgConfidence + "%"]);
+    rows.push([]);
+    rows.push(["Configuración"]);
+    rows.push(["Velocidad del equipo", globalConfig.teamVelocity]);
+    rows.push(["Horas por día", globalConfig.hoursPerDay]);
+    rows.push(["Días del sprint", globalConfig.sprintDays]);
+    rows.push(["Buffer (%)", globalConfig.bufferPercentage]);
+
+    const csvContent = [
+      headers.join(","),
+      ...rows.map((r) => r.join(",")),
+    ].join("\n");
+
+    const blob = new Blob(["\uFEFF" + csvContent], {
+      type: "text/csv;charset=utf-8;",
     });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `estimacion-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `estimacion-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
 
     notification.success({
       message: "Estimación exportada",
-      description: "El archivo JSON se ha descargado correctamente.",
+      description: "El archivo CSV se ha descargado correctamente.",
     });
+  };
+
+  const saveToSystem = async () => {
+    setIsSaving(true);
+    try {
+      const estimationData = {
+        projectName: tasks[0]?.name || "Estimación Sin Nombre",
+        totalIdealHours: totals.idealHours,
+        totalAdjustedHours: totals.totalEffort,
+        bufferPercentage: globalConfig.bufferPercentage,
+        riskLevel: totals.maxRisk.riskLevel,
+        confidenceLevel: totals.avgConfidence,
+        rawDataJson: JSON.stringify({ tasks, globalConfig, totals })
+      };
+      
+      await createEstimation(estimationData);
+      notification.success({
+        message: "Estimación guardada",
+        description: "Se ha guardado en el sistema correctamente.",
+      });
+      fetchEstimations();
+    } catch (error) {
+      notification.error({
+        message: "Error al guardar",
+        description: error.message,
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // =====================================================
@@ -454,7 +520,17 @@ const EstimationCalculatorPage = () => {
             icon={<Download size={16} />}
             onClick={exportEstimation}
           >
-            Exportar
+            Exportar CSV
+          </Button>
+          <Button
+            type="primary"
+            className="save-system-btn"
+            style={{ backgroundColor: "#52c41a", borderColor: "#52c41a" }}
+            icon={<Zap size={16} />}
+            onClick={saveToSystem}
+            loading={isSaving}
+          >
+            Guardar en Sistema
           </Button>
         </div>
       </header>

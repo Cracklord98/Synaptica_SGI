@@ -29,5 +29,14 @@ namespace ExtraHours.API.Model
         [Required]
         [Column("username")]
         public string username { get; set; } = string.Empty;
+
+        [Column("photo_url")]
+        public string? PhotoUrl { get; set; }
+
+        [Column("bio")]
+        public string? Bio { get; set; }
+
+        [Column("phrase")]
+        public string? Phrase { get; set; }
     }
 }

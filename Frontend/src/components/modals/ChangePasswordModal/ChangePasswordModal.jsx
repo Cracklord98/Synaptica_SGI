@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { UserService } from "../../../api/user.api";
+import { changePassword } from "../../../api/user.api";
 import PropTypes from "prop-types";
 import "./ChangePasswordModal.scss";
 
@@ -28,7 +28,7 @@ const ChangePasswordModal = ({ onClose }) => {
       return;
     }
     try {
-      await UserService.changePassword(currentPassword, newPassword);
+      await changePassword(currentPassword, newPassword);
       setMessage("Contraseña actualizada exitosamente");
     } catch (error) {
       setMessage("Error al cambiar la contraseña. Verifica tus datos.");

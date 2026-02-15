@@ -202,12 +202,15 @@
         &:nth-child(1) {
           border-top-color: #3b82f6;
         }
+
         &:nth-child(2) {
           border-top-color: #f59e0b;
         }
+
         &:nth-child(3) {
           border-top-color: #8b5cf6;
         }
+
         &.closed-won {
           border-top-color: #10b981;
         }
@@ -328,18 +331,22 @@
             background: #e0e7ff;
             color: #4338ca;
           }
+
           &.qualified {
             background: #dbeafe;
             color: #2563eb;
           }
+
           &.negotiation {
             background: #fef3c7;
             color: #d97706;
           }
+
           &.closed {
             background: #d1fae5;
             color: #059669;
           }
+
           &.lost {
             background: #fee2e2;
             color: #dc2626;
@@ -367,10 +374,16 @@
             justify-content: center;
             color: var(--text-secondary, #64748b);
             transition: all 0.2s ease;
+            text-decoration: none;
 
             &:hover {
               background: var(--bg-secondary, #e2e8f0);
               color: var(--primary-color, #3b82f6);
+            }
+
+            &.btn-danger:hover {
+              background: #fee2e2;
+              color: #dc2626;
             }
           }
         }
@@ -676,6 +689,7 @@
       }
     }
   }
+
   // Modal styles
   .modal-overlay {
     position: fixed;
@@ -825,6 +839,7 @@
       opacity: 0;
       transform: translateY(-20px) scale(0.97);
     }
+
     to {
       opacity: 1;
       transform: translateY(0) scale(1);
@@ -847,6 +862,7 @@
         background: rgba(16, 185, 129, 0.15);
         color: #34d399;
       }
+
       &.down {
         background: rgba(239, 68, 68, 0.15);
         color: #f87171;
@@ -864,18 +880,22 @@
           background: rgba(99, 102, 241, 0.15);
           color: #a5b4fc;
         }
+
         &.qualified {
           background: rgba(59, 130, 246, 0.15);
           color: #60a5fa;
         }
+
         &.negotiation {
           background: rgba(245, 158, 11, 0.15);
           color: #fbbf24;
         }
+
         &.closed {
           background: rgba(16, 185, 129, 0.15);
           color: #34d399;
         }
+
         &.lost {
           background: rgba(239, 68, 68, 0.15);
           color: #f87171;

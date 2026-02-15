@@ -1,241 +1,376 @@
-.autorizacion-form {
-  background: linear-gradient(135deg, #379ef3 0%, #8cb7f0 100%);
-  border-radius: 12px;
-  box-shadow: 0 6px 24px rgba(30, 64, 175, 0.18),
-    0 1.5px 6px rgba(0, 0, 0, 0.13);
-  padding: 32px 24px;
-  margin: 24px auto;
-  max-width: 600px;
-  color: #fff;
-  font-family: "Inter", Arial, Helvetica, sans-serif;
+@use "sass:color";
 
-  h2 {
-    color: #fff;
-    font-family: "Inter", Arial, Helvetica, sans-serif;
-    margin-bottom: 24px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #b6d6f7;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    text-align: center;
-    font-size: 24px;
+// =====================================================
+// INGRESO AUTORIZACIÓN FORM - Synaptica SGI
+// =====================================================
+
+// Brand colors
+$synaptica-gold: #f1a323;
+$synaptica-copper: #af6f2a;
+$synaptica-dark: #1a1b2e;
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
 
-  label {
-    display: block;
-    margin-bottom: 20px;
-    color: #fff;
-    font-weight: 600;
-    font-size: 14px;
-    letter-spacing: 0.01em;
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
-    input {
-      width: 100%;
-      padding: 12px 16px;
-      margin-top: 6px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid #b6d6f7;
-      border-radius: 6px;
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ingreso-auth-container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+  animation: fadeIn 0.5s ease-out;
+}
+
+.ingreso-auth-card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+// ---- Header ----
+.ingreso-auth-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 28px 28px 20px;
+  border-bottom: 2px solid rgba($synaptica-gold, 0.2);
+  background: linear-gradient(135deg, $synaptica-dark, color.adjust($synaptica-dark, $lightness: 8%));
+
+  &__icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: rgba($synaptica-gold, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $synaptica-gold;
+    flex-shrink: 0;
+  }
+
+  &__text {
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
       color: #fff;
-      font-size: 15px;
-      font-family: "Inter", Arial, Helvetica, sans-serif;
-      transition: all 0.3s ease;
-      box-sizing: border-box;
+      margin: 0 0 4px;
+      line-height: 1.2;
+    }
+
+    p {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+  }
+}
+
+// ---- Info Banner ----
+.ingreso-auth-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 20px 28px 0;
+  padding: 14px 16px;
+  background: rgba($synaptica-gold, 0.06);
+  border: 1px solid rgba($synaptica-gold, 0.15);
+  border-radius: 10px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+
+  svg {
+    flex-shrink: 0;
+    color: $synaptica-gold;
+    margin-top: 1px;
+  }
+}
+
+// ---- Form ----
+.ingreso-auth-form {
+  padding: 24px 28px 28px;
+}
+
+// ---- Form Sections ----
+.form-section {
+  margin-bottom: 24px;
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: $synaptica-gold;
+    margin: 0 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba($synaptica-gold, 0.12);
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-field {
+  margin-bottom: 16px;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+
+    svg {
+      flex-shrink: 0;
+      color: $synaptica-copper;
+    }
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--input-bg, #f8f9fa);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    transition: all 0.25s ease;
+    box-sizing: border-box;
+
+    &::placeholder {
+      color: var(--text-tertiary, #9ca3af);
+      opacity: 1;
+    }
+
+    &:hover {
+      border-color: rgba($synaptica-gold, 0.4);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $synaptica-gold;
+      box-shadow: 0 0 0 3px rgba($synaptica-gold, 0.12);
+    }
+
+    &[type="date"],
+    &[type="time"] {
+      cursor: pointer;
+
+      &::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        opacity: 0.6;
+      }
+    }
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+}
+
+// ---- Submit Button ----
+.submit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 24px;
+  background: linear-gradient(135deg, $synaptica-gold, $synaptica-copper);
+  border: none;
+  border-radius: 10px;
+  color: $synaptica-dark;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 8px;
+  box-shadow: 0 4px 12px rgba($synaptica-gold, 0.25);
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(135deg, color.adjust($synaptica-gold, $lightness: 5%), $synaptica-gold);
+    box-shadow: 0 6px 20px rgba($synaptica-gold, 0.4);
+    transform: translateY(-2px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .spin-icon {
+    animation: spin 1s linear infinite;
+  }
+}
+
+// ---- Messages ----
+.message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  animation: slideIn 0.3s ease-out;
+
+  svg {
+    flex-shrink: 0;
+  }
+
+  &--success {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    color: #10b981;
+  }
+
+  &--error {
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    color: #ef4444;
+  }
+}
+
+// ---- Responsive ----
+@media (max-width: 768px) {
+  .ingreso-auth-container {
+    padding: 20px 12px 48px;
+  }
+
+  .ingreso-auth-header {
+    flex-direction: column;
+    text-align: center;
+    padding: 24px 20px 20px;
+
+    &__text h1 {
+      font-size: 1.3rem;
+    }
+  }
+
+  .ingreso-auth-info {
+    margin: 16px 20px 0;
+  }
+
+  .ingreso-auth-form {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ingreso-auth-header {
+    &__icon {
+      width: 48px;
+      height: 48px;
+
+      svg {
+        width: 24px;
+        height: 24px;
+      }
+    }
+
+    &__text h1 {
+      font-size: 1.15rem;
+    }
+  }
+}
+
+// ---- Dark Mode ----
+[data-theme="dark"] {
+  .ingreso-auth-card {
+    background: var(--card-bg, #1e1f33);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  }
+
+  .ingreso-auth-info {
+    background: rgba($synaptica-gold, 0.04);
+    border-color: rgba($synaptica-gold, 0.1);
+  }
+
+  .form-field {
+
+    input,
+    textarea {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
 
       &::placeholder {
-        color: #e0e6ed;
-        opacity: 1;
+        color: rgba(255, 255, 255, 0.3);
       }
 
       &:focus {
-        outline: none;
-        border-color: #60a5fa;
-        background: rgba(255, 255, 255, 0.15);
-        box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.2);
-        transform: translateY(-1px);
+        background: rgba(255, 255, 255, 0.08);
+        border-color: $synaptica-gold;
       }
 
-      &:hover {
-        border-color: #93c5fd;
-        background: rgba(255, 255, 255, 0.12);
-      }
-
-      // Estilos específicos para inputs de tipo date y time
       &[type="date"],
       &[type="time"] {
         color-scheme: dark;
 
         &::-webkit-calendar-picker-indicator {
-          filter: invert(1);
-          cursor: pointer;
+          filter: invert(0.8);
         }
       }
-
-      // Estilos para el input de email
-      &[type="email"] {
-        &:invalid {
-          border-color: #ff6b6b;
-          background: rgba(255, 107, 107, 0.1);
-        }
-      }
-
-      &:required:invalid {
-        border-color: #ff6b6b;
-      }
-
-      &:required:valid {
-        border-color: #2ddacb;
-      }
     }
   }
 
-  button {
-    width: 100%;
-    padding: 14px 24px;
-    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
-    border: none;
-    border-radius: 8px;
-    color: #fff;
-    font-size: 16px;
-    font-weight: 600;
-    font-family: "Inter", Arial, Helvetica, sans-serif;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    margin-top: 8px;
-    letter-spacing: 0.01em;
-
-    &:hover:not(:disabled) {
-      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
-    }
-
-    &:active:not(:disabled) {
-      transform: translateY(0);
-    }
-
-    &:disabled {
-      background: #6b7280;
-      cursor: not-allowed;
-      opacity: 0.7;
-      transform: none;
-      box-shadow: none;
-    }
-
-    &:focus {
-      outline: none;
-      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.3);
-    }
-  }
-
-  .success-msg {
-    margin-top: 16px;
-    padding: 12px 16px;
-    background: rgba(45, 218, 203, 0.15);
-    border: 1px solid #2ddacb;
-    border-radius: 6px;
-    color: #2ddacb;
-    font-weight: 600;
-    font-size: 14px;
-    text-align: center;
-    animation: slideIn 0.3s ease-out;
-  }
-
-  .error-msg {
-    margin-top: 16px;
-    padding: 12px 16px;
-    background: rgba(255, 107, 107, 0.15);
-    border: 1px solid #ff6b6b;
-    border-radius: 6px;
-    color: #ff6b6b;
-    font-weight: 600;
-    font-size: 14px;
-    text-align: center;
-    animation: slideIn 0.3s ease-out;
-  }
-
-  // Animación para mensajes
-  @keyframes slideIn {
-    from {
-      opacity: 0;
-      transform: translateY(-10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  // Responsive design
-  @media (max-width: 768px) {
-    padding: 24px 16px;
-    margin: 16px;
-    max-width: none;
-
-    h2 {
-      font-size: 20px;
-      margin-bottom: 20px;
-    }
-
-    label {
-      margin-bottom: 16px;
-
-      input {
-        padding: 10px 14px;
-        font-size: 14px;
-      }
-    }
-
-    button {
-      padding: 12px 20px;
-      font-size: 15px;
-    }
-  }
-
-  @media (max-width: 480px) {
-    padding: 20px 12px;
-
-    h2 {
-      font-size: 18px;
-    }
-
-    label {
-      font-size: 13px;
-      margin-bottom: 14px;
-
-      input {
-        padding: 8px 12px;
-        font-size: 13px;
-      }
-    }
-
-    button {
-      padding: 10px 16px;
-      font-size: 14px;
-    }
-  }
-
-  // Efectos adicionales para mejorar la experiencia
-  &:hover {
-    box-shadow: 0 8px 32px rgba(30, 64, 175, 0.25),
-      0 2px 8px rgba(0, 0, 0, 0.15);
-  }
-
-  // Estilos para cuando el formulario está en estado de carga
-  &.loading {
-    pointer-events: none;
-    opacity: 0.8;
-
-    &::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(55, 158, 243, 0.1);
-      border-radius: 12px;
-      backdrop-filter: blur(1px);
-    }
+  .form-section__title {
+    border-bottom-color: rgba($synaptica-gold, 0.08);
   }
 }

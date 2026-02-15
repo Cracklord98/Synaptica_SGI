@@ -7,14 +7,15 @@ import {
   Clock,
   CheckCircle,
   Plus,
-  AlertCircle,
+  Edit3,
 } from "lucide-react";
 import { useState } from "react";
 
 const CertificationsPage = () => {
   const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
-  const [certifications] = useState([
+  const [editingCert, setEditingCert] = useState(null);
+  const [certifications, setCertifications] = useState([
     {
       id: 1,
       type: "Certificado Laboral",
@@ -40,6 +41,81 @@ const CertificationsPage = () => {
       description: "Certificación para trámite bancario",
     },
   ]);
+
+  const [formData, setFormData] = useState({
+    type: "Certificado Laboral",
+    description: "",
+    employee: "",
+  });
+
+  const handleDownload = (cert) => {
+    // Generate simple text content for the certificate
+    const content = `
+======================================
+       ${cert.type.toUpperCase()}
+======================================
+
+Empleado: ${cert.employee}
+Fecha de solicitud: ${new Date(cert.requestDate).toLocaleDateString("es-CO")}
+Descripción: ${cert.description}
+Estado: Listo para descarga
+
+Fecha de generación: ${new Date().toLocaleDateString("es-CO")}
+
+--------------------------------------
+SYNAPTICA SGI - Gestión de Nómina
+Este documento ha sido generado automáticamente.
+======================================
+    `;
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${cert.type.replace(/\s+/g, "_")}_${cert.employee.replace(/\s+/g, "_")}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (editingCert) {
+      setCertifications(
+        certifications.map((c) =>
+          c.id === editingCert.id ? { ...c, ...formData } : c,
+        ),
+      );
+      setEditingCert(null);
+    } else {
+      const newCert = {
+        id: certifications.length + 1,
+        ...formData,
+        employee: formData.employee || "Usuario Actual",
+        requestDate: new Date().toISOString().split("T")[0],
+        status: "processing",
+      };
+      setCertifications([newCert, ...certifications]);
+    }
+    setShowModal(false);
+    setFormData({ type: "Certificado Laboral", description: "", employee: "" });
+  };
+
+  const handleEdit = (cert) => {
+    setEditingCert(cert);
+    setFormData({
+      type: cert.type,
+      description: cert.description,
+      employee: cert.employee,
+    });
+    setShowModal(true);
+  };
+
+  const handleNewRequest = () => {
+    setEditingCert(null);
+    setFormData({ type: "Certificado Laboral", description: "", employee: "" });
+    setShowModal(true);
+  };
 
   const stats = {
     pending: certifications.filter((c) => c.status === "processing").length,
@@ -106,7 +182,7 @@ const CertificationsPage = () => {
 
       <div className="content-header">
         <h2>Solicitudes de Certificados</h2>
-        <button className="btn-primary" onClick={() => setShowModal(true)}>
+        <button className="btn-primary" onClick={handleNewRequest}>
           <Plus size={18} />
           Solicitar Certificado
         </button>
@@ -138,11 +214,18 @@ const CertificationsPage = () => {
               </div>
               <div className="cert-footer">
                 {cert.status === "ready" && (
-                  <button className="btn-download">
+                  <button
+                    className="btn-download"
+                    onClick={() => handleDownload(cert)}
+                  >
                     <Download size={16} />
                     Descargar
                   </button>
                 )}
+                <button className="btn-edit" onClick={() => handleEdit(cert)}>
+                  <Edit3 size={16} />
+                  Editar
+                </button>
               </div>
             </div>
           ))
@@ -153,7 +236,9 @@ const CertificationsPage = () => {
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>Solicitar Certificado</h2>
+              <h2>
+                {editingCert ? "Editar Certificado" : "Solicitar Certificado"}
+              </h2>
               <button
                 className="close-button"
                 onClick={() => setShowModal(false)}
@@ -162,12 +247,69 @@ const CertificationsPage = () => {
               </button>
             </div>
             <div className="modal-body">
-              <p className="coming-soon-text">
-                <AlertCircle size={20} />
-                Esta funcionalidad estará disponible próximamente. Por favor
-                contacte al área de recursos humanos para solicitar
-                certificaciones.
-              </p>
+              <form onSubmit={handleSubmit}>
+                <div className="form-group">
+                  <label>Tipo de Certificado</label>
+                  <select
+                    value={formData.type}
+                    onChange={(e) =>
+                      setFormData({ ...formData, type: e.target.value })
+                    }
+                    required
+                  >
+                    <option value="Certificado Laboral">
+                      Certificado Laboral
+                    </option>
+                    <option value="Constancia de Ingresos">
+                      Constancia de Ingresos
+                    </option>
+                    <option value="Certificado de Retenciones">
+                      Certificado de Retenciones
+                    </option>
+                    <option value="Constancia de Tiempo Laborado">
+                      Constancia de Tiempo Laborado
+                    </option>
+                    <option value="Certificado de Cargo">
+                      Certificado de Cargo
+                    </option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label>Empleado</label>
+                  <input
+                    type="text"
+                    placeholder="Nombre del empleado"
+                    value={formData.employee}
+                    onChange={(e) =>
+                      setFormData({ ...formData, employee: e.target.value })
+                    }
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Descripción / Motivo</label>
+                  <textarea
+                    placeholder="Describa el motivo de la solicitud..."
+                    value={formData.description}
+                    onChange={(e) =>
+                      setFormData({ ...formData, description: e.target.value })
+                    }
+                    rows={3}
+                    required
+                  />
+                </div>
+                <div className="form-actions">
+                  <button
+                    type="button"
+                    className="btn-cancel"
+                    onClick={() => setShowModal(false)}
+                  >
+                    Cancelar
+                  </button>
+                  <button type="submit" className="btn-submit">
+                    {editingCert ? "Guardar Cambios" : "Solicitar Certificado"}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>

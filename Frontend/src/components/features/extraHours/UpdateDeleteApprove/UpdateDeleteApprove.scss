@@ -28,6 +28,26 @@ $synaptica-gold-light: #f5c04d;
 
     .filter-section {
       margin-bottom: 20px;
+
+      .filter-button {
+        background-color: $synaptica-gold;
+        border-color: $synaptica-copper;
+        color: $synaptica-dark;
+
+        &:hover {
+          background-color: $synaptica-gold-light !important;
+          border-color: $synaptica-copper !important;
+          color: $synaptica-dark !important;
+          transform: translateY(-2px);
+          box-shadow: 0 6px 16px rgba(241, 163, 35, 0.3);
+        }
+
+        &:focus {
+          background-color: $synaptica-gold;
+          border-color: $synaptica-copper;
+          color: $synaptica-dark;
+        }
+      }
     }
 
     .actions-bar {

@@ -8,7 +8,11 @@ import {
   Clock,
   CheckCircle,
   AlertTriangle,
+  Edit3,
+  DollarSign,
+  X,
 } from "lucide-react";
+import { useState } from "react";
 
 const SocialSecurityPage = () => {
   const navigate = useNavigate();
@@ -20,8 +24,9 @@ const SocialSecurityPage = () => {
     lastPayment: "2026-01-05",
   };
 
-  const contributions = [
+  const [contributions, setContributions] = useState([
     {
+      id: 1,
       type: "Salud (EPS)",
       entity: "Sura",
       rate: "12.5%",
@@ -30,6 +35,7 @@ const SocialSecurityPage = () => {
       status: "paid",
     },
     {
+      id: 2,
       type: "Pensión (AFP)",
       entity: "Porvenir",
       rate: "16%",
@@ -38,6 +44,7 @@ const SocialSecurityPage = () => {
       status: "paid",
     },
     {
+      id: 3,
       type: "Riesgos Laborales (ARL)",
       entity: "Positiva",
       rate: "0.522%",
@@ -46,6 +53,7 @@ const SocialSecurityPage = () => {
       status: "paid",
     },
     {
+      id: 4,
       type: "Caja de Compensación",
       entity: "Compensar",
       rate: "4%",
@@ -54,6 +62,7 @@ const SocialSecurityPage = () => {
       status: "paid",
     },
     {
+      id: 5,
       type: "ICBF",
       entity: "ICBF",
       rate: "3%",
@@ -62,6 +71,7 @@ const SocialSecurityPage = () => {
       status: "pending",
     },
     {
+      id: 6,
       type: "SENA",
       entity: "SENA",
       rate: "2%",
@@ -69,7 +79,52 @@ const SocialSecurityPage = () => {
       employeeRate: "0%",
       status: "pending",
     },
-  ];
+  ]);
+
+  const [showModal, setShowModal] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+  const [formData, setFormData] = useState({
+    entity: "",
+    rate: "",
+    employerRate: "",
+    employeeRate: "",
+  });
+
+  const handleEdit = (item) => {
+    setEditingItem(item);
+    setFormData({
+      entity: item.entity,
+      rate: item.rate.replace("%", ""),
+      employerRate: item.employerRate.replace("%", ""),
+      employeeRate: item.employeeRate.replace("%", ""),
+    });
+    setShowModal(true);
+  };
+
+  const handleMarkPaid = (id) => {
+    setContributions(
+      contributions.map((c) => (c.id === id ? { ...c, status: "paid" } : c)),
+    );
+  };
+
+  const handleSave = (e) => {
+    e.preventDefault();
+    setContributions(
+      contributions.map((c) =>
+        c.id === editingItem.id
+          ? {
+              ...c,
+              entity: formData.entity,
+              rate: `${formData.rate}%`,
+              employerRate: `${formData.employerRate}%`,
+              employeeRate: `${formData.employeeRate}%`,
+            }
+          : c,
+      ),
+    );
+    setShowModal(false);
+    setEditingItem(null);
+  };
 
   return (
     <div className="social-security-page">
@@ -136,11 +191,12 @@ const SocialSecurityPage = () => {
               <th>Empleador</th>
               <th>Empleado</th>
               <th>Estado</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
-            {contributions.map((item, index) => (
-              <tr key={index}>
+            {contributions.map((item) => (
+              <tr key={item.id}>
                 <td className="type-cell">
                   <Heart size={16} />
                   <span>{item.type}</span>
@@ -162,11 +218,113 @@ const SocialSecurityPage = () => {
                     )}
                   </span>
                 </td>
+                <td className="actions-cell">
+                  <button
+                    className="btn-action edit"
+                    onClick={() => handleEdit(item)}
+                    title="Editar"
+                  >
+                    <Edit3 size={15} />
+                  </button>
+                  {item.status === "pending" && (
+                    <button
+                      className="btn-action pay"
+                      onClick={() => handleMarkPaid(item.id)}
+                      title="Registrar Pago"
+                    >
+                      <DollarSign size={15} />
+                    </button>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      {showModal && editingItem && (
+        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Editar {editingItem.type}</h2>
+              <button
+                className="close-button"
+                onClick={() => setShowModal(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="modal-body">
+              <form onSubmit={handleSave}>
+                <div className="form-group">
+                  <label>Entidad</label>
+                  <input
+                    type="text"
+                    value={formData.entity}
+                    onChange={(e) =>
+                      setFormData({ ...formData, entity: e.target.value })
+                    }
+                    required
+                  />
+                </div>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Tasa Total (%)</label>
+                    <input
+                      type="text"
+                      value={formData.rate}
+                      onChange={(e) =>
+                        setFormData({ ...formData, rate: e.target.value })
+                      }
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Empleador (%)</label>
+                    <input
+                      type="text"
+                      value={formData.employerRate}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          employerRate: e.target.value,
+                        })
+                      }
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Empleado (%)</label>
+                    <input
+                      type="text"
+                      value={formData.employeeRate}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          employeeRate: e.target.value,
+                        })
+                      }
+                      required
+                    />
+                  </div>
+                </div>
+                <div className="form-actions">
+                  <button
+                    type="button"
+                    className="btn-cancel"
+                    onClick={() => setShowModal(false)}
+                  >
+                    Cancelar
+                  </button>
+                  <button type="submit" className="btn-submit">
+                    Guardar Cambios
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

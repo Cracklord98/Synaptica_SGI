@@ -2,6 +2,30 @@
 // ESTILOS GLOBALES DE LA APP - Soporte para Temas
 // =====================================================
 
+// ─── Lazy-load page spinner ──────────────────────────
+.page-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: var(--bg-primary, #f5f6fa);
+
+  &__spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(241, 163, 35, 0.15);
+    border-top-color: #f1a323;
+    border-radius: 50%;
+    animation: pageLoaderSpin 0.7s linear infinite;
+  }
+}
+
+@keyframes pageLoaderSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 // Mejoras globales para Ant Design en ambos temas
 .ant-card {
   border-radius: 12px;
@@ -54,14 +78,14 @@
     overflow: hidden;
   }
 
-  .ant-table-thead > tr > th {
+  .ant-table-thead>tr>th {
     font-weight: 600;
     font-size: 0.8125rem;
     text-transform: uppercase;
     letter-spacing: 0.03em;
   }
 
-  .ant-table-tbody > tr {
+  .ant-table-tbody>tr {
     transition: background-color 0.15s ease;
   }
 }
@@ -96,83 +120,84 @@
 
 // Ant Design Theme Overrides para soporte dark/light mode
 [data-theme="dark"] {
+
   // Cards
   .ant-card {
     background: var(--card-bg);
     border-color: var(--border-color);
     color: var(--text-primary);
-    
+
     .ant-card-head {
       background: var(--bg-tertiary);
       border-bottom-color: var(--border-color);
       color: var(--text-primary);
-      
+
       .ant-card-head-title {
         color: var(--text-primary);
       }
     }
-    
+
     .ant-card-body {
       color: var(--text-primary);
     }
   }
-  
+
   // Tables
   .ant-table-wrapper {
     .ant-table {
       background: var(--card-bg);
       color: var(--text-primary);
     }
-    
-    .ant-table-thead > tr > th {
+
+    .ant-table-thead>tr>th {
       background: var(--bg-tertiary) !important;
       color: var(--text-primary);
       border-bottom-color: var(--border-color);
     }
-    
-    .ant-table-tbody > tr > td {
+
+    .ant-table-tbody>tr>td {
       border-bottom-color: var(--border-color);
       color: var(--text-primary);
       background: var(--card-bg);
     }
-    
-    .ant-table-tbody > tr:hover > td {
+
+    .ant-table-tbody>tr:hover>td {
       background: var(--bg-tertiary) !important;
     }
-    
+
     .ant-table-placeholder {
       background: var(--card-bg);
       color: var(--text-secondary);
     }
   }
-  
+
   // Modals
   .ant-modal-content {
     background: var(--card-bg);
-    
+
     .ant-modal-header {
       background: var(--card-bg);
       border-bottom-color: var(--border-color);
-      
+
       .ant-modal-title {
         color: var(--text-primary);
       }
     }
-    
+
     .ant-modal-body {
       color: var(--text-primary);
     }
-    
+
     .ant-modal-footer {
       border-top-color: var(--border-color);
     }
   }
-  
+
   // Forms
-  .ant-form-item-label > label {
+  .ant-form-item-label>label {
     color: var(--text-primary);
   }
-  
+
   .ant-input,
   .ant-input-affix-wrapper,
   .ant-select-selector,
@@ -180,146 +205,145 @@
     background: var(--input-bg) !important;
     border-color: var(--input-border) !important;
     color: var(--text-primary) !important;
-    
+
     &::placeholder {
       color: var(--input-placeholder);
     }
   }
-  
+
   .ant-select-dropdown {
     background: var(--card-bg);
-    
+
     .ant-select-item {
       color: var(--text-primary);
-      
+
       &:hover {
         background: var(--bg-tertiary);
       }
     }
-    
+
     .ant-select-item-option-selected {
       background: var(--bg-accent-subtle);
     }
   }
-  
+
   // Buttons
   .ant-btn-default {
     background: var(--bg-tertiary);
     border-color: var(--border-color);
     color: var(--text-primary);
-    
+
     &:hover {
       border-color: var(--synaptica-gold);
       color: var(--synaptica-gold);
     }
   }
-  
+
   // Tabs
   .ant-tabs {
     color: var(--text-primary);
-    
+
     .ant-tabs-tab {
       color: var(--text-secondary);
-      
+
       &:hover {
         color: var(--synaptica-gold);
       }
-      
+
       &.ant-tabs-tab-active {
         .ant-tabs-tab-btn {
           color: var(--synaptica-gold);
         }
       }
     }
-    
+
     .ant-tabs-ink-bar {
       background: var(--synaptica-gold);
     }
   }
-  
+
   // Statistic
   .ant-statistic {
     .ant-statistic-title {
       color: var(--text-secondary);
     }
-    
+
     .ant-statistic-content {
       color: var(--text-primary);
     }
   }
-  
+
   // Progress
   .ant-progress-text {
     color: var(--text-primary);
   }
-  
+
   // List
   .ant-list {
     color: var(--text-primary);
-    
+
     .ant-list-item {
       border-bottom-color: var(--border-color);
     }
   }
-  
+
   // Empty
   .ant-empty-description {
     color: var(--text-secondary);
   }
-  
+
   // Tag
   .ant-tag {
     background: var(--bg-tertiary);
     border-color: var(--border-color);
     color: var(--text-primary);
   }
-  
+
   // Popconfirm
   .ant-popover-inner {
     background: var(--card-bg);
-    
+
     .ant-popover-message {
       color: var(--text-primary);
     }
   }
-  
+
   // Message
   .ant-message-notice-content {
     background: var(--card-bg);
     color: var(--text-primary);
   }
-  
+
   // DatePicker
   .ant-picker-panel-container {
     background: var(--card-bg);
-    
+
     .ant-picker-header {
       color: var(--text-primary);
       border-bottom-color: var(--border-color);
     }
-    
+
     .ant-picker-content th {
       color: var(--text-secondary);
     }
-    
+
     .ant-picker-cell {
       color: var(--text-secondary);
-      
+
       &.ant-picker-cell-in-view {
         color: var(--text-primary);
       }
     }
   }
-  
+
   // Divider
   .ant-divider {
     border-color: var(--border-color);
   }
-  
+
   // Tooltip
   .ant-tooltip-inner {
     background: var(--bg-tertiary);
     color: var(--text-primary);
   }
 }
-

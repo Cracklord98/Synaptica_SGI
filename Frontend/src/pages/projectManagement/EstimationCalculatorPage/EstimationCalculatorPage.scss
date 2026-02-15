@@ -1,3 +1,5 @@
+@use "sass:color";
+
 // =====================================================
 // ESTIMATION CALCULATOR PAGE - Synaptica SGI
 // =====================================================
@@ -18,6 +20,7 @@ $synaptica-dark: #1a1b2e;
       opacity: 0;
       transform: translateY(12px);
     }
+
     to {
       opacity: 1;
       transform: translateY(0);
@@ -68,7 +71,7 @@ $synaptica-dark: #1a1b2e;
     width: 56px;
     height: 56px;
     border-radius: 14px;
-    background: linear-gradient(135deg, $synaptica-dark, lighten($synaptica-dark, 10%));
+    background: linear-gradient(135deg, $synaptica-dark, color.adjust($synaptica-dark, $lightness: 10%));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -332,7 +335,7 @@ $synaptica-dark: #1a1b2e;
     width: 28px;
     height: 28px;
     border-radius: 8px;
-    background: linear-gradient(135deg, $synaptica-dark, lighten($synaptica-dark, 8%));
+    background: linear-gradient(135deg, $synaptica-dark, color.adjust($synaptica-dark, $lightness: 8%));
     color: $synaptica-gold;
     display: flex;
     align-items: center;
@@ -929,8 +932,14 @@ $synaptica-dark: #1a1b2e;
 
 [data-theme="dark"] {
   .ufactor-card {
-    background: rgba(255, 255, 255, 0.03);
-    border-color: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.1);
+
+    &__examples .example-tag {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.1);
+      color: var(--text-secondary);
+    }
   }
 
   .breakdown-bar__track {
@@ -946,10 +955,268 @@ $synaptica-dark: #1a1b2e;
   }
 
   .tip-item {
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(255, 255, 255, 0.04);
   }
+
+  // Missing variable fallbacks
+  --text-tertiary: #8889a7;
+  --bg-tertiary: rgba(255, 255, 255, 0.05);
 
   .comparison-bar__ideal {
     background: linear-gradient(90deg, #1d4ed8, #3b82f6);
+  }
+
+  // Fix tasks Collapse section white background
+  .tasks-collapse {
+    background: var(--card-bg, #1e1f33) !important;
+
+    .ant-collapse-item {
+      background: transparent;
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+
+      .ant-collapse-header {
+        color: var(--text-primary) !important;
+        background: transparent;
+      }
+
+      .ant-collapse-content {
+        background: transparent !important;
+        border-top-color: rgba(255, 255, 255, 0.06);
+
+        .ant-collapse-content-box {
+          background: transparent;
+        }
+      }
+    }
+  }
+
+  // Fix Ant Design Collapse global override for dark mode
+  .ant-collapse {
+    background: var(--card-bg, #1e1f33);
+    border-color: rgba(255, 255, 255, 0.08);
+
+    .ant-collapse-item {
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .ant-collapse-content {
+      background: transparent;
+      border-top-color: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+    }
+
+    .ant-collapse-header {
+      color: var(--text-primary) !important;
+    }
+  }
+
+  // Fix global config card - InputNumber and Slider dark mode values
+  .global-config-card {
+    background: var(--card-bg, #1e1f33);
+    border-color: rgba(255, 255, 255, 0.1);
+
+    .card-title-with-icon {
+      color: var(--text-primary);
+    }
+
+    .ant-card-body {
+      background: transparent;
+    }
+  }
+
+  .global-config-grid .config-field {
+    label {
+      color: var(--text-primary);
+    }
+
+    .ant-input-number {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+
+      .ant-input-number-input {
+        color: var(--text-primary);
+      }
+
+      .ant-input-number-handler-wrap {
+        background: rgba(255, 255, 255, 0.04);
+        border-color: rgba(255, 255, 255, 0.08);
+
+        .ant-input-number-handler {
+          color: var(--text-secondary);
+          border-color: rgba(255, 255, 255, 0.08);
+        }
+      }
+    }
+
+    .ant-slider {
+      .ant-slider-rail {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .ant-slider-track {
+        background: $synaptica-gold;
+      }
+
+      .ant-slider-handle::after {
+        box-shadow: 0 0 0 2px $synaptica-gold;
+      }
+    }
+
+    .ant-switch-checked {
+      background: $synaptica-gold;
+    }
+
+    .config-hint {
+      color: var(--text-tertiary);
+    }
+  }
+
+  // Fix task form fields in dark mode
+  .task-form {
+
+    .ant-input,
+    .ant-input-number,
+    .ant-select-selector {
+      background: rgba(255, 255, 255, 0.06) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      color: var(--text-primary) !important;
+    }
+
+    .ant-input-number-input {
+      color: var(--text-primary);
+    }
+
+    .ant-select-selection-item {
+      color: var(--text-primary) !important;
+    }
+
+    textarea.ant-input {
+      background: rgba(255, 255, 255, 0.06) !important;
+      color: var(--text-primary) !important;
+    }
+  }
+
+  // Fix Ant Design Card background
+  .education-card,
+  .summary-card,
+  .tips-card {
+    background: var(--card-bg, #1e1f33);
+    border-color: rgba(255, 255, 255, 0.08);
+
+    .ant-card-body {
+      background: transparent;
+    }
+  }
+
+  .task-result__grid,
+  .task-form__switches {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .result-detail {
+    background: rgba(255, 255, 255, 0.04) !important;
+  }
+
+  .summary-stat {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+
+    &--highlight {
+      background: rgba($synaptica-gold, 0.08);
+      border-color: rgba($synaptica-gold, 0.2);
+    }
+  }
+
+  // Ant Design Slider labels/marks visibility
+  .ant-slider-mark-text {
+    color: var(--text-secondary) !important;
+
+    &-active {
+      color: var(--text-primary) !important;
+    }
+  }
+
+  .ant-slider-dot {
+    background-color: var(--bg-primary);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  // Ant Design Select Dropdown custom styling
+  .ant-select-dropdown {
+    background-color: #252742 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+
+    .ant-select-item-option-content {
+      color: var(--text-primary);
+    }
+
+    .ant-select-item-option-selected {
+      background-color: rgba($synaptica-gold, 0.15) !important;
+    }
+
+    .ant-select-item-option-active {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+    }
+  }
+
+  // Ant Design Progress trail
+  .ant-progress-inner {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+  }
+
+  // Task name input focus contrast
+  .task-name-input:focus {
+    background: rgba(255, 255, 255, 0.06) !important;
+    box-shadow: 0 0 0 2px rgba($synaptica-gold, 0.2);
+  }
+
+  // Corregir sufijos de InputNumber y Select (hrs, días)
+  .ant-input-group-addon,
+  .ant-input-number-group-addon {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: $synaptica-gold !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+    font-weight: 600;
+  }
+
+  // Mejorar botón "Agregar otra tarea" en modo oscuro
+  .add-task-bottom-btn {
+    background: rgba($synaptica-gold, 0.03) !important;
+    border-color: rgba($synaptica-gold, 0.4) !important;
+    color: $synaptica-gold !important;
+    border-style: dashed !important;
+
+    &:hover {
+      background: rgba($synaptica-gold, 0.1) !important;
+      border-color: $synaptica-gold !important;
+      box-shadow: 0 0 15px rgba($synaptica-gold, 0.1);
+    }
+  }
+
+  // Unidades de medida en resultados (h, días)
+  .result-metric__value,
+  .summary-stat__value {
+    color: var(--text-primary) !important;
+
+    &--gold,
+    &--highlight {
+      color: $synaptica-gold !important;
+    }
+  }
+
+  // Corregir título de divisor de resultados
+  .result-divider {
+    color: var(--text-primary) !important;
+
+    &.ant-divider {
+      border-top-color: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    .ant-divider-inner-text {
+      color: $synaptica-gold !important;
+      font-weight: 600;
+    }
   }
 }

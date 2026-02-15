@@ -217,7 +217,7 @@ try
         app.UseSwagger();
         app.UseSwaggerUI(options =>
         {
-            options.SwaggerEndpoint("/swagger/v1/swagger.json", "ExtraHours API v1");
+            options.SwaggerEndpoint("/swagger/v1/swagger.json", "Synaptica One Hub API v1");
             options.RoutePrefix = "swagger";
         });
     }
@@ -227,7 +227,7 @@ try
         app.UseSwagger();
         app.UseSwaggerUI(options =>
         {
-            options.SwaggerEndpoint("/swagger/v1/swagger.json", "ExtraHours API v1");
+            options.SwaggerEndpoint("/swagger/v1/swagger.json", "Synaptica One Hub API v1");
             options.RoutePrefix = "swagger";
         });
     }
@@ -239,7 +239,7 @@ try
     app.MapControllers();
 
     // Endpoints de salud para verificar que funciona
-    app.MapGet("/", () => "ExtraHours API is running!");
+    app.MapGet("/", () => "Synaptica API is running!");
     app.MapGet("/health", () => "OK");
 
     // Aplicar migraciones automáticamente
@@ -262,7 +262,7 @@ try
     }
 
     var logger = app.Services.GetRequiredService<ILogger<Program>>();
-    logger.LogInformation("ExtraHours API iniciada correctamente");
+    logger.LogInformation("Synaptica API iniciada correctamente");
 
     app.Run();
 }

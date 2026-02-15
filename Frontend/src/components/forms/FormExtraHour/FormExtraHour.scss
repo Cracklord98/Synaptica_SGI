@@ -534,3 +534,20 @@ form {
     max-width: calc(100% - 40px);
   }
 }
+
+/* Dark mode support for date/time inputs */
+[data-theme="dark"] {
+  .form-container form {
+    .form-group-date-time .form-field input[type="date"],
+    .form-group-date-time .form-field input[type="time"] {
+      color-scheme: dark;
+      color: var(--text-primary);
+      background-color: var(--input-bg, #2a2b3d);
+
+      &::-webkit-calendar-picker-indicator {
+        filter: invert(0.8);
+        cursor: pointer;
+      }
+    }
+  }
+}

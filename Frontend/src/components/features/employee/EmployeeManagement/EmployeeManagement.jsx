@@ -25,7 +25,7 @@ import {
   updateEmployee,
   deleteEmployee,
 } from "../../../../api/employee.api";
-import { UserService } from "../../../../api/user.api";
+import { changePasswordAdmin } from "../../../../api/user.api";
 import "./EmployeeManagement.scss";
 
 const { TabPane } = Tabs;
@@ -109,7 +109,7 @@ const EmployeeManagement = () => {
       await updateEmployee(selectedEmployee.id, values);
 
       if (values.newPassword) {
-        await UserService.changePasswordAdmin(
+        await changePasswordAdmin(
           selectedEmployee.id,
           values.newPassword,
         );

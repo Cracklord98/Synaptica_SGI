@@ -23,7 +23,6 @@ import {
   LayoutGrid,
   Zap,
   Database,
-  LineChart,
   Award,
   Target,
   Lock,
@@ -70,7 +69,7 @@ const ExtraHoursMenu = () => {
       path: "/solicitud-compensacion",
       color: "dark",
       category: "Beneficios",
-      allowedRoles: ["empleado"],
+      allowedRoles: ["empleado", "superusuario"],
     },
     {
       id: "reports",

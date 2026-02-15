@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using ExtraHours.API.Service.Interface;
 
 namespace ExtraHours.API.Service.Implementations

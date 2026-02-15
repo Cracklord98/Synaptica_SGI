@@ -1,5 +1,7 @@
-import { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { getAllVacancies, getAllCandidates, createVacancy, createCandidate } from "../../../api/hr.api";
+import { getAllEmployees } from "../../../api/employee.api";
 import "./HRDashboard.scss";
 import {
   Users,
@@ -16,236 +18,254 @@ import {
   MapPin,
   TrendingUp,
   Star,
+  X,
   Grid3X3,
+  Pencil,
+  Trash2,
+  Info,
 } from "lucide-react";
+
+// Funciones de utilidad fuera del componente para evitar re-creación
+const formatCurrency = (value) => {
+  return new Intl.NumberFormat("es-CO", {
+    style: "currency",
+    currency: "COP",
+    minimumFractionDigits: 0,
+  }).format(value);
+};
+
+const getStatusBadge = (status) => {
+  const badges = {
+    open: { class: "open", text: "Abierta", icon: AlertCircle },
+    "in-process": { class: "in-process", text: "En Proceso", icon: Clock },
+    closed: { class: "closed", text: "Cerrada", icon: CheckCircle },
+  };
+  const badge = badges[status] || badges.open;
+  const Icon = badge.icon;
+  return (
+    <span className={`status-badge ${badge.class}`}>
+      <Icon size={14} />
+      {badge.text}
+    </span>
+  );
+};
+
+const getPriorityBadge = (priority) => {
+  const badges = {
+    high: { class: "high", text: "Alta" },
+    medium: { class: "medium", text: "Media" },
+    low: { class: "low", text: "Baja" },
+  };
+  const badge = badges[priority] || badges.medium;
+  return (
+    <span className={`priority-badge ${badge.class}`}>
+      {badge.text}
+    </span>
+  );
+};
 
 const HRDashboard = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("vacancies");
+  const [showVacancyModal, setShowVacancyModal] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [vacancyForm, setVacancyForm] = useState({
+    title: "",
+    department: "Tecnología",
+    location: "Bogotá",
+    type: "Tiempo Completo",
+    salaryMin: "",
+    salaryMax: "",
+    priority: "medium",
+  });
+  const [editingVacancyId, setEditingVacancyId] = useState(null);
+  const [vacancies, setVacancies] = useState([]);
+  const [candidatesList, setCandidatesList] = useState([]);
+  const [employees, setEmployees] = useState([]);
+  // const [isLoading, setIsLoading] = useState(true);
 
-  // KPIs de RRHH
-  const hrKPIs = {
-    openVacancies: 8,
-    inProcess: 23,
-    hired: 12,
-    avgTimeToHire: 28,
+  const fetchHRData = useCallback(async () => {
+    // setIsLoading(true);
+    try {
+      const [vData, cData, eData] = await Promise.all([
+        getAllVacancies(),
+        getAllCandidates(),
+        getAllEmployees()
+      ]);
+      setVacancies(vData);
+      setCandidatesList(cData);
+      setEmployees(eData);
+    } catch (error) {
+      console.error("Error fetching HR data:", error);
+    } finally {
+      // setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchHRData();
+  }, [fetchHRData]);
+
+  const handleEditVacancy = (vacancy) => {
+    setVacancyForm({
+      title: vacancy.title,
+      department: vacancy.department,
+      location: vacancy.location,
+      type: vacancy.type,
+      salaryMin: vacancy.salary.min,
+      salaryMax: vacancy.salary.max,
+      priority: vacancy.priority
+    });
+    setEditingVacancyId(vacancy.id);
+    setShowVacancyModal(true);
   };
 
-  // Vacantes
-  const vacancies = [
-    {
-      id: 1,
-      title: "Desarrollador Full Stack Senior",
-      department: "Tecnología",
-      location: "Bogotá",
-      type: "Tiempo Completo",
-      salary: { min: 8000000, max: 12000000 },
-      status: "open",
-      applicants: 45,
-      interviews: 8,
-      createdAt: "2026-01-05",
-      priority: "high",
-    },
-    {
-      id: 2,
-      title: "Analista de Marketing Digital",
-      department: "Marketing",
-      location: "Remoto",
-      type: "Tiempo Completo",
-      salary: { min: 4500000, max: 6000000 },
-      status: "open",
-      applicants: 32,
-      interviews: 5,
-      createdAt: "2026-01-10",
-      priority: "medium",
-    },
-    {
-      id: 3,
-      title: "Contador Junior",
-      department: "Finanzas",
-      location: "Medellín",
-      type: "Tiempo Completo",
-      salary: { min: 3000000, max: 4000000 },
-      status: "in-process",
-      applicants: 28,
-      interviews: 12,
-      createdAt: "2025-12-15",
-      priority: "low",
-    },
-    {
-      id: 4,
-      title: "Diseñador UX/UI",
-      department: "Producto",
-      location: "Bogotá",
-      type: "Tiempo Completo",
-      salary: { min: 6000000, max: 9000000 },
-      status: "closed",
-      applicants: 56,
-      interviews: 15,
-      createdAt: "2025-11-20",
-      priority: "high",
-      hiredCandidate: "María López",
-    },
-  ];
+  // Estado para Candidatos
+  const [showCandidateModal, setShowCandidateModal] = useState(false);
+  const [candidateForm, setCandidateForm] = useState({
+    id: null,
+    name: "",
+    position: "",
+    stage: "Postulación",
+    rating: 0,
+    source: "",
+  });
 
-  // Candidatos en proceso
-  const candidates = [
-    {
-      id: 1,
-      name: "Carlos Rodríguez",
-      position: "Desarrollador Full Stack Senior",
-      stage: "Entrevista técnica",
-      rating: 4.5,
-      source: "LinkedIn",
-      appliedAt: "2026-01-12",
-    },
-    {
-      id: 2,
-      name: "Andrea Martínez",
-      position: "Desarrollador Full Stack Senior",
-      stage: "Entrevista RRHH",
-      rating: 4.2,
-      source: "Referido",
-      appliedAt: "2026-01-14",
-    },
-    {
-      id: 3,
-      name: "Juan Pablo García",
-      position: "Analista de Marketing Digital",
-      stage: "Prueba técnica",
-      rating: 3.8,
-      source: "Computrabajo",
-      appliedAt: "2026-01-15",
-    },
-  ];
+  const handleEditCandidate = (candidate) => {
+    setCandidateForm({ ...candidate });
+    setShowCandidateModal(true);
+  };
 
-  // Datos para Matriz 9Box
-  const talentMatrixData = [
-    // Alto potencial
-    {
-      id: 1,
-      name: "María López",
-      position: "Tech Lead",
-      performance: "high",
-      potential: "high",
-      box: "star",
-    },
-    {
-      id: 2,
-      name: "Carlos Rodríguez",
-      position: "Senior Developer",
-      performance: "high",
-      potential: "high",
-      box: "star",
-    },
-    {
-      id: 3,
-      name: "Andrea Martínez",
-      position: "Product Manager",
-      performance: "medium",
-      potential: "high",
-      box: "growth-potential",
-    },
-    {
-      id: 4,
-      name: "Juan García",
-      position: "UX Designer",
-      performance: "low",
-      potential: "high",
-      box: "future-star",
-    },
-    // Potencial medio
-    {
-      id: 5,
-      name: "Laura Sánchez",
-      position: "QA Engineer",
-      performance: "high",
-      potential: "medium",
-      box: "key-player",
-    },
-    {
-      id: 6,
-      name: "Pedro Ramírez",
-      position: "DevOps",
-      performance: "medium",
-      potential: "medium",
-      box: "core-player",
-    },
-    {
-      id: 7,
-      name: "Diana Torres",
-      position: "Frontend Dev",
-      performance: "low",
-      potential: "medium",
-      box: "inconsistent",
-    },
-    // Bajo potencial
-    {
-      id: 8,
-      name: "Roberto Mejía",
-      position: "Support Engineer",
-      performance: "high",
-      potential: "low",
-      box: "solid-performer",
-    },
-    {
-      id: 9,
-      name: "Carmen Vélez",
-      position: "Data Entry",
-      performance: "medium",
-      potential: "low",
-      box: "average-performer",
-    },
-    {
-      id: 10,
-      name: "Miguel Ángel",
-      position: "Junior Dev",
-      performance: "low",
-      potential: "low",
-      box: "underperformer",
-    },
-  ];
+  const handleSaveCandidate = async (e) => {
+    e.preventDefault();
+    try {
+      if (candidateForm.id) {
+        // Edit logic would go here (PUT /api/hr/candidates/{id})
+        // For now, let's just focus on Create to verify flow
+      } else {
+        const newCandidate = {
+          ...candidateForm,
+          rating: parseFloat(candidateForm.rating) || 0,
+        };
+        await createCandidate(newCandidate);
+      }
+      setShowCandidateModal(false);
+      fetchHRData();
+      setCandidateForm({ id: null, name: "", position: "", stage: "Postulación", rating: 0, source: "" });
+    } catch (error) {
+      alert("Error al guardar candidato: " + error.message);
+    }
+  };
+
+  // KPIs de RRHH (Dinamizados)
+  const hrKPIs = {
+    openVacancies: vacancies.filter(v => v.status === "open").length,
+    inProcess: candidatesList.length,
+    hired: vacancies.filter(v => v.status === "closed").length,
+    avgTimeToHire: 28, // Placeholder
+  };
+
+  const [draggedCandidate, setDraggedCandidate] = useState(null);
+
+  const handleDragStart = (candidate) => {
+    setDraggedCandidate(candidate);
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.currentTarget.classList.add("drag-over");
+  };
+
+  const handleDragLeave = (e) => {
+    e.currentTarget.classList.remove("drag-over");
+  };
+
+  const handleDrop = (e, targetStage) => {
+    e.preventDefault();
+    e.currentTarget.classList.remove("drag-over");
+    if (draggedCandidate && draggedCandidate.stage !== targetStage) {
+      setCandidatesList(
+        candidatesList.map((c) =>
+          c.id === draggedCandidate.id ? { ...c, stage: targetStage } : c,
+        ),
+      );
+    }
+    setDraggedCandidate(null);
+  };
+
+  const handleSaveVacancy = async (e) => {
+    e.preventDefault();
+    
+    const min = parseInt(vacancyForm.salaryMin) || 0;
+    const max = parseInt(vacancyForm.salaryMax) || 0;
+
+    if (max < min && max !== 0) {
+      alert("El salario máximo no puede ser menor al mínimo");
+      return;
+    }
+
+    try {
+      if (editingVacancyId) {
+        // Edit logic would go here
+      } else {
+        const newVacancy = {
+          title: vacancyForm.title,
+          department: vacancyForm.department,
+          location: vacancyForm.location,
+          type: vacancyForm.type,
+          salaryMin: min,
+          salaryMax: max,
+          priority: vacancyForm.priority,
+          status: "open"
+        };
+        await createVacancy(newVacancy);
+      }
+      setShowVacancyModal(false);
+      fetchHRData();
+      setVacancyForm({
+        title: "",
+        department: "Tecnología",
+        location: "Bogotá",
+        type: "Tiempo Completo",
+        salaryMin: "",
+        salaryMax: "",
+        priority: "medium",
+      });
+      setEditingVacancyId(null);
+    } catch (error) {
+      alert("Error al guardar vacante: " + error.message);
+    }
+  };
+
+  // Mapeo dinámico para Matriz 9Box
+  const getBoxId = (performance, potential) => {
+    if (performance === "high" && potential === "high") return "star";
+    if (performance === "medium" && potential === "high") return "growth-potential";
+    if (performance === "low" && potential === "high") return "future-star";
+    if (performance === "high" && potential === "medium") return "key-player";
+    if (performance === "medium" && potential === "medium") return "core-player";
+    if (performance === "low" && potential === "medium") return "inconsistent";
+    if (performance === "high" && potential === "low") return "solid-performer";
+    if (performance === "medium" && potential === "low") return "average-performer";
+    if (performance === "low" && potential === "low") return "underperformer";
+    return "average-performer"; // Default
+  };
+
+  const talentMatrixData = employees.map(emp => ({
+    id: emp.id,
+    name: emp.name,
+    position: emp.position,
+    box: getBoxId(emp.performance, emp.potential)
+  }));
 
   const getEmployeesInBox = (box) => {
     return talentMatrixData.filter((emp) => emp.box === box);
   };
 
-  const formatCurrency = (value) => {
-    return new Intl.NumberFormat("es-CO", {
-      style: "currency",
-      currency: "COP",
-      minimumFractionDigits: 0,
-    }).format(value);
-  };
-
-  const getStatusBadge = (status) => {
-    const badges = {
-      open: { class: "open", text: "Abierta", icon: AlertCircle },
-      "in-process": { class: "in-process", text: "En Proceso", icon: Clock },
-      closed: { class: "closed", text: "Cerrada", icon: CheckCircle },
-    };
-    const badge = badges[status];
-    const Icon = badge.icon;
-    return (
-      <span className={`status-badge ${badge.class}`}>
-        <Icon size={14} />
-        {badge.text}
-      </span>
-    );
-  };
-
-  const getPriorityBadge = (priority) => {
-    const badges = {
-      high: { class: "high", text: "Alta" },
-      medium: { class: "medium", text: "Media" },
-      low: { class: "low", text: "Baja" },
-    };
-    return (
-      <span className={`priority-badge ${badges[priority].class}`}>
-        {badges[priority].text}
-      </span>
-    );
-  };
+  const filteredCandidates = candidatesList.filter(candidate => 
+    candidate.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    candidate.position.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   const renderTalentMatrix = () => {
     const boxConfig = [
@@ -308,6 +328,12 @@ const HRDashboard = () => {
       },
     ];
 
+    const matrixRows = [
+      { id: "high-potential", label: "Alto", boxes: boxConfig.slice(0, 3) },
+      { id: "medium-potential", label: "Medio", boxes: boxConfig.slice(3, 6) },
+      { id: "low-potential", label: "Bajo", boxes: boxConfig.slice(6, 9) },
+    ];
+
     return (
       <div className="talent-matrix-container">
         <div className="matrix-header">
@@ -316,54 +342,56 @@ const HRDashboard = () => {
         </div>
 
         <div className="matrix-wrapper">
-          <div className="axis-label y-axis">
-            <span>POTENCIAL</span>
-            <div className="axis-markers">
-              <span>Alto</span>
-              <span>Medio</span>
-              <span>Bajo</span>
+          <div className="matrix-layout">
+            {/* Y-axis title */}
+            <div className="y-axis-title">
+              <span>POTENCIAL</span>
             </div>
-          </div>
 
-          <div className="matrix-grid">
-            {boxConfig.map((box) => {
-              const employees = getEmployeesInBox(box.id);
-              return (
-                <div
-                  key={box.id}
-                  className={`matrix-box ${box.id}`}
-                  style={{ "--box-color": box.color }}
-                >
-                  <div className="box-header">
-                    <span className="box-label">{box.label}</span>
-                    <span className="box-count">{employees.length}</span>
-                  </div>
-                  <div className="box-employees">
-                    {employees.slice(0, 3).map((emp) => (
-                      <div key={emp.id} className="employee-chip">
-                        <span className="emp-name">{emp.name}</span>
-                        <span className="emp-position">{emp.position}</span>
-                      </div>
-                    ))}
-                    {employees.length > 3 && (
-                      <span className="more-employees">
-                        +{employees.length - 3} más
-                      </span>
-                    )}
-                  </div>
-                  <div className="box-action">{box.action}</div>
+            {/* Render Rows */}
+            {matrixRows.map((row, rowIndex) => (
+              <React.Fragment key={row.id}>
+                <div className="row-label" style={{ gridRow: rowIndex + 1, gridColumn: 2 }}>
+                  {row.label}
                 </div>
-              );
-            })}
-          </div>
+                {row.boxes.map((box, colIndex) => {
+                  const employees = getEmployeesInBox(box.id);
+                  return (
+                    <div 
+                      key={box.id} 
+                      className={`matrix-box ${box.id}`} 
+                      style={{ "--box-color": box.color, gridRow: rowIndex + 1, gridColumn: 3 + colIndex }}
+                    >
+                      <div className="box-header">
+                        <span className="box-label">{box.label}</span>
+                        <span className="box-count">{employees.length}</span>
+                      </div>
+                      <div className="box-employees">
+                        {employees.slice(0, 3).map((emp) => (
+                          <div key={emp.id} className="employee-chip">
+                            <span className="emp-name">{emp.name}</span>
+                            <span className="emp-position">{emp.position}</span>
+                          </div>
+                        ))}
+                        {employees.length > 3 && (
+                          <span className="more-employees">+{employees.length - 3} más</span>
+                        )}
+                      </div>
+                      <div className="box-action">{box.action}</div>
+                    </div>
+                  );
+                })}
+              </React.Fragment>
+            ))}
 
-          <div className="axis-label x-axis">
-            <div className="axis-markers">
-              <span>Bajo</span>
-              <span>Medio</span>
-              <span>Alto</span>
+            {/* X-axis labels and title */}
+            <div className="col-label" style={{ gridRow: 4, gridColumn: 3 }}>Bajo</div>
+            <div className="col-label" style={{ gridRow: 4, gridColumn: 4 }}>Medio</div>
+            <div className="col-label" style={{ gridRow: 4, gridColumn: 5 }}>Alto</div>
+
+            <div className="x-axis-title" style={{ gridRow: 5, gridColumn: '2 / 6' }}>
+              <span>DESEMPEÑO →</span>
             </div>
-            <span>DESEMPEÑO</span>
           </div>
         </div>
 
@@ -397,6 +425,28 @@ const HRDashboard = () => {
               <span className="summary-label">Requieren Atención</span>
             </div>
           </div>
+        </div>
+        <div className="matrix-legend-container" style={{ marginTop: '2rem', padding: '1.5rem', background: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', color: '#0f172a' }}>
+                <Info size={20} />
+                <h3 style={{ margin: 0, fontSize: '1.1rem' }}>Cómo leer esta matriz</h3>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
+                <div>
+                    <h4 style={{ fontSize: '0.9rem', color: '#64748b', marginBottom: '0.5rem' }}>Ejes de Evaluación</h4>
+                    <ul style={{ margin: 0, paddingLeft: '1.2rem', color: '#334155', fontSize: '0.9rem', lineHeight: '1.6' }}>
+                        <li><strong>Horizontal (Desempeño):</strong> Resultados actuales vs objetivos.</li>
+                        <li><strong>Vertical (Potencial):</strong> Capacidad de crecimiento futuro.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style={{ fontSize: '0.9rem', color: '#64748b', marginBottom: '0.5rem' }}>Interpretación Clave</h4>
+                     <ul style={{ margin: 0, paddingLeft: '1.2rem', color: '#334155', fontSize: '0.9rem', lineHeight: '1.6' }}>
+                        <li><strong>Estrellas (Verde):</strong> Listos para promoción/retención crítica.</li>
+                        <li><strong>Bajo Rendimiento (Rojo):</strong> Requieren plan de mejora inmediata.</li>
+                    </ul>
+                </div>
+            </div>
         </div>
       </div>
     );
@@ -489,7 +539,7 @@ const HRDashboard = () => {
           <div className="vacancies-section">
             <div className="section-header">
               <h2>Gestión de Vacantes</h2>
-              <button className="btn-primary">
+              <button className="btn-primary" onClick={() => setShowVacancyModal(true)}>
                 <Plus size={18} />
                 Nueva Vacante
               </button>
@@ -521,17 +571,17 @@ const HRDashboard = () => {
                   <div className="vacancy-body">
                     <div className="vacancy-stats">
                       <div className="stat">
-                        <span className="stat-value">{vacancy.applicants}</span>
+                        <span className="stat-value">{vacancy.applicants || 0}</span>
                         <span className="stat-label">Postulantes</span>
                       </div>
                       <div className="stat">
-                        <span className="stat-value">{vacancy.interviews}</span>
+                        <span className="stat-value">{vacancy.interviews || 0}</span>
                         <span className="stat-label">Entrevistas</span>
                       </div>
                       <div className="stat">
                         <span className="stat-value">
-                          {formatCurrency(vacancy.salary.min)} -{" "}
-                          {formatCurrency(vacancy.salary.max)}
+                          {formatCurrency(vacancy.salaryMin)} -{" "}
+                          {formatCurrency(vacancy.salaryMax)}
                         </span>
                         <span className="stat-label">Rango Salarial</span>
                       </div>
@@ -551,10 +601,19 @@ const HRDashboard = () => {
                       {new Date(vacancy.createdAt).toLocaleDateString("es-CO")}
                     </span>
                     <div className="vacancy-actions">
-                      <button className="btn-outline btn-sm">
+                      <button 
+                        className="btn-outline btn-sm"
+                        onClick={() => handleEditVacancy(vacancy)}
+                      >
                         Ver Detalle
                       </button>
-                      <button className="btn-outline btn-sm">
+                      <button 
+                        className="btn-outline btn-sm"
+                        onClick={() => {
+                          setSearchTerm(vacancy.title);
+                          setActiveTab("candidates");
+                        }}
+                      >
                         Ver Candidatos
                       </button>
                     </div>
@@ -572,8 +631,25 @@ const HRDashboard = () => {
               <div className="header-actions">
                 <div className="search-box">
                   <Search size={18} />
-                  <input type="text" placeholder="Buscar candidato..." />
+                  <input 
+                    type="text" 
+                    placeholder="Buscar candidato o cargo..." 
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                  {searchTerm && (
+                    <button className="clear-search" onClick={() => setSearchTerm("")}>
+                      <X size={14} />
+                    </button>
+                  )}
                 </div>
+                <button className="btn-primary" onClick={() => {
+                    setCandidateForm({ id: null, name: "", position: "", stage: "Postulación", rating: 0, source: "" });
+                    setShowCandidateModal(true);
+                }}>
+                  <Plus size={18} />
+                  Nuevo Candidato
+                </button>
               </div>
             </div>
 
@@ -585,11 +661,17 @@ const HRDashboard = () => {
                 "Entrevista técnica",
                 "Oferta",
               ].map((stage, index) => {
-                const stageCandidates = candidates.filter(
+                const stageCandidates = filteredCandidates.filter(
                   (c) => c.stage === stage,
                 );
                 return (
-                  <div key={index} className="pipeline-column">
+                  <div
+                    key={index}
+                    className="pipeline-column"
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onDrop={(e) => handleDrop(e, stage)}
+                  >
                     <div className="column-header">
                       <span className="column-title">{stage}</span>
                       <span className="column-count">
@@ -598,7 +680,12 @@ const HRDashboard = () => {
                     </div>
                     <div className="column-content">
                       {stageCandidates.map((candidate) => (
-                        <div key={candidate.id} className="candidate-card">
+                        <div
+                          key={candidate.id}
+                          className={`candidate-card ${draggedCandidate?.id === candidate.id ? "dragging" : ""}`}
+                          draggable
+                          onDragStart={() => handleDragStart(candidate)}
+                        >
                           <div className="candidate-avatar">
                             {candidate.name.charAt(0)}
                           </div>
@@ -612,9 +699,27 @@ const HRDashboard = () => {
                               </span>
                               <span className="source">{candidate.source}</span>
                             </div>
+                            <div className="candidate-actions-mini">
+                                <button title="Editar" className="action-btn edit" onClick={(e) => { e.stopPropagation(); handleEditCandidate(candidate); }}>
+                                    <Pencil size={14} />
+                                </button>
+                                <button title="Eliminar" className="action-btn delete" onClick={(e) => {
+                                    e.stopPropagation();
+                                    if(window.confirm("¿Eliminar candidato?")) {
+                                        setCandidatesList(candidatesList.filter(c => c.id !== candidate.id));
+                                    }
+                                }}>
+                                    <Trash2 size={14} />
+                                </button>
+                            </div>
                           </div>
                         </div>
                       ))}
+                      {stageCandidates.length === 0 && (
+                        <div className="empty-column">
+                          Arrastra candidatos aquí
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
@@ -625,6 +730,194 @@ const HRDashboard = () => {
 
         {activeTab === "matrix" && renderTalentMatrix()}
       </div>
+
+      {showVacancyModal && (
+        <div className="modal-overlay" onClick={() => setShowVacancyModal(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>{editingVacancyId ? "Editar Vacante" : "Nueva Vacante"}</h2>
+              <button className="close-button" onClick={() => setShowVacancyModal(false)}>
+                <X size={18} />
+              </button>
+            </div>
+            <div className="modal-body">
+              <form onSubmit={handleSaveVacancy}>
+                <div className="form-group">
+                  <label>Título del Cargo</label>
+                  <input
+                    type="text"
+                    placeholder="Ej: Desarrollador Full Stack Senior"
+                    value={vacancyForm.title}
+                    onChange={(e) => setVacancyForm({ ...vacancyForm, title: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="form-row-2">
+                  <div className="form-group">
+                    <label>Departamento</label>
+                    <select
+                      value={vacancyForm.department}
+                      onChange={(e) => setVacancyForm({ ...vacancyForm, department: e.target.value })}
+                    >
+                      <option>Tecnología</option>
+                      <option>Marketing</option>
+                      <option>Finanzas</option>
+                      <option>Producto</option>
+                      <option>RRHH</option>
+                      <option>Ventas</option>
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label>Ubicación</label>
+                    <select
+                      value={vacancyForm.location}
+                      onChange={(e) => setVacancyForm({ ...vacancyForm, location: e.target.value })}
+                    >
+                      <option>Bogotá</option>
+                      <option>Medellín</option>
+                      <option>Cali</option>
+                      <option>Remoto</option>
+                      <option>Híbrido</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="form-row-2">
+                  <div className="form-group">
+                    <label>Salario Mínimo (COP)</label>
+                    <input
+                      type="number"
+                      placeholder="3000000"
+                      value={vacancyForm.salaryMin}
+                      onChange={(e) => setVacancyForm({ ...vacancyForm, salaryMin: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Salario Máximo (COP)</label>
+                    <input
+                      type="number"
+                      placeholder="6000000"
+                      value={vacancyForm.salaryMax}
+                      onChange={(e) => setVacancyForm({ ...vacancyForm, salaryMax: e.target.value })}
+                    />
+                  </div>
+                </div>
+                <div className="form-row-2">
+                  <div className="form-group">
+                    <label>Tipo</label>
+                    <select
+                      value={vacancyForm.type}
+                      onChange={(e) => setVacancyForm({ ...vacancyForm, type: e.target.value })}
+                    >
+                      <option>Tiempo Completo</option>
+                      <option>Medio Tiempo</option>
+                      <option>Freelance</option>
+                      <option>Practicante</option>
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label>Prioridad</label>
+                    <select
+                      value={vacancyForm.priority}
+                      onChange={(e) => setVacancyForm({ ...vacancyForm, priority: e.target.value })}
+                    >
+                      <option value="high">Alta</option>
+                      <option value="medium">Media</option>
+                      <option value="low">Baja</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="form-actions">
+                  <button type="button" className="btn-cancel" onClick={() => setShowVacancyModal(false)}>
+                    Cancelar
+                  </button>
+                  <button type="submit" className="btn-submit">
+                    Crear Vacante
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Candidato */}
+      {showCandidateModal && (
+        <div className="modal-overlay" onClick={() => setShowCandidateModal(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>{candidateForm.id ? "Editar Candidato" : "Nuevo Candidato"}</h2>
+              <button className="close-button" onClick={() => setShowCandidateModal(false)}>
+                <X size={18} />
+              </button>
+            </div>
+            <div className="modal-body">
+              <form onSubmit={handleSaveCandidate}>
+                <div className="form-group">
+                  <label>Nombre Completo</label>
+                  <input
+                    type="text"
+                    required
+                    value={candidateForm.name}
+                    onChange={(e) => setCandidateForm({...candidateForm, name: e.target.value})}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Cargo / Posición</label>
+                  <input
+                    type="text"
+                    required
+                    value={candidateForm.position}
+                    onChange={(e) => setCandidateForm({...candidateForm, position: e.target.value})}
+                  />
+                </div>
+                <div className="form-row-2">
+                    <div className="form-group">
+                        <label>Etapa</label>
+                        <select
+                            value={candidateForm.stage}
+                            onChange={(e) => setCandidateForm({...candidateForm, stage: e.target.value})}
+                        >
+                            <option>Postulación</option>
+                            <option>Entrevista RRHH</option>
+                            <option>Prueba técnica</option>
+                            <option>Entrevista técnica</option>
+                            <option>Oferta</option>
+                        </select>
+                    </div>
+                    <div className="form-group">
+                        <label>Fuente</label>
+                        <input
+                            type="text"
+                            placeholder="LinkedIn, Referido..."
+                            value={candidateForm.source}
+                            onChange={(e) => setCandidateForm({...candidateForm, source: e.target.value})}
+                        />
+                    </div>
+                </div>
+                <div className="form-group">
+                    <label>Calificación (0-5)</label>
+                    <input
+                        type="number"
+                        min="0"
+                        max="5"
+                        step="0.1"
+                        value={candidateForm.rating}
+                        onChange={(e) => setCandidateForm({...candidateForm, rating: e.target.value})}
+                    />
+                </div>
+                <div className="form-actions">
+                  <button type="button" className="btn-cancel" onClick={() => setShowCandidateModal(false)}>
+                    Cancelar
+                  </button>
+                  <button type="submit" className="btn-primary">
+                    Guardar
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

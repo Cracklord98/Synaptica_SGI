@@ -1,3 +1,8 @@
+// Synaptica brand colors
+$synaptica-gold: #f1a323;
+$synaptica-copper: #af6f2a;
+$synaptica-dark: #1a1b2e;
+
 .project-management-page {
   padding: 24px;
   background: var(--bg-secondary);
@@ -16,8 +21,39 @@
       
       .anticon {
         margin-right: 12px;
-        color: var(--synaptica-gold);
+        color: $synaptica-gold;
       }
+    }
+
+    // Synaptica-branded primary button
+    .ant-btn-primary {
+      background: linear-gradient(135deg, $synaptica-gold, $synaptica-copper) !important;
+      border: none !important;
+      color: $synaptica-dark !important;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba($synaptica-gold, 0.3);
+
+      &:hover {
+        background: linear-gradient(135deg, lighten($synaptica-gold, 5%), $synaptica-gold) !important;
+        box-shadow: 0 6px 16px rgba($synaptica-gold, 0.4);
+        transform: translateY(-1px);
+      }
+
+      &:active {
+        transform: translateY(0);
+      }
+    }
+  }
+
+  // All primary buttons inside this page
+  .ant-btn-primary {
+    background: linear-gradient(135deg, $synaptica-gold, $synaptica-copper) !important;
+    border: none !important;
+    color: $synaptica-dark !important;
+    font-weight: 600;
+
+    &:hover {
+      background: linear-gradient(135deg, lighten($synaptica-gold, 5%), $synaptica-gold) !important;
     }
   }
 
@@ -182,6 +218,24 @@
       h1 {
         font-size: 20px;
       }
+    }
+  }
+}
+
+// Modal styling for project modals
+.ant-modal {
+  .ant-modal-header {
+    border-bottom: 2px solid rgba($synaptica-gold, 0.3);
+  }
+
+  .ant-btn-primary {
+    background: linear-gradient(135deg, $synaptica-gold, $synaptica-copper) !important;
+    border: none !important;
+    color: $synaptica-dark !important;
+    font-weight: 600;
+
+    &:hover {
+      background: linear-gradient(135deg, lighten($synaptica-gold, 5%), $synaptica-gold) !important;
     }
   }
 }

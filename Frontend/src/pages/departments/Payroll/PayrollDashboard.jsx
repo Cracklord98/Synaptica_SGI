@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { getPayrollStats } from "../../../api/payroll.api";
 import "./PayrollDashboard.scss";
 import {
   DollarSign,
@@ -18,6 +19,25 @@ import {
 const PayrollDashboard = () => {
   const navigate = useNavigate();
   const [hoveredItem, setHoveredItem] = useState(null);
+  const [stats, setStats] = useState({
+    totalEmployees: 0,
+    pendingExtraHours: 0,
+    activePeriods: 0,
+    conceptsCount: 0
+  });
+
+  const fetchPayrollData = useCallback(async () => {
+    try {
+      const data = await getPayrollStats();
+      setStats(data);
+    } catch (error) {
+      console.error("Error fetching payroll stats:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchPayrollData();
+  }, [fetchPayrollData]);
 
   const payrollModules = [
     {
@@ -27,7 +47,7 @@ const PayrollDashboard = () => {
       icon: Clock,
       path: "/payroll/extra-hours",
       color: "blue",
-      stats: { pending: 12, approved: 45 },
+      stats: { pending: stats.pendingExtraHours || 0, approved: 0 },
     },
     {
       id: "severance",
@@ -36,7 +56,7 @@ const PayrollDashboard = () => {
       icon: DollarSign,
       path: "/payroll/severance",
       color: "green",
-      stats: { requests: 3, processed: 28 },
+      stats: { requests: 0, processed: 0 },
     },
     {
       id: "disability",
@@ -45,7 +65,7 @@ const PayrollDashboard = () => {
       icon: Heart,
       path: "/payroll/disability",
       color: "red",
-      stats: { active: 5, total: 67 },
+      stats: { active: 0, total: 0 },
     },
     {
       id: "vacation",
@@ -54,7 +74,7 @@ const PayrollDashboard = () => {
       icon: Palmtree,
       path: "/payroll/vacation",
       color: "teal",
-      stats: { pending: 8, approved: 34 },
+      stats: { pending: 0, approved: 0 },
     },
     {
       id: "paid-leave",
@@ -63,7 +83,7 @@ const PayrollDashboard = () => {
       icon: Calendar,
       path: "/payroll/paid-leave",
       color: "purple",
-      stats: { pending: 4, approved: 21 },
+      stats: { pending: 0, approved: 0 },
     },
     {
       id: "payroll-calendar",
@@ -125,22 +145,22 @@ const PayrollDashboard = () => {
         <div className="stat-item">
           <Users size={20} />
           <div className="stat-content">
-            <span className="stat-value">120</span>
+            <span className="stat-value">{stats.totalEmployees}</span>
             <span className="stat-label">Empleados Activos</span>
           </div>
         </div>
         <div className="stat-item">
           <Clock size={20} />
           <div className="stat-content">
-            <span className="stat-value">32</span>
-            <span className="stat-label">Solicitudes Pendientes</span>
+            <span className="stat-value">{stats.pendingExtraHours}</span>
+            <span className="stat-label">Horas Extra Pendientes</span>
           </div>
         </div>
         <div className="stat-item">
           <CalendarDays size={20} />
           <div className="stat-content">
-            <span className="stat-value">15 Ene</span>
-            <span className="stat-label">Próximo Pago</span>
+            <span className="stat-value">{stats.activePeriods}</span>
+            <span className="stat-label">Periodos Activos</span>
           </div>
         </div>
       </div>

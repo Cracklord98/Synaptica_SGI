@@ -1,0 +1,9 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  ExtraHours.API -> C:\Users\pipet\Documents\Synaptica.NET\Backend\bin\Debug\net8.0\ExtraHours.API.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.22

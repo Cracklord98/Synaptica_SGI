@@ -1,0 +1,25 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+C:\Users\pipet\Documents\Synaptica.NET\Backend\Controller\EstimationController.cs(3,21): error CS0234: The type or namespace name 'Data' does not exist in the namespace 'Synaptica_SGI' (are you missing an assembly reference?) [C:\Users\pipet\Documents\Synaptica.NET\Backend\ExtraHours.API.csproj]
+C:\Users\pipet\Documents\Synaptica.NET\Backend\Controller\EstimationController.cs(4,21): error CS0234: The type or namespace name 'Models' does not exist in the namespace 'Synaptica_SGI' (are you missing an assembly reference?) [C:\Users\pipet\Documents\Synaptica.NET\Backend\ExtraHours.API.csproj]
+C:\Users\pipet\Documents\Synaptica.NET\Backend\Controller\EstimationController.cs(24,52): error CS0246: The type or namespace name 'Estimation' could not be found (are you missing a using directive or an assembly reference?) [C:\Users\pipet\Documents\Synaptica.NET\Backend\ExtraHours.API.csproj]
+C:\Users\pipet\Documents\Synaptica.NET\Backend\Controller\EstimationController.cs(30,40): error CS0246: The type or namespace name 'Estimation' could not be found (are you missing a using directive or an assembly reference?) [C:\Users\pipet\Documents\Synaptica.NET\Backend\ExtraHours.API.csproj]
+C:\Users\pipet\Documents\Synaptica.NET\Backend\Controller\EstimationController.cs(38,70): error CS0246: The type or namespace name 'Estimation' could not be found (are you missing a using directive or an assembly reference?) [C:\Users\pipet\Documents\Synaptica.NET\Backend\ExtraHours.API.csproj]
+C:\Users\pipet\Documents\Synaptica.NET\Backend\Controller\EstimationController.cs(38,40): error CS0246: The type or namespace name 'Estimation' could not be found (are you missing a using directive or an assembly reference?) [C:\Users\pipet\Documents\Synaptica.NET\Backend\ExtraHours.API.csproj]
+C:\Users\pipet\Documents\Synaptica.NET\Backend\Controller\EstimationController.cs(16,26): error CS0246: The type or namespace name 'AppDbContext' could not be found (are you missing a using directive or an assembly reference?) [C:\Users\pipet\Documents\Synaptica.NET\Backend\ExtraHours.API.csproj]
+C:\Users\pipet\Documents\Synaptica.NET\Backend\Controller\EstimationController.cs(18,37): error CS0246: The type or namespace name 'AppDbContext' could not be found (are you missing a using directive or an assembly reference?) [C:\Users\pipet\Documents\Synaptica.NET\Backend\ExtraHours.API.csproj]
+
+Build FAILED.
+
+C:\Users\pipet\Documents\Synaptica.NET\Backend\Controller\EstimationController.cs(3,21): error CS0234: The type or namespace name 'Data' does not exist in the namespace 'Synaptica_SGI' (are you missing an assembly reference?) [C:\Users\pipet\Documents\Synaptica.NET\Backend\ExtraHours.API.csproj]
+C:\Users\pipet\Documents\Synaptica.NET\Backend\Controller\EstimationController.cs(4,21): error CS0234: The type or namespace name 'Models' does not exist in the namespace 'Synaptica_SGI' (are you missing an assembly reference?) [C:\Users\pipet\Documents\Synaptica.NET\Backend\ExtraHours.API.csproj]
+C:\Users\pipet\Documents\Synaptica.NET\Backend\Controller\EstimationController.cs(24,52): error CS0246: The type or namespace name 'Estimation' could not be found (are you missing a using directive or an assembly reference?) [C:\Users\pipet\Documents\Synaptica.NET\Backend\ExtraHours.API.csproj]
+C:\Users\pipet\Documents\Synaptica.NET\Backend\Controller\EstimationController.cs(30,40): error CS0246: The type or namespace name 'Estimation' could not be found (are you missing a using directive or an assembly reference?) [C:\Users\pipet\Documents\Synaptica.NET\Backend\ExtraHours.API.csproj]
+C:\Users\pipet\Documents\Synaptica.NET\Backend\Controller\EstimationController.cs(38,70): error CS0246: The type or namespace name 'Estimation' could not be found (are you missing a using directive or an assembly reference?) [C:\Users\pipet\Documents\Synaptica.NET\Backend\ExtraHours.API.csproj]
+C:\Users\pipet\Documents\Synaptica.NET\Backend\Controller\EstimationController.cs(38,40): error CS0246: The type or namespace name 'Estimation' could not be found (are you missing a using directive or an assembly reference?) [C:\Users\pipet\Documents\Synaptica.NET\Backend\ExtraHours.API.csproj]
+C:\Users\pipet\Documents\Synaptica.NET\Backend\Controller\EstimationController.cs(16,26): error CS0246: The type or namespace name 'AppDbContext' could not be found (are you missing a using directive or an assembly reference?) [C:\Users\pipet\Documents\Synaptica.NET\Backend\ExtraHours.API.csproj]
+C:\Users\pipet\Documents\Synaptica.NET\Backend\Controller\EstimationController.cs(18,37): error CS0246: The type or namespace name 'AppDbContext' could not be found (are you missing a using directive or an assembly reference?) [C:\Users\pipet\Documents\Synaptica.NET\Backend\ExtraHours.API.csproj]
+    0 Warning(s)
+    8 Error(s)
+
+Time Elapsed 00:00:01.65

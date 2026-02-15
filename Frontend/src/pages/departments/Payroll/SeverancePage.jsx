@@ -15,7 +15,7 @@ import {
 const SeverancePage = () => {
   const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
-  const [requests] = useState([
+  const [requests, setRequests] = useState([
     {
       id: 1,
       employee: "Ana Torres",
@@ -44,6 +44,13 @@ const SeverancePage = () => {
       status: "approved",
     },
   ]);
+
+  const [formData, setFormData] = useState({
+    type: "Retiro parcial",
+    amount: "",
+    purpose: "Mejora de vivienda",
+    notes: "",
+  });
 
   const stats = {
     totalFund: 156000000,
@@ -183,14 +190,91 @@ const SeverancePage = () => {
                 ×
               </button>
             </div>
-            <div className="modal-body">
-              <p className="coming-soon-text">
-                <AlertCircle size={20} />
-                Esta funcionalidad estará disponible próximamente. Por favor
-                contacte al área de nómina para solicitudes de retiro de
-                cesantías.
-              </p>
-            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const newRequest = {
+                  id: requests.length + 1,
+                  employee: "Usuario Actual",
+                  type: formData.type,
+                  amount: Number(formData.amount),
+                  purpose: formData.purpose,
+                  requestDate: new Date().toISOString().split("T")[0],
+                  status: "pending",
+                };
+                setRequests([newRequest, ...requests]);
+                setShowModal(false);
+                setFormData({
+                  type: "Retiro parcial",
+                  amount: "",
+                  purpose: "Mejora de vivienda",
+                  notes: "",
+                });
+              }}
+            >
+              <div className="form-group">
+                <label>Tipo de Retiro</label>
+                <select
+                  value={formData.type}
+                  onChange={(e) =>
+                    setFormData({ ...formData, type: e.target.value })
+                  }
+                >
+                  <option value="Retiro parcial">Retiro Parcial</option>
+                  <option value="Retiro total">Retiro Total</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label>Monto Solicitado (COP)</label>
+                <input
+                  type="number"
+                  value={formData.amount}
+                  onChange={(e) =>
+                    setFormData({ ...formData, amount: e.target.value })
+                  }
+                  placeholder="Ej: 5000000"
+                  min="0"
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label>Propósito</label>
+                <select
+                  value={formData.purpose}
+                  onChange={(e) =>
+                    setFormData({ ...formData, purpose: e.target.value })
+                  }
+                >
+                  <option value="Mejora de vivienda">Mejora de vivienda</option>
+                  <option value="Compra de vivienda">Compra de vivienda</option>
+                  <option value="Educación superior">Educación superior</option>
+                  <option value="Pago de impuestos">Pago de impuestos</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label>Notas adicionales (opcional)</label>
+                <textarea
+                  value={formData.notes}
+                  onChange={(e) =>
+                    setFormData({ ...formData, notes: e.target.value })
+                  }
+                  placeholder="Agrega notas o comentarios..."
+                  rows={3}
+                />
+              </div>
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={() => setShowModal(false)}
+                >
+                  Cancelar
+                </button>
+                <button type="submit" className="btn-primary">
+                  Enviar Solicitud
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

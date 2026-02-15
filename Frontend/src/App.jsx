@@ -1,38 +1,148 @@
 import "./App.scss";
 
+import { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
-import ExtraHoursMenu from "./components/features/extraHours/ExtraHoursMenu/ExtraHoursMenu";
-import HomePage from "./pages/home/HomePage/HomePage";
-import LoginPage from "./pages/auth/LoginPage/LoginPage";
-import ReportsPage from "./pages/extraHours/ReportsPage/ReportsPage";
-import ExtraHoursSettingsPage from "./pages/departments/Settings/ExtraHoursSettingsPage";
-import EmployeeManagementPage from "./pages/departments/Settings/EmployeeManagementPage";
-// import UpdateDeletePersonal from "./components/UpdateDeletePersonal/UpdateDeletePersonal";
-import AddExtrahour from "./pages/extraHours/AddExtrahourPage/AddExtrahourPage";
-import UpdateDeleteApprovePage from "./pages/extraHours/UpdateDeleteApprovePage/UpdateDeleteApprovePage";
+import { ROLE_GROUPS } from "./config/roles";
+import PropTypes from "prop-types";
+import { useAuth } from "./hooks/useAuth";
+
+// Providers
 import { AuthProvider } from "./providers/AuthProvider";
 import { ConfigProvider } from "./providers/ConfigProvider";
 import { ThemeProvider } from "./context/ThemeContext";
+
+// Common components (loaded eagerly — small, always needed)
 import ProtectedRoute from "./components/common/ProtectedRoute/ProtectedRoute";
-import SettingsPage from "./pages/departments/Settings/SettingsPage";
 import Layout from "./components/common/Layout/Layout";
-import SolicitudCompensacionPage from "./pages/compensation/SolicitudCompensacionPage/SolicitudCompensacionPage";
-import IngresoAutorizacionPage from "./pages/authorization/IngresoAutorizacionPage/IngresoAutorizacionPage";
-import GestionSolicitudesCompensacionPage from "./pages/authorization/GestionSolicitudesCompensacionPage/GestionSolicitudesCompensacionPage";
-import ActivityTrackingPage from "./pages/activityTracking/ActivityTrackingPage/ActivityTrackingPage";
-import ProjectManagementPage from "./pages/projectManagement/ProjectManagementPage/ProjectManagementPage";
-import EstimationCalculatorPage from "./pages/projectManagement/EstimationCalculatorPage/EstimationCalculatorPage";
-// Nuevos módulos
-import PayrollDashboard from "./pages/departments/Payroll/PayrollDashboard";
-import VacationPage from "./pages/departments/Payroll/VacationPage";
-import DisabilityPage from "./pages/departments/Payroll/DisabilityPage";
-import PayrollCalendarPage from "./pages/departments/Payroll/PayrollCalendarPage";
-import SeverancePage from "./pages/departments/Payroll/SeverancePage";
-import PaidLeavePage from "./pages/departments/Payroll/PaidLeavePage";
-import CertificationsPage from "./pages/departments/Payroll/CertificationsPage";
-import SocialSecurityPage from "./pages/departments/Payroll/SocialSecurityPage";
-import MarketingDashboard from "./pages/departments/Marketing/MarketingDashboard";
-import HRDashboard from "./pages/departments/HumanResources/HRDashboard";
+import ErrorBoundary from "./components/common/ErrorBoundary/ErrorBoundary";
+
+// ─── Lazy-loaded pages ────────────────────────────────────────────────
+// Auth
+const LoginPage = lazy(() => import("./pages/auth/LoginPage/LoginPage"));
+const ProfilePage = lazy(() => import("./pages/profile/ProfilePage"));
+
+// Home
+const HomePage = lazy(() => import("./pages/home/HomePage/HomePage"));
+
+// Extra Hours
+const ExtraHoursMenu = lazy(() =>
+  import("./components/features/extraHours/ExtraHoursMenu/ExtraHoursMenu")
+);
+const AddExtrahour = lazy(() =>
+  import("./pages/extraHours/AddExtrahourPage/AddExtrahourPage")
+);
+const UpdateDeleteApprovePage = lazy(() =>
+  import("./pages/extraHours/UpdateDeleteApprovePage/UpdateDeleteApprovePage")
+);
+const ReportsPage = lazy(() =>
+  import("./pages/extraHours/ReportsPage/ReportsPage")
+);
+
+// Settings
+const SettingsPage = lazy(() =>
+  import("./pages/departments/Settings/SettingsPage")
+);
+const ExtraHoursSettingsPage = lazy(() =>
+  import("./pages/departments/Settings/ExtraHoursSettingsPage")
+);
+const EmployeeManagementPage = lazy(() =>
+  import("./pages/departments/Settings/EmployeeManagementPage")
+);
+
+// Compensation & Authorization
+const SolicitudCompensacionPage = lazy(() =>
+  import(
+    "./pages/compensation/SolicitudCompensacionPage/SolicitudCompensacionPage"
+  )
+);
+const IngresoAutorizacionPage = lazy(() =>
+  import(
+    "./pages/authorization/IngresoAutorizacionPage/IngresoAutorizacionPage"
+  )
+);
+const GestionSolicitudesCompensacionPage = lazy(() =>
+  import(
+    "./pages/authorization/GestionSolicitudesCompensacionPage/GestionSolicitudesCompensacionPage"
+  )
+);
+
+// Activity & Projects
+const ActivityTrackingPage = lazy(() =>
+  import("./pages/activityTracking/ActivityTrackingPage/ActivityTrackingPage")
+);
+const ProjectManagementPage = lazy(() =>
+  import(
+    "./pages/projectManagement/ProjectManagementPage/ProjectManagementPage"
+  )
+);
+const EstimationCalculatorPage = lazy(() =>
+  import(
+    "./pages/projectManagement/EstimationCalculatorPage/EstimationCalculatorPage"
+  )
+);
+
+// Payroll
+const PayrollDashboard = lazy(() =>
+  import("./pages/departments/Payroll/PayrollDashboard")
+);
+const VacationPage = lazy(() =>
+  import("./pages/departments/Payroll/VacationPage")
+);
+const DisabilityPage = lazy(() =>
+  import("./pages/departments/Payroll/DisabilityPage")
+);
+const PayrollCalendarPage = lazy(() =>
+  import("./pages/departments/Payroll/PayrollCalendarPage")
+);
+const SeverancePage = lazy(() =>
+  import("./pages/departments/Payroll/SeverancePage")
+);
+const PaidLeavePage = lazy(() =>
+  import("./pages/departments/Payroll/PaidLeavePage")
+);
+const CertificationsPage = lazy(() =>
+  import("./pages/departments/Payroll/CertificationsPage")
+);
+const SocialSecurityPage = lazy(() =>
+  import("./pages/departments/Payroll/SocialSecurityPage")
+);
+
+// Departments
+const MarketingDashboard = lazy(() =>
+  import("./pages/departments/Marketing/MarketingDashboard")
+);
+const HRDashboard = lazy(() =>
+  import("./pages/departments/HumanResources/HRDashboard")
+);
+
+// 404
+const NotFoundPage = lazy(() =>
+  import("./pages/NotFoundPage/NotFoundPage")
+);
+
+// ─── Loading Fallback ─────────────────────────────────────────────────
+const PageLoader = () => (
+  <div className="page-loader">
+    <div className="page-loader__spinner" />
+  </div>
+);
+
+/**
+ * Helper component: wraps a page in Layout + ProtectedRoute.
+ */
+const Protected = ({ roles, children }) => {
+  return (
+    <ProtectedRoute
+      allowedRoles={roles}
+      element={<Layout>{children}</Layout>}
+    />
+  );
+};
+
+Protected.propTypes = {
+  roles: PropTypes.arrayOf(PropTypes.string).isRequired,
+  children: PropTypes.node.isRequired,
+};
 
 function App() {
   return (
@@ -40,338 +150,241 @@ function App() {
       <ThemeProvider>
         <AuthProvider>
           <ConfigProvider>
-            <Routes>
-              <Route path="/" element={<LoginPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route
-                path="/home"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["empleado", "manager", "superusuario"]}
+            <ErrorBoundary>
+              <Suspense fallback={<PageLoader />}>
+                <Routes>
+                  {/* ── Auth ─────────────────────────── */}
+                  <Route path="/" element={<LoginPage />} />
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route
+                    path="/profile"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ALL}>
+                        <ProfilePage />
+                      </Protected>
+                    }
+                  />
+
+                  {/* ── Home ─────────────────────────── */}
+                  <Route
+                    path="/home"
+                    element={
+                      <Protected roles={ROLE_GROUPS.ALL}>
                         <HomePage />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/app-menu"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["empleado", "manager", "superusuario"]}
+
+                  {/* ── Extra Hours ──────────────────── */}
+                  <Route
+                    path="/app-menu"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ALL}>
                         <ExtraHoursMenu />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/add"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["empleado", "manager", "superusuario"]}
+                  <Route
+                    path="/add"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ALL}>
                         <AddExtrahour />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/reports"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["manager", "superusuario", "empleado"]}
+                  <Route
+                    path="/reports"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ALL}>
                         <ReportsPage />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/ManagementExtraHour"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["manager", "superusuario"]}
+                  <Route
+                    path="/ManagementExtraHour"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ADMIN_ONLY}>
                         <UpdateDeleteApprovePage />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/settings"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["superusuario"]}
+
+                  {/* ── Settings ─────────────────────── */}
+                  <Route
+                    path="/settings"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.SUPER_ONLY}>
                         <SettingsPage />
-                      </Layout>
+                      </Protected>
                     }
-                  />
-                }
-              >
-                <Route
-                  path="ExtraHoursSettings"
-                  element={<ExtraHoursSettingsPage />}
-                />
-                <Route
-                  path="EmployeeManagement"
-                  element={<EmployeeManagementPage />}
-                />
-                {/* <Route
-                path="UpdateDeletePersonal"
-                element={<UpdateDeletePersonal />}
-              /> */}
-              </Route>
-              <Route
-                path="/solicitud-compensacion"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["empleado"]}
+                  >
+                    <Route
+                      path="ExtraHoursSettings"
+                      element={<ExtraHoursSettingsPage />}
+                    />
+                    <Route
+                      path="EmployeeManagement"
+                      element={<EmployeeManagementPage />}
+                    />
+                  </Route>
+
+                  {/* ── Compensation & Authorization ─── */}
+                  <Route
+                    path="/solicitud-compensacion"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.EMPLOYEE_ONLY}>
                         <SolicitudCompensacionPage />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/autorizacion-ingreso"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["manager", "superusuario"]}
+                  <Route
+                    path="/autorizacion-ingreso"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ADMIN_ONLY}>
                         <IngresoAutorizacionPage />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/gestion-compensacion"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["manager", "superusuario"]}
+                  <Route
+                    path="/gestion-compensacion"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ADMIN_ONLY}>
                         <GestionSolicitudesCompensacionPage />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/activity-tracking"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["empleado", "manager", "superusuario"]}
+
+                  {/* ── Activity & Projects ──────────── */}
+                  <Route
+                    path="/activity-tracking"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ALL}>
                         <ActivityTrackingPage />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/projects"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["manager", "superusuario"]}
+                  <Route
+                    path="/projects"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ADMIN_ONLY}>
                         <ProjectManagementPage />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/estimation-calculator"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["empleado", "manager", "superusuario"]}
+                  <Route
+                    path="/estimation-calculator"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ALL}>
                         <EstimationCalculatorPage />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              {/* Módulo de Nómina */}
-              <Route
-                path="/payroll"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["manager", "superusuario"]}
+
+                  {/* ── Payroll ──────────────────────── */}
+                  <Route
+                    path="/payroll"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ADMIN_ONLY}>
                         <PayrollDashboard />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/payroll/vacation"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["empleado", "manager", "superusuario"]}
+                  <Route
+                    path="/payroll/vacation"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ALL}>
                         <VacationPage />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/payroll/disability"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["empleado", "manager", "superusuario"]}
+                  <Route
+                    path="/payroll/disability"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ALL}>
                         <DisabilityPage />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/payroll/calendar"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["empleado", "manager", "superusuario"]}
+                  <Route
+                    path="/payroll/calendar"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ALL}>
                         <PayrollCalendarPage />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/payroll/extra-hours"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["empleado", "manager", "superusuario"]}
+                  <Route
+                    path="/payroll/extra-hours"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ALL}>
                         <UpdateDeleteApprovePage />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/payroll/compensation"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["empleado", "manager", "superusuario"]}
+                  <Route
+                    path="/payroll/compensation"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ALL}>
                         <GestionSolicitudesCompensacionPage />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/payroll/severance"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["empleado", "manager", "superusuario"]}
+                  <Route
+                    path="/payroll/severance"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ALL}>
                         <SeverancePage />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/payroll/paid-leave"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["empleado", "manager", "superusuario"]}
+                  <Route
+                    path="/payroll/paid-leave"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ALL}>
                         <PaidLeavePage />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/payroll/certifications"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["empleado", "manager", "superusuario"]}
+                  <Route
+                    path="/payroll/certifications"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ALL}>
                         <CertificationsPage />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              <Route
-                path="/payroll/social-security"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["empleado", "manager", "superusuario"]}
+                  <Route
+                    path="/payroll/social-security"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ALL}>
                         <SocialSecurityPage />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              {/* Módulo de Marketing */}
-              <Route
-                path="/marketing"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["manager", "superusuario"]}
+
+                  {/* ── Departments ──────────────────── */}
+                  <Route
+                    path="/marketing"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ADMIN_ONLY}>
                         <MarketingDashboard />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-              {/* Módulo de Recursos Humanos */}
-              <Route
-                path="/human-resources"
-                element={
-                  <ProtectedRoute
-                    allowedRoles={["manager", "superusuario"]}
+                  <Route
+                    path="/human-resources"
                     element={
-                      <Layout>
+                      <Protected roles={ROLE_GROUPS.ADMIN_ONLY}>
                         <HRDashboard />
-                      </Layout>
+                      </Protected>
                     }
                   />
-                }
-              />
-            </Routes>
+
+                  {/* ── 404 Catch-all ────────────────── */}
+                  <Route path="*" element={<NotFoundPage />} />
+                </Routes>
+              </Suspense>
+            </ErrorBoundary>
           </ConfigProvider>
         </AuthProvider>
       </ThemeProvider>

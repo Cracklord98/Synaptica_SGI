@@ -15,7 +15,7 @@ const PaidLeavePage = () => {
   const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
   const [activeTab, setActiveTab] = useState("all");
-  const [requests] = useState([
+  const [requests, setRequests] = useState([
     {
       id: 1,
       employee: "Pedro Ramírez",
@@ -47,6 +47,13 @@ const PaidLeavePage = () => {
       reason: "Trámite en notaría",
     },
   ]);
+
+  const [formData, setFormData] = useState({
+    type: "Cita médica",
+    startDate: "",
+    endDate: "",
+    reason: "",
+  });
 
   const stats = {
     pending: requests.filter((r) => r.status === "pending").length,
@@ -206,13 +213,103 @@ const PaidLeavePage = () => {
                 ×
               </button>
             </div>
-            <div className="modal-body">
-              <p className="coming-soon-text">
-                <AlertCircle size={20} />
-                Esta funcionalidad estará disponible próximamente. Por favor
-                contacte a su jefe directo para solicitar permisos remunerados.
-              </p>
-            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const startD = new Date(formData.startDate);
+                const endD = new Date(formData.endDate);
+                const diffTime = Math.abs(endD - startD);
+                const days = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                const newRequest = {
+                  id: requests.length + 1,
+                  employee: "Usuario Actual",
+                  type: formData.type,
+                  startDate: formData.startDate,
+                  endDate: formData.endDate,
+                  days,
+                  status: "pending",
+                  reason: formData.reason,
+                };
+                setRequests([newRequest, ...requests]);
+                setShowModal(false);
+                setFormData({
+                  type: "Cita médica",
+                  startDate: "",
+                  endDate: "",
+                  reason: "",
+                });
+              }}
+            >
+              <div className="form-group">
+                <label>Tipo de Permiso</label>
+                <select
+                  value={formData.type}
+                  onChange={(e) =>
+                    setFormData({ ...formData, type: e.target.value })
+                  }
+                >
+                  <option value="Cita médica">Cita médica</option>
+                  <option value="Calamidad doméstica">
+                    Calamidad doméstica
+                  </option>
+                  <option value="Diligencia personal">
+                    Diligencia personal
+                  </option>
+                  <option value="Licencia de luto">Licencia de luto</option>
+                  <option value="Licencia de maternidad/paternidad">
+                    Licencia de maternidad/paternidad
+                  </option>
+                </select>
+              </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Fecha de Inicio</label>
+                  <input
+                    type="date"
+                    value={formData.startDate}
+                    onChange={(e) =>
+                      setFormData({ ...formData, startDate: e.target.value })
+                    }
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Fecha de Fin</label>
+                  <input
+                    type="date"
+                    value={formData.endDate}
+                    onChange={(e) =>
+                      setFormData({ ...formData, endDate: e.target.value })
+                    }
+                    required
+                  />
+                </div>
+              </div>
+              <div className="form-group">
+                <label>Motivo</label>
+                <textarea
+                  value={formData.reason}
+                  onChange={(e) =>
+                    setFormData({ ...formData, reason: e.target.value })
+                  }
+                  placeholder="Describe el motivo del permiso..."
+                  rows={3}
+                  required
+                />
+              </div>
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={() => setShowModal(false)}
+                >
+                  Cancelar
+                </button>
+                <button type="submit" className="btn-primary">
+                  Enviar Solicitud
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

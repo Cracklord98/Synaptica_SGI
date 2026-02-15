@@ -1,12 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../hooks/useAuth";
 import {
-  Target,
-  TrendingUp,
   Shield,
-  Database,
   BarChart3,
-  Cloud,
   ArrowRight,
   CheckCircle,
   Building2,

@@ -18,6 +18,30 @@ namespace ExtraHours.API.Data
         public DbSet<Project> projects { get; set; }
         public DbSet<Activity> activities { get; set; }
         public DbSet<ProjectAssignment> projectAssignments { get; set; }
+        public DbSet<Article> articles { get; set; }
+        public DbSet<ArticlePoint> articlePoints { get; set; }
+
+        // Módulo HR
+        public DbSet<Vacancy> vacancies { get; set; }
+        public DbSet<Candidate> candidates { get; set; }
+        public DbSet<JobApplication> jobApplications { get; set; }
+        public DbSet<InterviewFeedback> interviewFeedbacks { get; set; }
+
+        // Módulo Marketing
+        public DbSet<Prospect> prospects { get; set; }
+        public DbSet<MarketingCase> marketingCases { get; set; }
+        public DbSet<InteractionLog> interactionLogs { get; set; }
+        public DbSet<MarketingChannel> marketingChannels { get; set; }
+        public DbSet<MarketingInvestment> marketingInvestments { get; set; }
+
+        // Módulo Nómina
+        public DbSet<PayrollPeriod> payrollPeriods { get; set; }
+        public DbSet<PayrollConcept> payrollConcepts { get; set; }
+        public DbSet<PayrollEntry> payrollEntries { get; set; }
+        public DbSet<PayrollDetail> payrollDetails { get; set; }
+
+        // Módulo Estimaciones
+        public DbSet<Estimation> estimations { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -64,7 +88,8 @@ namespace ExtraHours.API.Data
                 .OnDelete(DeleteBehavior.SetNull);
 
             // Datos iniciales para ExtraHoursConfig
-            modelBuilder.Entity<ExtraHoursConfig>().HasData(new ExtraHoursConfig { id = 1 });
+            // Seed data using extension method
+            modelBuilder.Seed();
 
             // Configuración de la propiedad 'date' en UTC
             modelBuilder.Entity<ExtraHour>()
@@ -109,6 +134,57 @@ namespace ExtraHours.API.Data
                 .HasIndex(a => a.ProjectId);
             modelBuilder.Entity<Activity>()
                 .HasIndex(a => a.ScheduledDate);
+
+            // Relación entre JobApplication, Candidate y Vacancy
+            modelBuilder.Entity<JobApplication>()
+                .HasOne(ja => ja.Candidate)
+                .WithMany()
+                .HasForeignKey(ja => ja.CandidateId);
+
+            modelBuilder.Entity<JobApplication>()
+                .HasOne(ja => ja.Vacancy)
+                .WithMany()
+                .HasForeignKey(ja => ja.VacancyId);
+
+            // Relación entre InterviewFeedback y JobApplication
+            modelBuilder.Entity<InterviewFeedback>()
+                .HasOne(ifb => ifb.Application)
+                .WithMany()
+                .HasForeignKey(ifb => ifb.ApplicationId);
+
+            // Relación entre InteractionLog y Prospect
+            modelBuilder.Entity<InteractionLog>()
+                .HasOne(il => il.Prospect)
+                .WithMany()
+                .HasForeignKey(il => il.ProspectId);
+
+            // Relación entre MarketingInvestment y MarketingChannel
+            modelBuilder.Entity<MarketingInvestment>()
+                .HasOne(mi => mi.Channel)
+                .WithMany()
+                .HasForeignKey(mi => mi.ChannelId);
+
+            // Relación entre PayrollEntry, Employee y Period
+            modelBuilder.Entity<PayrollEntry>()
+                .HasOne(pe => pe.Employee)
+                .WithMany()
+                .HasForeignKey(pe => pe.EmployeeId);
+
+            modelBuilder.Entity<PayrollEntry>()
+                .HasOne(pe => pe.Period)
+                .WithMany()
+                .HasForeignKey(pe => pe.PeriodId);
+
+            // Relación entre PayrollDetail, PayrollEntry y Concept
+            modelBuilder.Entity<PayrollDetail>()
+                .HasOne(pd => pd.PayrollEntry)
+                .WithMany()
+                .HasForeignKey(pd => pd.PayrollEntryId);
+
+            modelBuilder.Entity<PayrollDetail>()
+                .HasOne(pd => pd.Concept)
+                .WithMany()
+                .HasForeignKey(pd => pd.ConceptId);
 
             base.OnModelCreating(modelBuilder);
         }

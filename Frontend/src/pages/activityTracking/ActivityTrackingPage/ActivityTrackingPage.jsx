@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   Card,
   Table,
@@ -15,7 +15,6 @@ import {
   Row,
   Col,
   Statistic,
-  Progress,
   message,
   Tooltip,
   Calendar,
@@ -26,13 +25,11 @@ import {
   PlusOutlined,
   EditOutlined,
   DeleteOutlined,
-  ClockCircleOutlined,
   CalendarOutlined,
   ProjectOutlined,
-  TeamOutlined,
   CheckCircleOutlined,
   ExclamationCircleOutlined,
-  WarningOutlined,
+  ClockCircleOutlined,
 } from "@ant-design/icons";
 import {
   PieChart,
@@ -44,7 +41,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip as RechartsTooltip,
-  Legend,
   ResponsiveContainer,
 } from "recharts";
 import dayjs from "dayjs";
@@ -79,8 +75,6 @@ const COLORS = [
 const ActivityTrackingPage = () => {
   const [activities, setActivities] = useState([]);
   const [projects, setProjects] = useState([]);
-  const [weeklyData, setWeeklyData] = useState(null);
-  const [monthlyData, setMonthlyData] = useState(null);
   const [statistics, setStatistics] = useState(null);
   const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
@@ -93,20 +87,15 @@ const ActivityTrackingPage = () => {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [activitiesRes, projectsRes, weeklyRes, statsRes] =
+      const [activitiesRes, projectsRes, statsRes] =
         await Promise.all([
           ActivityService.getMyActivities(),
           ProjectService.getAllProjects(),
-          ActivityService.getWeeklyTracking(
-            null,
-            selectedDate.startOf("isoWeek").format("YYYY-MM-DD"),
-          ),
           ActivityService.getActivityStatistics(),
         ]);
 
       setActivities(activitiesRes);
       setProjects(projectsRes);
-      setWeeklyData(weeklyRes);
       setStatistics(statsRes);
     } catch (error) {
       console.error("Error loading data:", error);
@@ -123,7 +112,8 @@ const ActivityTrackingPage = () => {
         selectedDate.year(),
         selectedDate.month() + 1,
       );
-      setMonthlyData(monthlyRes);
+      // Se asume que monthlyRes se usará en el futuro o se descarta si no se necesita en el estado
+      console.log("Monthly data loaded:", monthlyRes);
     } catch (error) {
       console.error("Error loading monthly data:", error);
     }

@@ -340,6 +340,7 @@ export const UpdateDeleteApprove = () => {
               icon={<FilterOutlined />}
               onClick={handleFilter}
               style={{ width: "100%" }}
+              className="filter-button"
             >
               Filtrar
             </Button>

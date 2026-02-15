@@ -10,14 +10,24 @@ import {
   AlertCircle,
   CheckCircle,
   Bell,
+  Plus,
+  X,
 } from "lucide-react";
 
 const PayrollCalendarPage = () => {
   const navigate = useNavigate();
-  const [currentMonth, setCurrentMonth] = useState(new Date(2026, 0, 1)); // Enero 2026
+  const [currentMonth, setCurrentMonth] = useState(new Date(2026, 0, 1));
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [newEvent, setNewEvent] = useState({
+    date: "",
+    type: "payday",
+    title: "",
+    description: "",
+  });
 
   // Eventos de nómina
-  const payrollEvents = [
+  const [payrollEvents, setPayrollEvents] = useState([
     {
       date: "2026-01-15",
       type: "payday",
@@ -60,7 +70,7 @@ const PayrollCalendarPage = () => {
       title: "Pago Seguridad Social",
       description: "Vencimiento aportes parafiscales",
     },
-  ];
+  ]);
 
   const upcomingEvents = payrollEvents
     .filter((e) => new Date(e.date) >= new Date())
@@ -119,7 +129,12 @@ const PayrollCalendarPage = () => {
           key={day}
           className={`calendar-day ${isToday ? "today" : ""} ${
             events.length > 0 ? "has-events" : ""
+          } ${
+            selectedDate && selectedDate.toDateString() === date.toDateString()
+              ? "selected"
+              : ""
           }`}
+          onClick={() => setSelectedDate(date)}
         >
           <span className="day-number">{day}</span>
           {events.length > 0 && (
@@ -186,6 +201,13 @@ const PayrollCalendarPage = () => {
             <h1>Calendario de Nómina</h1>
             <p>Fechas de pago, límites y vencimientos importantes</p>
           </div>
+          <button
+            className="btn-add-event"
+            onClick={() => setShowAddModal(true)}
+          >
+            <Plus size={18} />
+            Agregar Evento
+          </button>
         </div>
       </header>
 
@@ -287,6 +309,142 @@ const PayrollCalendarPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Selected date events detail */}
+      {selectedDate && (
+        <div className="selected-date-panel">
+          <div className="panel-header">
+            <h3>
+              Eventos del{" "}
+              {selectedDate.toLocaleDateString("es-CO", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+            </h3>
+            <button className="close-btn" onClick={() => setSelectedDate(null)}>
+              <X size={18} />
+            </button>
+          </div>
+          <div className="panel-events">
+            {getEventsForDate(selectedDate).length === 0 ? (
+              <p className="no-events">No hay eventos para esta fecha</p>
+            ) : (
+              getEventsForDate(selectedDate).map((event, idx) => {
+                const config = getEventTypeConfig(event.type);
+                const Icon = config.icon;
+                return (
+                  <div key={idx} className="panel-event-card">
+                    <div
+                      className="event-indicator"
+                      style={{ backgroundColor: config.color }}
+                    >
+                      <Icon size={16} />
+                    </div>
+                    <div className="event-details">
+                      <h4>{event.title}</h4>
+                      <p>{event.description}</p>
+                      <span className="event-type-label">{config.label}</span>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Add Event Modal */}
+      {showAddModal && (
+        <div className="modal-overlay" onClick={() => setShowAddModal(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Agregar Evento de Nómina</h2>
+              <button
+                className="close-button"
+                onClick={() => setShowAddModal(false)}
+              >
+                ×
+              </button>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setPayrollEvents([...payrollEvents, { ...newEvent }]);
+                setShowAddModal(false);
+                setNewEvent({
+                  date: "",
+                  type: "payday",
+                  title: "",
+                  description: "",
+                });
+              }}
+            >
+              <div className="form-group">
+                <label>Fecha</label>
+                <input
+                  type="date"
+                  value={newEvent.date}
+                  onChange={(e) =>
+                    setNewEvent({ ...newEvent, date: e.target.value })
+                  }
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label>Tipo de Evento</label>
+                <select
+                  value={newEvent.type}
+                  onChange={(e) =>
+                    setNewEvent({ ...newEvent, type: e.target.value })
+                  }
+                >
+                  <option value="payday">Pago de Nómina</option>
+                  <option value="deadline">Fecha Límite</option>
+                  <option value="taxes">Impuestos/Aportes</option>
+                  <option value="holiday">Festivo</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label>Título</label>
+                <input
+                  type="text"
+                  value={newEvent.title}
+                  onChange={(e) =>
+                    setNewEvent({ ...newEvent, title: e.target.value })
+                  }
+                  placeholder="Nombre del evento"
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label>Descripción</label>
+                <textarea
+                  value={newEvent.description}
+                  onChange={(e) =>
+                    setNewEvent({ ...newEvent, description: e.target.value })
+                  }
+                  placeholder="Descripción del evento..."
+                  rows={3}
+                />
+              </div>
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  className="btn-cancel"
+                  onClick={() => setShowAddModal(false)}
+                >
+                  Cancelar
+                </button>
+                <button type="submit" className="btn-save">
+                  Guardar Evento
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

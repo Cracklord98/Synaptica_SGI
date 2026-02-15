@@ -1,8 +1,8 @@
 .ReportInfo {
   &.report-component {
-    background: linear-gradient(135deg, #379ef3 0%, #8cb7f0 100%);
+    background: linear-gradient(135deg, #1a1b2e 0%, #2a2b45 100%);
     border-radius: 12px;
-    box-shadow: 0 6px 24px rgba(30, 64, 175, 0.18),
+    box-shadow: 0 6px 24px rgba(26, 27, 46, 0.3),
       0 1.5px 6px rgba(0, 0, 0, 0.13);
     padding: 32px 24px;
     margin: 24px 0;
@@ -11,10 +11,10 @@
     .component-header {
       margin-bottom: 24px;
       padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      border-bottom: 1px solid rgba(241, 163, 35, 0.3);
 
       h2 {
-        color: #fff;
+        color: #f1a323;
         font-family: "Inter", Arial, Helvetica, sans-serif;
         margin-bottom: 6px;
         font-weight: 700;
@@ -40,8 +40,8 @@
           min-width: 240px;
 
           .employee-search-input {
-            background: #379ef3;
-            border: 1px solid #b6d6f7;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(241, 163, 35, 0.3);
             color: #fff;
             border-radius: 6px;
             font-size: 15px;
@@ -52,18 +52,17 @@
               display: flex;
               align-items: center;
               margin-right: 6px;
-              color: #2563eb;
+              color: #f1a323;
               font-size: 18px;
             }
             &::placeholder {
-              color: #e0e6ed;
+              color: #9ca3af;
               opacity: 1;
             }
           }
-          // Selector específico para el input de Ant Design
           .ant-input {
             &::placeholder {
-              color: #e0e6ed;
+              color: #9ca3af;
               opacity: 1;
             }
           }
@@ -75,13 +74,13 @@
           gap: 8px;
 
           .ant-picker {
-            background: #379ef3;
-            border: 1px solid #b6d6f7;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(241, 163, 35, 0.3);
             color: #fff;
             .ant-picker-input > input {
               color: #fff;
               &::placeholder {
-                color: #e0e6ed;
+                color: #9ca3af;
                 opacity: 1;
               }
             }
@@ -94,9 +93,8 @@
         color: #fff;
 
         .ant-select-selector {
-          background: #379ef3 !important;
-
-          border: 1px solid #b6d6f7 !important;
+          background: rgba(255, 255, 255, 0.08) !important;
+          border: 1px solid rgba(241, 163, 35, 0.3) !important;
         }
       }
 
@@ -107,16 +105,14 @@
         margin-left: auto;
 
         .ant-btn-primary {
-          background: linear-gradient(
-            135deg,
-            var(--primary-blue),
-            var(--primary-blue-light)
-          );
+          background: linear-gradient(135deg, #f1a323, #af6f2a);
           border: none;
-          color: #fff;
+          color: #1a1b2e;
+          font-weight: 600;
 
           &:hover {
-            background: #2563eb;
+            background: linear-gradient(135deg, #f5c04d, #f1a323);
+            box-shadow: 0 4px 12px rgba(241, 163, 35, 0.4);
           }
         }
       }
@@ -124,10 +120,10 @@
 
     .error-message {
       color: #ffb4b4;
-      background: #379ef3;
+      background: rgba(255, 75, 75, 0.15);
       padding: 8px 12px;
       border-radius: 4px;
-      border: 1px solid #ffb4b4;
+      border: 1px solid rgba(255, 180, 180, 0.3);
       margin: 12px 0;
     }
 
@@ -141,10 +137,11 @@
 
           .ant-table-thead > tr > th {
             text-align: center;
-            background: #379ef3;
-            color: #fff;
+            background: rgba(241, 163, 35, 0.12);
+            color: #f1a323;
             font-weight: 600;
             white-space: nowrap;
+            border-bottom: 2px solid rgba(241, 163, 35, 0.3);
           }
 
           .ant-table-tbody > tr > td {
@@ -154,12 +151,11 @@
             color: #fff;
           }
 
-          // Fila de la cabecera según estado
           .ant-table-tbody > tr.table-row-approved > td {
-            background: #8cb7f0;
+            background: rgba(255, 255, 255, 0.04);
           }
           .ant-table-tbody > tr.table-row-pending > td {
-            background: #8cb7f0;
+            background: rgba(255, 255, 255, 0.04);
           }
 
           td .status-badge {
@@ -176,12 +172,12 @@
           }
           td .status-badge.approved {
             background: #2ddacb;
-            color: #232946;
+            color: #1a1b2e;
             border-color: unset;
           }
           td .status-badge.pending {
             background: #facc15;
-            color: #232946;
+            color: #1a1b2e;
             border-color: unset;
           }
           td .status-badge svg {
@@ -190,28 +186,28 @@
           }
 
           .table-row-approved {
-            background: #8cb7f0;
+            background: rgba(45, 218, 203, 0.06);
             border-left: 3px solid #2ddacb;
           }
 
           .table-row-pending {
-            background: #8cb7f0;
+            background: rgba(250, 204, 21, 0.06);
             border-left: 3px solid #facc15;
           }
 
           .ant-table-tbody > tr.ant-table-row:hover > td {
-            background: #60a5fa;
+            background: rgba(241, 163, 35, 0.1);
           }
 
           .ant-table-summary {
-            background: #379ef3;
+            background: rgba(241, 163, 35, 0.08);
 
             .ant-table-cell {
               padding: 10px 8px;
               text-align: center;
-              border-top: 1px solid #b6d6f7;
+              border-top: 1px solid rgba(241, 163, 35, 0.3);
               font-weight: 600;
-              color: #fff;
+              color: #f1a323;
             }
           }
 
@@ -235,18 +231,18 @@
         margin: 30px 0;
         text-align: center;
         padding: 24px;
-        background: #8cb7f0;
-        border: 1px solid #b6d6f7;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(241, 163, 35, 0.2);
         border-radius: 8px;
-        color: #232946;
+        color: #9ca3af;
       }
 
       .table-row-light {
-        background: #379ef3;
+        background: rgba(255, 255, 255, 0.02);
       }
 
       .table-row-dark {
-        background: #8cb7f0;
+        background: rgba(255, 255, 255, 0.05);
       }
 
       .ant-table-container {
@@ -271,28 +267,32 @@
     .report-tabs {
       .ant-tabs-nav {
         .ant-tabs-tab {
-          color: #fff;
+          color: rgba(255, 255, 255, 0.65);
           transition: all 0.3s ease;
 
           &:hover {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(241, 163, 35, 0.1);
             border-radius: 8px;
             transform: translateY(-2px);
 
             .ant-tabs-tab-btn {
-              color: #fff;
+              color: #f1a323;
             }
           }
 
           &.ant-tabs-tab-active {
             .ant-tabs-tab-btn {
-              color: #fff;
+              color: #f1a323;
             }
 
             &:hover {
-              background: rgba(255, 255, 255, 0.15);
+              background: rgba(241, 163, 35, 0.15);
             }
           }
+        }
+
+        .ant-tabs-ink-bar {
+          background: #f1a323;
         }
       }
     }

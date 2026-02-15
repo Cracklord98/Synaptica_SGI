@@ -125,10 +125,81 @@
     }
     .modal-body {
       padding: 2rem 1.5rem;
+
       .coming-soon-text {
         display: flex; align-items: flex-start; gap: 0.75rem;
         color: var(--text-secondary, #64748b); line-height: 1.6; margin: 0;
         svg { color: #f59e0b; flex-shrink: 0; margin-top: 2px; }
+      }
+    }
+
+    form {
+      padding: 1.5rem;
+
+      .form-group {
+        margin-bottom: 1.25rem;
+
+        label {
+          display: block;
+          font-size: 0.875rem;
+          font-weight: 500;
+          color: var(--text-primary, #1e293b);
+          margin-bottom: 0.5rem;
+        }
+
+        input, select, textarea {
+          width: 100%;
+          padding: 0.75rem 1rem;
+          border: 1px solid var(--border-color, #e2e8f0);
+          border-radius: 8px;
+          font-size: 0.875rem;
+          color: var(--text-primary, #1e293b);
+          background: var(--bg-card, white);
+          box-sizing: border-box;
+
+          &:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+          }
+        }
+
+        textarea { resize: vertical; }
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        margin-top: 1.5rem;
+
+        .btn-outline {
+          padding: 0.75rem 1.5rem;
+          border: 1px solid var(--border-color, #e2e8f0);
+          background: transparent;
+          border-radius: 8px;
+          color: var(--text-secondary, #64748b);
+          cursor: pointer;
+          font-weight: 500;
+          &:hover { background: var(--bg-secondary, #e2e8f0); }
+        }
+
+        .btn-primary {
+          padding: 0.75rem 1.5rem;
+          background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+          color: white;
+          border: none;
+          border-radius: 8px;
+          cursor: pointer;
+          font-weight: 500;
+          &:hover { box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3); }
+        }
       }
     }
   }

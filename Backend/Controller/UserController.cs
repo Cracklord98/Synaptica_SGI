@@ -27,7 +27,10 @@ namespace ExtraHours.API.Controllers
                 Email = user.email,
                 Name = user.name,
                 Username = user.username,
-                Role = user.role
+                Role = user.role,
+                PhotoUrl = user.PhotoUrl,
+                Bio = user.Bio,
+                Phrase = user.Phrase
             }));
         }
 
@@ -93,7 +96,10 @@ namespace ExtraHours.API.Controllers
                 name = dto.Name,
                 passwordHash = dto.Password, // En producción, usar hash
                 username = dto.Username,
-                role = dto.Role
+                role = dto.Role,
+                PhotoUrl = dto.PhotoUrl,
+                Bio = dto.Bio,
+                Phrase = dto.Phrase
             };
 
             await _userService.SaveUserAsync(user);
@@ -104,7 +110,10 @@ namespace ExtraHours.API.Controllers
                 Email = user.email,
                 Name = user.name,
                 Username = user.username,
-                Role = user.role
+                Role = user.role,
+                PhotoUrl = user.PhotoUrl,
+                Bio = user.Bio,
+                Phrase = user.Phrase
             });
         }
 
@@ -139,6 +148,10 @@ namespace ExtraHours.API.Controllers
                 if (!string.IsNullOrEmpty(dto.Role))
                     existingUser.role = dto.Role;
 
+                if (dto.PhotoUrl != null) existingUser.PhotoUrl = dto.PhotoUrl;
+                if (dto.Bio != null) existingUser.Bio = dto.Bio;
+                if (dto.Phrase != null) existingUser.Phrase = dto.Phrase;
+
                 await _userService.UpdateUserAsync(existingUser);
 
                 return Ok(new UserDTO
@@ -147,7 +160,10 @@ namespace ExtraHours.API.Controllers
                     Email = existingUser.email,
                     Name = existingUser.name,
                     Username = existingUser.username,
-                    Role = existingUser.role
+                    Role = existingUser.role,
+                    PhotoUrl = existingUser.PhotoUrl,
+                    Bio = existingUser.Bio,
+                    Phrase = existingUser.Phrase
                 });
             }
             catch (InvalidOperationException ex)

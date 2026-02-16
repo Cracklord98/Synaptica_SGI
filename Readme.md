@@ -116,7 +116,7 @@ Si prefiere ejecutar los componentes de manera independiente:
 
 Synaptica One está en constante evolución. Si tienes ideas para mejorar la plataforma o encuentras algún error, contáctanos:
 - **Reporte de bugs**: [enlace al repositorio o formulario].
-- **Sugerencias**: envía un correo a feedback@synaptica.com.co.
+- **Sugerencias**: envía un correo a feedback@synaptica.co.
 
 ---
 

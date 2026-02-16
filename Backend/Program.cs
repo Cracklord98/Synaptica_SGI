@@ -51,6 +51,8 @@ try
     builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
     builder.Services.AddScoped<IActivityRepository, ActivityRepository>();
     builder.Services.AddScoped<IProjectAssignmentRepository, ProjectAssignmentRepository>();
+    builder.Services.AddScoped<IDisabilityRepository, DisabilityRepository>();
+    builder.Services.AddScoped<IVacationRepository, VacationRepository>();
 
     // Registrar servicios
     builder.Services.AddScoped<IAuthService, AuthService>();
@@ -68,6 +70,8 @@ try
     builder.Services.AddScoped<IProjectService, ProjectService>();
     builder.Services.AddScoped<IActivityService, ActivityService>();
     builder.Services.AddScoped<IProjectAssignmentService, ProjectAssignmentService>();
+    builder.Services.AddScoped<IDisabilityService, DisabilityService>();
+    builder.Services.AddScoped<IVacationService, VacationService>();
 
     // Configurar EmailService
     builder.Services.AddScoped<IEmailService, EmailService>();
@@ -180,7 +184,8 @@ try
             Contact = new OpenApiContact
             {
                 Name = "Synaptica Operations Team",
-                Email = "ops@synaptica.com",
+                Email = "ops@synaptica.co",
+                Url = new Uri("https://synaptica.co")
             }
         });
 

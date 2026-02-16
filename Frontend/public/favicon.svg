@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><text y="50%" x="50%" text-anchor="middle" dominant-baseline="central" font-size="48">⏰</text></svg>
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="goldGradient" x1="64" y1="256" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F1A323"/>
+      <stop offset="100%" stop-color="#FFD700"/>
+    </linearGradient>
+    <linearGradient id="copperGradient" x1="256" y1="256" x2="448" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E08E00"/>
+      <stop offset="100%" stop-color="#AF6F2A"/>
+    </linearGradient>
+  </defs>
+  <!-- Left Triangle (Gold) -->
+  <path d="M256 64L64 448H256V64Z" fill="url(#goldGradient)"/>
+  <!-- Right Triangle (Copper) -->
+  <path d="M256 64L448 448H256V64Z" fill="url(#copperGradient)"/>
+</svg>

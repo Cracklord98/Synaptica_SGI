@@ -12,6 +12,8 @@ import {
   Bell,
   Plus,
   X,
+  Edit2,
+  Trash2,
 } from "lucide-react";
 
 const PayrollCalendarPage = () => {
@@ -19,6 +21,7 @@ const PayrollCalendarPage = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date(2026, 0, 1));
   const [selectedDate, setSelectedDate] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingEvent, setEditingEvent] = useState(null);
   const [newEvent, setNewEvent] = useState({
     date: "",
     type: "payday",
@@ -89,6 +92,16 @@ const PayrollCalendarPage = () => {
       holiday: { color: "#ec4899", icon: CalendarDays, label: "Festivo" },
     };
     return config[type] || config.payday;
+  };
+
+  const handleEditEvent = (event) => {
+    setEditingEvent(event);
+    setNewEvent(event);
+    setShowAddModal(true);
+  };
+
+  const handleDeleteEvent = (eventToDelete) => {
+    setPayrollEvents(payrollEvents.filter(e => e !== eventToDelete));
   };
 
   const getDaysInMonth = (date) => {
@@ -347,6 +360,22 @@ const PayrollCalendarPage = () => {
                       <p>{event.description}</p>
                       <span className="event-type-label">{config.label}</span>
                     </div>
+                    <div className="event-actions">
+                      <button
+                        className="btn-icon-edit"
+                        onClick={() => handleEditEvent(event)}
+                        title="Editar evento"
+                      >
+                        <Edit2 size={14} />
+                      </button>
+                      <button
+                        className="btn-icon-delete"
+                        onClick={() => handleDeleteEvent(event)}
+                        title="Eliminar evento"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   </div>
                 );
               })
@@ -360,7 +389,7 @@ const PayrollCalendarPage = () => {
         <div className="modal-overlay" onClick={() => setShowAddModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>Agregar Evento de Nómina</h2>
+              <h2>{editingEvent ? "Editar Evento" : "Agregar Evento de Nómina"}</h2>
               <button
                 className="close-button"
                 onClick={() => setShowAddModal(false)}
@@ -371,8 +400,15 @@ const PayrollCalendarPage = () => {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                setPayrollEvents([...payrollEvents, { ...newEvent }]);
+                if (editingEvent) {
+                  setPayrollEvents(payrollEvents.map(ev => 
+                    ev === editingEvent ? { ...newEvent } : ev
+                  ));
+                } else {
+                  setPayrollEvents([...payrollEvents, { ...newEvent }]);
+                }
                 setShowAddModal(false);
+                setEditingEvent(null);
                 setNewEvent({
                   date: "",
                   type: "payday",
@@ -438,7 +474,7 @@ const PayrollCalendarPage = () => {
                   Cancelar
                 </button>
                 <button type="submit" className="btn-save">
-                  Guardar Evento
+                  {editingEvent ? "Actualizar Evento" : "Guardar Evento"}
                 </button>
               </div>
             </form>

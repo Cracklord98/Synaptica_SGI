@@ -21,16 +21,14 @@ const ProfilePage = () => {
 
     useEffect(() => {
         const fetchProfile = async () => {
-            if (!auth?.id) return;
             try {
-                // Determine ID based on auth structure. Auth might have 'sub' or 'id'.
-                // Header.jsx uses auth.uniqueName, getRoleDisplayName(auth.role).
-                // I'll assume auth.id exists or I need to parse token.
-                // If auth is the user object itself, great.
-                // Let's assume auth has id.
-                const userId = auth.id || auth.sub; 
-                if(!userId) {
-                    console.error("User ID not found in auth context:", auth);
+                // Get user ID from localStorage (set by AuthProvider)
+                const userId = localStorage.getItem("id");
+                
+                if (!userId) {
+                    console.error("User ID not found in localStorage");
+                    setMessage({ type: "error", text: "No se pudo identificar al usuario. Por favor, inicie sesión nuevamente." });
+                    setLoading(false);
                     return;
                 }
 
@@ -66,7 +64,13 @@ const ProfilePage = () => {
         setMessage({ type: "", text: "" });
         
         try {
-            const userId = auth.id || auth.sub;
+            const userId = localStorage.getItem("id");
+            if (!userId) {
+                setMessage({ type: "error", text: "No se pudo identificar al usuario." });
+                setSaving(false);
+                return;
+            }
+            
             await updateUser(userId, {
                 PhotoUrl: formData.photoUrl,
                 Bio: formData.bio,

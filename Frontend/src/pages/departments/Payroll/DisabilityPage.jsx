@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Heart,
@@ -11,137 +11,158 @@ import {
   CheckCircle,
   Upload,
 } from "lucide-react";
+import { disabilityAPI } from "../../../api/disability.api";
 import "./DisabilityPage.scss";
 
 const DisabilityPage = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("active");
   const [showModal, setShowModal] = useState(false);
-  const [disabilities] = useState([
-    {
-      id: 1,
-      employee: "Juan Pérez",
-      type: "Enfermedad General",
-      startDate: "2026-01-10",
-      endDate: "2026-01-20",
-      days: 10,
-      status: "active",
-      eps: "Sura",
-      diagnosis: "Fractura de tobillo",
-      certificate: true,
-    },
-    {
-      id: 2,
-      employee: "María García",
-      type: "Accidente Laboral",
-      startDate: "2026-01-05",
-      endDate: "2026-01-15",
-      days: 10,
-      status: "completed",
-      arl: "Positiva",
-      diagnosis: "Lesión en espalda",
-      certificate: true,
-    },
-    {
-      id: 3,
-      employee: "Carlos López",
-      type: "Licencia de Maternidad",
-      startDate: "2025-12-01",
-      endDate: "2026-04-28",
-      days: 148,
-      status: "active",
-      eps: "Nueva EPS",
-      diagnosis: "Licencia de maternidad",
-      certificate: true,
-    },
-  ]);
+  const [disabilities, setDisabilities] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState({
+    active: 0,
+    thisMonth: 0,
+    avgDays: 0,
+    pendingCertificates: 0,
+  });
 
   const [formData, setFormData] = useState({
-    type: "enfermedad-general",
+    employeeId: null,
+    type: "EnfermedadGeneral",
     startDate: "",
     endDate: "",
     diagnosis: "",
     entity: "",
-    certificate: null,
+    status: "Active",
   });
 
-  const stats = {
-    active: disabilities.filter((d) => d.status === "active").length,
-    thisMonth: 8,
-    avgDays: 12,
-    pendingCertificates: 2,
+  // Load disabilities and stats
+  useEffect(() => {
+    loadDisabilities();
+    loadStats();
+  }, []);
+
+  const loadDisabilities = async () => {
+    try {
+      setLoading(true);
+      const data = await disabilityAPI.getAll();
+      setDisabilities(data);
+    } catch (error) {
+      console.error("Error loading disabilities:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const getStatusBadge = (status) => {
-    const badges = {
-      active: { class: "active", text: "Activa", icon: AlertCircle },
-      completed: { class: "completed", text: "Finalizada", icon: CheckCircle },
-      pending: { class: "pending", text: "Pendiente", icon: Clock },
-    };
-    const badge = badges[status];
-    const Icon = badge.icon;
-    return (
-      <span className={`status-badge ${badge.class}`}>
-        <Icon size={14} />
-        {badge.text}
-      </span>
-    );
+  const loadStats = async () => {
+    try {
+      const statsData = await disabilityAPI.getStats();
+      setStats(statsData);
+    } catch (error) {
+      console.error("Error loading stats:", error);
+    }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Lógica para guardar
-    setShowModal(false);
+    try {
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
+      const employeeId = user.id;
+
+      const disabilityData = {
+        ...formData,
+        employeeId,
+        startDate: new Date(formData.startDate).toISOString(),
+        endDate: new Date(formData.endDate).toISOString(),
+      };
+
+      await disabilityAPI.create(disabilityData);
+      setShowModal(false);
+      loadDisabilities();
+      loadStats();
+      setFormData({
+        employeeId: null,
+        type: "EnfermedadGeneral",
+        startDate: "",
+        endDate: "",
+        diagnosis: "",
+        entity: "",
+        status: "Active",
+      });
+    } catch (error) {
+      console.error("Error creating disability:", error);
+      alert(error.message || "Error al crear incapacidad");
+    }
   };
 
   const filteredDisabilities = disabilities.filter((d) => {
-    if (activeTab === "active") return d.status === "active";
-    if (activeTab === "completed") return d.status === "completed";
+    if (activeTab === "active") return d.status?.toLowerCase() === "active";
+    if (activeTab === "completed") return d.status?.toLowerCase() === "completed";
     return true;
   });
 
+  const renderSkeleton = () => (
+    <div className="disabilities-list">
+      {[1, 2, 3].map((i) => (
+        <div key={i} className="disability-card skeleton-card animate-pulse">
+          <div className="skeleton h-24 mb-4" style={{ height: '100px', background: 'var(--bg-secondary)', borderRadius: '8px' }}></div>
+          <div className="skeleton h-16" style={{ height: '60px', background: 'var(--bg-secondary)', borderRadius: '8px' }}></div>
+        </div>
+      ))}
+    </div>
+  );
+
   return (
-    <div className="disability-page">
-      <header className="page-header">
+    <div className="disability-page animate-fade-in">
+      <div className="page-header animate-fade-in-down">
         <button className="back-button" onClick={() => navigate("/payroll")}>
           <ArrowLeft size={20} />
           <span>Volver a Nómina</span>
         </button>
         <div className="header-content">
           <div className="header-icon">
-            <Heart size={28} />
+            <Heart size={32} />
           </div>
           <div className="header-text">
-            <h1>Incapacidades</h1>
-            <p>Registro y seguimiento de incapacidades médicas</p>
+            <h1>Incapacidades Médicas</h1>
+            <p>Gestión y seguimiento de ausencias por salud</p>
           </div>
         </div>
-      </header>
+      </div>
 
       <div className="stats-grid">
-        <div className="stat-card">
-          <AlertCircle size={24} className="stat-icon active" />
+        <div className="stat-card animate-fade-in-up delay-1">
+          <div className="stat-icon active">
+            <Heart size={24} />
+          </div>
           <div className="stat-info">
             <span className="stat-value">{stats.active}</span>
             <span className="stat-label">Incapacidades Activas</span>
           </div>
         </div>
-        <div className="stat-card">
-          <Calendar size={24} className="stat-icon" />
+        <div className="stat-card animate-fade-in-up delay-2">
+          <div className="stat-icon">
+            <Calendar size={24} />
+          </div>
           <div className="stat-info">
             <span className="stat-value">{stats.thisMonth}</span>
             <span className="stat-label">Este Mes</span>
           </div>
         </div>
-        <div className="stat-card">
-          <Clock size={24} className="stat-icon" />
+        <div className="stat-card animate-fade-in-up delay-3">
+          <div className="stat-icon warning">
+            <Clock size={24} />
+          </div>
           <div className="stat-info">
-            <span className="stat-value">{stats.avgDays} días</span>
-            <span className="stat-label">Promedio Duración</span>
+            <span className="stat-value">{stats.avgDays}</span>
+            <span className="stat-label">Promedio de Días</span>
           </div>
         </div>
-        <div className="stat-card">
-          <FileText size={24} className="stat-icon warning" />
+        <div className="stat-card animate-fade-in-up delay-4">
+          <div className="stat-icon">
+            <FileText size={24} />
+          </div>
           <div className="stat-info">
             <span className="stat-value">{stats.pendingCertificates}</span>
             <span className="stat-label">Certificados Pendientes</span>
@@ -149,8 +170,7 @@ const DisabilityPage = () => {
         </div>
       </div>
 
-      {/* Tabs y acciones */}
-      <div className="content-header">
+      <div className="content-header animate-fade-in-up delay-2">
         <div className="tabs">
           <button
             className={`tab ${activeTab === "active" ? "active" : ""}`}
@@ -171,128 +191,120 @@ const DisabilityPage = () => {
             Todas
           </button>
         </div>
+
         <button className="btn-primary" onClick={() => setShowModal(true)}>
-          <Plus size={18} />
-          Registrar Incapacidad
+          <Plus size={20} />
+          <span>Registrar Incapacidad</span>
         </button>
       </div>
 
-      {/* Lista de incapacidades */}
-      <div className="disabilities-list">
-        {filteredDisabilities.length === 0 ? (
-          <div className="empty-state">
-            <Heart size={48} />
-            <h3>No hay incapacidades</h3>
-            <p>
-              No se encontraron incapacidades{" "}
-              {activeTab === "active"
-                ? "activas"
-                : activeTab === "completed"
-                  ? "finalizadas"
-                  : ""}{" "}
-              registradas.
-            </p>
-          </div>
-        ) : (
-          filteredDisabilities.map((disability) => (
-            <div key={disability.id} className="disability-card">
-              <div className="card-header">
-                <div className="employee-info">
-                  <h3>{disability.employee}</h3>
-                  <span className="disability-type">{disability.type}</span>
-                </div>
-                {getStatusBadge(disability.status)}
-              </div>
-              <div className="card-body">
-                <div className="info-grid">
-                  <div className="info-item">
-                    <Calendar size={16} />
-                    <div className="info-content">
-                      <span className="info-label">Período</span>
-                      <span className="info-value">
-                        {new Date(disability.startDate).toLocaleDateString(
-                          "es-CO",
-                        )}{" "}
-                        -{" "}
-                        {new Date(disability.endDate).toLocaleDateString(
-                          "es-CO",
-                        )}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="info-item">
-                    <Clock size={16} />
-                    <div className="info-content">
-                      <span className="info-label">Duración</span>
-                      <span className="info-value">{disability.days} días</span>
-                    </div>
-                  </div>
-                  <div className="info-item">
-                    <Heart size={16} />
-                    <div className="info-content">
-                      <span className="info-label">Diagnóstico</span>
-                      <span className="info-value">{disability.diagnosis}</span>
-                    </div>
-                  </div>
-                  <div className="info-item">
-                    <FileText size={16} />
-                    <div className="info-content">
-                      <span className="info-label">Entidad</span>
-                      <span className="info-value">
-                        {disability.eps || disability.arl}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="card-footer">
-                {disability.certificate ? (
-                  <span className="certificate-badge success">
-                    <CheckCircle size={14} />
-                    Certificado cargado
-                  </span>
-                ) : (
-                  <span className="certificate-badge pending">
-                    <AlertCircle size={14} />
-                    Certificado pendiente
-                  </span>
-                )}
-                <div className="card-actions">
-                  <button className="btn-outline btn-sm">Ver Detalle</button>
-                  <button className="btn-outline btn-sm">Descargar</button>
-                </div>
-              </div>
+      {loading ? (
+        renderSkeleton()
+      ) : (
+        <div className="disabilities-list">
+          {filteredDisabilities.length === 0 ? (
+            <div className="empty-state animate-scale-in">
+              <AlertCircle size={48} />
+              <h3>No se encontraron registros</h3>
+              <p>No hay incapacidades que coincidan con el filtro seleccionado.</p>
             </div>
-          ))
-        )}
-      </div>
+          ) : (
+            filteredDisabilities.map((disability, index) => (
+              <div 
+                key={disability.id} 
+                className="disability-card animate-fade-in-up"
+                style={{ animationDelay: `${(index + 3) * 0.1}s` }}
+              >
+                <div className="card-header">
+                  <div className="employee-info">
+                    <h3>{disability.employee?.fullName || "Empleado"}</h3>
+                    <span className="disability-type">{disability.type}</span>
+                  </div>
+                  <div className={`status-badge ${disability.status?.toLowerCase()} ${(disability.status?.toLowerCase() === 'active') ? 'animate-pulse-glow' : ''}`}>
+                    {disability.status?.toLowerCase() === "active" ? (
+                      <Clock size={14} />
+                    ) : (
+                      <CheckCircle size={14} />
+                    )}
+                    {disability.status?.toLowerCase() === "active" ? "En curso" : "Finalizada"}
+                  </div>
+                </div>
+                <div className="card-body">
+                  <div className="info-grid">
+                    <div className="info-item">
+                      <Calendar size={16} />
+                      <div className="info-content">
+                        <span className="info-label">Período</span>
+                        <span className="info-value">
+                          {new Date(disability.startDate).toLocaleDateString("es-CO")} - {new Date(disability.endDate).toLocaleDateString("es-CO")}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="info-item">
+                      <Clock size={16} />
+                      <div className="info-content">
+                        <span className="info-label">Duración</span>
+                        <span className="info-value">{disability.days} días</span>
+                      </div>
+                    </div>
+                    <div className="info-item">
+                      <Heart size={16} />
+                      <div className="info-content">
+                        <span className="info-label">Diagnóstico</span>
+                        <span className="info-value">{disability.diagnosis}</span>
+                      </div>
+                    </div>
+                    <div className="info-item">
+                      <FileText size={16} />
+                      <div className="info-content">
+                        <span className="info-label">Entidad</span>
+                        <span className="info-value">{disability.entity || "N/A"}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="card-footer">
+                  {disability.certificatePath ? (
+                    <span className="certificate-badge success">
+                      <CheckCircle size={14} />
+                      Certificado cargado
+                    </span>
+                  ) : (
+                    <span className="certificate-badge pending">
+                      <AlertCircle size={14} />
+                      Certificado pendiente
+                    </span>
+                  )}
+                  <div className="card-actions">
+                    <button className="btn-outline btn-sm">Ver Detalle</button>
+                    <button className="btn-outline btn-sm">Descargar</button>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      )}
 
       {/* Modal */}
       {showModal && (
-        <div className="modal-overlay" onClick={() => setShowModal(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-overlay animate-fade-in" onClick={() => setShowModal(false)}>
+          <div className="modal-content animate-modal-in" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>Registrar Incapacidad</h2>
-              <button
-                className="close-button"
-                onClick={() => setShowModal(false)}
-              >
-                ×
-              </button>
+              <button className="close-button" onClick={() => setShowModal(false)}>×</button>
             </div>
             <form onSubmit={handleSubmit}>
               <div className="form-group">
                 <label>Tipo de Incapacidad</label>
                 <select
                   value={formData.type}
-                  onChange={(e) =>
-                    setFormData({ ...formData, type: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, type: e.target.value })}
                 >
-                  <option value="enfermedad-general">Enfermedad General</option>
-                  <option value="accidente-laboral">Accidente Laboral</option>
-                  <option value="maternidad">Licencia de Maternidad</option>
-                  <option value="paternidad">Licencia de Paternidad</option>
+                  <option value="EnfermedadGeneral">Enfermedad General</option>
+                  <option value="AccidenteLaboral">Accidente Laboral</option>
+                  <option value="Maternidad">Licencia de Maternidad</option>
+                  <option value="Paternidad">Licencia de Paternidad</option>
                 </select>
               </div>
 
@@ -302,9 +314,7 @@ const DisabilityPage = () => {
                   <input
                     type="date"
                     value={formData.startDate}
-                    onChange={(e) =>
-                      setFormData({ ...formData, startDate: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
                     required
                   />
                 </div>
@@ -313,9 +323,7 @@ const DisabilityPage = () => {
                   <input
                     type="date"
                     value={formData.endDate}
-                    onChange={(e) =>
-                      setFormData({ ...formData, endDate: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
                     required
                   />
                 </div>
@@ -325,9 +333,7 @@ const DisabilityPage = () => {
                 <label>Diagnóstico</label>
                 <textarea
                   value={formData.diagnosis}
-                  onChange={(e) =>
-                    setFormData({ ...formData, diagnosis: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, diagnosis: e.target.value })}
                   placeholder="Descripción del diagnóstico médico..."
                   rows={3}
                   required
@@ -339,9 +345,7 @@ const DisabilityPage = () => {
                 <input
                   type="text"
                   value={formData.entity}
-                  onChange={(e) =>
-                    setFormData({ ...formData, entity: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, entity: e.target.value })}
                   placeholder="Nombre de la EPS o ARL"
                   required
                 />
@@ -357,11 +361,7 @@ const DisabilityPage = () => {
               </div>
 
               <div className="modal-actions">
-                <button
-                  type="button"
-                  className="btn-outline"
-                  onClick={() => setShowModal(false)}
-                >
+                <button type="button" className="btn-outline" onClick={() => setShowModal(false)}>
                   Cancelar
                 </button>
                 <button type="submit" className="btn-primary">

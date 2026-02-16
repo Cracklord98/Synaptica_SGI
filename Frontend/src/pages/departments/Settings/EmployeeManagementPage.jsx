@@ -1,35 +1,63 @@
+import { useState } from "react";
+import { ChevronDown, ChevronUp, Info, HelpCircle, Sparkles } from "lucide-react";
 import EmployeeManagement from "../../../components/features/employee/EmployeeManagement/EmployeeManagement";
 import "./EmployeeManagementPage.scss";
 
 const EmployeeManagementPage = () => {
+  const [showInstructions, setShowInstructions] = useState(false);
+
   return (
     <div className="employee-management-page">
-      <h2>Gestión de Empleados</h2>
+      <header className="page-header">
+        <div className="header-badge">
+          <Sparkles size={14} />
+          <span>Gestión de Talento</span>
+        </div>
+        <h2 className="page-title">Administración de <span className="highlight">Personal</span></h2>
+        <p className="page-subtitle">Configura el directorio de empleados, roles y acceso al sistema Synaptica SGI.</p>
+        
+        <button 
+          className={`toggle-instructions ${showInstructions ? 'active' : ''}`}
+          onClick={() => setShowInstructions(!showInstructions)}
+        >
+          {showInstructions ? <ChevronUp size={18} /> : <HelpCircle size={18} />}
+          <span>{showInstructions ? "Ocultar Guía" : "Ver Guía de Uso"}</span>
+        </button>
+      </header>
+
       <div className="employee-management-container">
-        <section className="employee-management-info">
-          <article>
-            <h3>Instrucciones</h3>
-            <p>
-              Este módulo permite la gestión completa de los empleados en el
-              sistema. Puede agregar nuevos empleados y realizar operaciones de
-              búsqueda, actualización y eliminación.
-            </p>
-            <h4>Características principales:</h4>
-            <ul>
-              <li>
-                Registro de nuevos empleados con asignación automática de email
-              </li>
-              <li>Búsqueda de empleados por ID</li>
-              <li>Actualización de datos de empleados existentes</li>
-              <li>Eliminación segura de registros de empleados</li>
-            </ul>
-            <p>
-              <strong>Nota:</strong> Los cambios realizados en esta sección
-              afectan directamente a la base de datos de empleados y pueden
-              impactar otros módulos del sistema.
-            </p>
-          </article>
-        </section>
+        {showInstructions && (
+          <section className="employee-management-info animate-fade-in">
+            <article className="info-card">
+              <div className="card-header">
+                <Info size={20} />
+                <h3>Guía Rápida de Operación</h3>
+              </div>
+              <div className="card-body">
+                <p>
+                  Este módulo centraliza la gestión del capital humano. Sigue estas pautas para un registro eficiente:
+                </p>
+                <ul className="info-list">
+                  <li>
+                    <strong>Registro Automatizado:</strong> Al ingresar el nombre, el sistema generará el email corporativo automáticamente.
+                  </li>
+                  <li>
+                    <strong>Jerarquía (Manager ID):</strong> Asocia a cada empleado con su supervisor directo para flujos de aprobación.
+                  </li>
+                  <li>
+                    <strong>Roles de Acceso:</strong> Define el nivel de permisos según las responsabilidades del cargo.
+                  </li>
+                  <li>
+                    <strong>Mantenimiento:</strong> Utiliza el buscador por ID para actualizaciones rápidas o eliminación segura.
+                  </li>
+                </ul>
+                <div className="info-alert">
+                  <strong>Importante:</strong> Los cambios en ID o Roles impactan directamente el acceso del usuario a los módulos autorizados.
+                </div>
+              </div>
+            </article>
+          </section>
+        )}
 
         <section className="employee-management-form">
           <EmployeeManagement />

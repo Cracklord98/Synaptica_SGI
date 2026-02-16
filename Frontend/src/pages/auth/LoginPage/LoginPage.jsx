@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Form, Input, Button, message, Typography } from "antd";
+import { Form, Input, Button, message, Typography, Carousel, Modal } from "antd";
 import { useAuth } from "../../../hooks/useAuth";
 import { login as loginApi } from "../../../api/user.api";
 import { jwtDecode } from "jwt-decode";
@@ -17,8 +17,10 @@ import {
   Clock,
   Users,
   AlertCircle,
+  LayoutGrid,
 } from "lucide-react";
 import "./LoginPage.scss";
+import logo from "../../../assets/images/synaptica-logo.webp";
 
 const { Text } = Typography;
 
@@ -28,6 +30,22 @@ const Login = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
   const [errorMsg, setErrorMsg] = useState("");
+  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+  const [registerForm] = Form.useForm();
+
+  const handleRegisterSubmit = async (values) => {
+    // Simulación de envío de solicitud
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+      setIsRegisterOpen(false);
+      registerForm.resetFields();
+      message.success(
+        "Solicitud enviada a RRHH. Te contactaremos pronto.",
+        5
+      );
+    }, 1500);
+  };
 
   const handleLogin = async (values) => {
     setLoading(true);
@@ -88,31 +106,38 @@ const Login = () => {
         <div className="branding-content">
           <div className="branding-logo">
             <div className="logo-icon">
-              <Zap size={32} />
+              <img src={logo} alt="Synaptica Logo" style={{ width: '220px', height: 'auto' }} />
             </div>
-            <h1>SYNAPTICA</h1>
-            <span className="logo-tag">SGI</span>
+            {/* Logo text removed as it is part of the image */}
           </div>
           <h2 className="branding-headline">
             Sistema de Gestión
             <span className="highlight"> Integral</span>
           </h2>
           <p className="branding-description">
-            Centraliza la gestión de tu empresa en una plataforma unificada,
-            segura y diseñada para la productividad.
+            Plataforma unificada para la administración eficiente de recursos, proyectos y capital humano.
           </p>
-          <div className="branding-highlights">
-            {highlights.map((item, i) => (
-              <div key={i} className="highlight-item">
-                <div className="highlight-icon">
-                  <item.icon size={18} />
+          <div className="branding-highlights-carousel">
+             <Carousel autoplay effect="fade" autoplaySpeed={3000} dots={false}>
+              {[
+                { icon: LayoutGrid, text: "Gestión Centralizada", desc: "Toda tu empresa en un solo lugar" },
+                { icon: BarChart3, text: "Reportes Inteligentes", desc: "Decisiones basadas en datos reales" },
+                { icon: Shield, text: "Seguridad Avanzada", desc: "Control de accesos y auditoría total" },
+                { icon: Users, text: "Gestión de Talento", desc: "Optimiza el recurso humano" },
+                { icon: Zap, text: "Automatización", desc: "Flujos de trabajo eficientes" },
+              ].map((item, i) => (
+                <div key={i} className="highlight-slide">
+                  <div className="highlight-icon large">
+                    <item.icon size={32} />
+                  </div>
+                   <h3>{item.text}</h3>
+                   <p>{item.desc}</p>
                 </div>
-                <span>{item.text}</span>
-              </div>
-            ))}
+              ))}
+            </Carousel>
           </div>
           <div className="branding-footer">
-            <p>Decisiones más inteligentes, negocios más humanos.</p>
+            <p>© 2026 Synaptica SGI. Todos los derechos reservados.</p>
           </div>
         </div>
       </div>
@@ -206,8 +231,14 @@ const Login = () => {
 
             <div className="login-footer">
               <Text className="footer-text">
-                ¿Problemas para ingresar?{" "}
-                <a href="mailto:soporte@empresa.com">Contacta al soporte</a>
+                ¿No tienes cuenta?{" "}
+                <Button 
+                  type="link" 
+                  className="link-button"
+                  onClick={() => setIsRegisterOpen(true)}
+                >
+                  Solicitar Registro
+                </Button>
               </Text>
             </div>
           </Form>
@@ -218,6 +249,71 @@ const Login = () => {
           </div>
         </div>
       </div>
+
+      {/* Modal de Registro Refinado */}
+      <Modal
+        title={null}
+        open={isRegisterOpen}
+        onCancel={() => setIsRegisterOpen(false)}
+        footer={null}
+        destroyOnClose
+        centered
+        width={500}
+        className="registration-modal"
+      >
+        <div className="modal-header">
+          <div className="modal-icon">
+            <Users size={32} />
+          </div>
+          <h3>Solicitud de Acceso</h3>
+          <p>Únete a la plataforma Synaptica SGI</p>
+        </div>
+
+        <Form
+          form={registerForm}
+          layout="vertical"
+          onFinish={handleRegisterSubmit}
+          className="registration-form"
+        >
+          <div className="form-row">
+            <Form.Item
+              name="fullName"
+              label="Nombre Completo"
+              rules={[{ required: true, message: "Ingresa tu nombre completo" }]}
+            >
+              <Input placeholder="Ej. Juan Pérez" prefix={<Users size={18} />} size="large" />
+            </Form.Item>
+          </div>
+
+          <Form.Item
+            name="email"
+            label="Correo Corporativo"
+            rules={[
+              { required: true, message: "Ingresa tu correo" },
+              { type: "email", message: "Correo inválido" },
+            ]}
+          >
+            <Input placeholder="juan.perez@empresa.com" prefix={<MailOutlined />} size="large" />
+          </Form.Item>
+
+          <Form.Item
+            name="area"
+            label="Área / Departamento"
+            rules={[{ required: true, message: "Selecciona tu área" }]}
+          >
+            <Input placeholder="Ej. Tecnología, Finanzas, RRHH" prefix={<LayoutGrid size={18} />} size="large" />
+          </Form.Item>
+
+          <div className="modal-footer">
+            <Button onClick={() => setIsRegisterOpen(false)} size="large">
+              Cancelar
+            </Button>
+            <Button type="primary" htmlType="submit" loading={loading} size="large" className="submit-btn">
+              Enviar Solicitud
+            </Button>
+          </div>
+        </Form>
+      </Modal>
     </div>
   );
 };

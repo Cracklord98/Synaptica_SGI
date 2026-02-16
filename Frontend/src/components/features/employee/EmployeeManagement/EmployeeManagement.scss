@@ -1,92 +1,448 @@
-// Colores Synaptica
-$synaptica-dark: #1a1b2e;
-$synaptica-gold: #f1a323;
-$synaptica-copper: #af6f2a;
-$synaptica-gold-light: #f5c04d;
-$synaptica-dark-light: #252742;
-
-$primary-color: $synaptica-gold;
-$background-color: var(--card-bg);
-$text-color: var(--text-primary);
-$info-bg-color: var(--bg-tertiary);
-$danger-color: #ff4d4f;
-$shadow-color: rgba(0, 0, 0, 0.1);
-
 .employee-management {
-  padding: 54px;
   max-width: 1200px;
   margin: 0 auto;
-  margin-top: -50px;
 
-  .ant-tabs-nav {
-    display: flex;
-    justify-content: center;
+  // Tabs Styling
+  .ant-tabs {
+    .ant-tabs-nav {
+      margin-bottom: 3rem;
+
+      &::before {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+
+        [data-theme="light"] & {
+          border-bottom-color: rgba(15, 23, 42, 0.05);
+        }
+      }
+
+      .ant-tabs-nav-list {
+        gap: 2rem;
+      }
+
+      .ant-tabs-tab {
+        padding: 1rem 0;
+        margin: 0;
+        transition: all 0.3s ease;
+
+        .ant-tabs-tab-btn {
+          font-weight: 700;
+          font-size: 1rem;
+          color: var(--text-secondary);
+          letter-spacing: -0.01em;
+        }
+
+        &:hover .ant-tabs-tab-btn {
+          color: var(--synaptica-gold);
+        }
+
+        &.ant-tabs-tab-active .ant-tabs-tab-btn {
+          color: var(--synaptica-gold);
+        }
+      }
+
+      .ant-tabs-ink-bar {
+        background: var(--synaptica-gold);
+        height: 3px;
+        border-radius: 3px;
+      }
+    }
+
+    .ant-tabs-content-holder {
+      border: none;
+    }
+  }
+
+  // Common Card Style for Form/Table Containers
+  .add-employee-form,
+  .manage-employees {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 3.5rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    margin: 0 auto;
     width: 100%;
 
-    &::before {
-      display: none;
+    [data-theme="light"] & {
+      background: #ffffff;
+      border-color: rgba(15, 23, 42, 0.05);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.04);
     }
 
-    .ant-tabs-nav-wrap {
-      justify-content: center;
+    [data-theme="dark"] & {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
     }
   }
 
-  h2 {
-    font-size: 24px;
-    font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: 24px;
-    border-bottom: 2px solid $synaptica-gold;
-    padding-bottom: 12px;
-  }
-
+  // Add Employee Form Specifics
   .add-employee-form {
+    max-width: 1000px;
+
     .form-columns {
-      display: flex;
-      border: 1px solid var(--border-color);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-      gap: 20px;
-      width: 90%;
-      max-width: 1200px;
-      margin: 0 auto;
+      border: none;
+      box-shadow: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 3rem;
+      width: 100%;
+      background: transparent;
+      padding: 0;
 
       .form-column {
-        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
       }
     }
 
     .submit-button-container {
+      margin-top: 3.5rem;
+      padding: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 2.5rem;
       display: flex;
-      justify-content: center;
-      margin-top: 20px;
-      padding: 20px;
-    }
+      justify-content: flex-end;
 
-    background-color: var(--card-bg);
-    padding: 24px;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px $shadow-color;
-    width: 100%;
-    max-width: 900px;
-    margin: 0 auto;
+      [data-theme="light"] & {
+        border-top-color: rgba(15, 23, 42, 0.05);
+      }
 
-    .ant-form-item {
-      max-width: 100%;
+      .ant-btn-primary {
+        height: 52px;
+        padding: 0 2.5rem;
+        border-radius: 14px;
+        background: var(--synaptica-gold);
+        border: none;
+        font-weight: 700;
+        font-size: 1rem;
+        box-shadow: 0 10px 20px rgba(241, 163, 35, 0.2);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
 
-      .ant-form-item-control-input {
-        width: 100%;
+        &:hover {
+          background: var(--synaptica-gold-light);
+          transform: translateY(-2px);
+          box-shadow: 0 15px 25px rgba(241, 163, 35, 0.3);
+        }
       }
     }
   }
 
+  // Manage Employees Specifics
   .manage-employees {
-    background-color: var(--card-bg);
-    padding: 24px;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px $shadow-color;
-    width: 100%;
-    max-width: 800px;
-    margin: 0 auto;
+    max-width: 1200px;
+
+    .search-container {
+      margin-bottom: 3rem;
+      max-width: 500px;
+
+      .ant-input-search {
+        .ant-input {
+          height: 52px;
+          border-radius: 14px 0 0 14px;
+          background: rgba(255, 255, 255, 0.03);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          color: white;
+          padding: 0 1.5rem;
+
+          [data-theme="light"] & {
+            background: #f8fafc;
+            border-color: rgba(15, 23, 42, 0.1);
+            color: #0c1222;
+          }
+
+          &:focus {
+            border-color: var(--synaptica-gold);
+            box-shadow: 0 0 0 4px rgba(241, 163, 35, 0.1);
+          }
+        }
+
+        .ant-input-group-addon {
+          .ant-btn {
+            height: 52px;
+            border-radius: 0 14px 14px 0 !important;
+            background: var(--synaptica-gold);
+            border: none;
+            width: 60px;
+            color: var(--synaptica-dark);
+
+            &:hover {
+              background: var(--synaptica-gold-light);
+            }
+          }
+        }
+      }
+    }
+
+    .employee-table {
+      background: transparent;
+
+      .ant-table {
+        background: transparent;
+        color: var(--text-secondary);
+
+        .ant-table-thead>tr>th {
+          background: rgba(255, 255, 255, 0.03);
+          color: white;
+          font-weight: 800;
+          text-transform: uppercase;
+          font-size: 0.75rem;
+          letter-spacing: 0.1em;
+          border-bottom: 2px solid rgba(255, 255, 255, 0.05);
+          padding: 1.5rem;
+
+          [data-theme="light"] & {
+            background: #f8fafc;
+            border-bottom-color: rgba(15, 23, 42, 0.05);
+            color: #0c1222;
+          }
+
+          [data-theme="dark"] & {
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.9);
+          }
+
+          &::before {
+            display: none !important;
+          }
+        }
+
+        .ant-table-tbody>tr {
+          &>td {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            padding: 1.25rem 1.5rem;
+            transition: background 0.3s ease;
+
+            [data-theme="light"] & {
+              border-bottom-color: rgba(15, 23, 42, 0.03);
+            }
+
+            [data-theme="dark"] & {
+              border-bottom-color: rgba(255, 255, 255, 0.05);
+            }
+          }
+
+          &:hover>td {
+            background: rgba(255, 255, 255, 0.02) !important;
+
+            [data-theme="light"] & {
+              background: #f8fafc !important;
+            }
+
+            [data-theme="dark"] & {
+              background: rgba(255, 255, 255, 0.05) !important;
+            }
+          }
+        }
+      }
+
+      // Action Buttons in Table
+      .ant-btn-primary.ant-btn-sm {
+        background: rgba(59, 130, 246, 0.1);
+        color: #3b82f6;
+        border: none;
+        border-radius: 8px;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        &:hover {
+          background: #3b82f6;
+          color: white;
+        }
+      }
+
+      .ant-btn-dangerous.ant-btn-sm {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+        border: none;
+        border-radius: 8px;
+        width: 32px;
+        height: 32px;
+
+        &:hover {
+          background: #ef4444;
+          color: white !important;
+        }
+      }
+    }
+  }
+
+  // Pagination Styling
+  .ant-pagination {
+    margin-top: 2rem !important;
+
+    .ant-pagination-item {
+      border-radius: 8px;
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.1);
+
+      [data-theme="light"] & {
+        border-color: rgba(15, 23, 42, 0.1);
+      }
+
+      a {
+        color: var(--text-secondary);
+      }
+
+      &-active {
+        background: var(--synaptica-gold);
+        border-color: var(--synaptica-gold);
+
+        a {
+          color: var(--synaptica-dark);
+        }
+      }
+    }
+  }
+}
+
+// Global Form Item Overrides for Employee Management
+.employee-management {
+  .ant-form-item-label>label {
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+  }
+
+  .ant-input,
+  .ant-input-number,
+  .ant-select-selector {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 12px !important;
+    color: white !important;
+    height: 48px !important;
+    display: flex;
+    align-items: center;
+    padding: 0 1rem !important;
+
+    [data-theme="light"] & {
+      background: #f8fafc !important;
+      border-color: rgba(15, 23, 42, 0.1) !important;
+      color: #0c1222 !important;
+    }
+
+    [data-theme="dark"] & {
+      background: rgba(255, 255, 255, 0.03) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      color: rgba(255, 255, 255, 0.9) !important;
+    }
+
+    &:focus,
+    &:hover {
+      border-color: var(--synaptica-gold) !important;
+      box-shadow: 0 0 0 4px rgba(241, 163, 35, 0.1) !important;
+    }
+  }
+
+  .ant-input-placeholder {
+    color: rgba(255, 255, 255, 0.3) !important;
+
+    [data-theme="light"] & {
+      color: #94a3b8 !important;
+    }
+  }
+
+  .ant-input-number-input {
+    height: 46px !important;
+  }
+
+  .ant-select-selection-item {
+    line-height: 46px !important;
+  }
+
+  .ant-input-disabled {
+    opacity: 0.5;
+    background: rgba(255, 255, 255, 0.01) !important;
+  }
+}
+
+// Global Overrides for Popovers/Dropdowns in Employee Management Context
+.ant-select-dropdown,
+.ant-popover-inner {
+  background: rgba(30, 32, 58, 0.9) !important;
+  backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
+
+  [data-theme="light"] & {
+    background: #ffffff !important;
+    border-color: rgba(15, 23, 42, 0.05) !important;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1) !important;
+  }
+
+  .ant-select-item {
+    color: rgba(255, 255, 255, 0.8);
+
+    &-option-active {
+      background: rgba(255, 255, 255, 0.05) !important;
+    }
+
+    [data-theme="light"] & {
+      color: #1e293b;
+
+      &-option-active {
+        background: #f1f5f9 !important;
+      }
+    }
+  }
+
+  .ant-popover-inner-content {
+    color: rgba(255, 255, 255, 0.9);
+
+    [data-theme="light"] & {
+      color: #1e293b;
+    }
+  }
+}
+
+// Modal Styling
+.ant-modal-content {
+  background: rgba(37, 39, 66, 0.8) !important;
+  backdrop-filter: blur(25px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 24px !important;
+  padding: 2rem !important;
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5) !important;
+
+  [data-theme="light"] & {
+    background: #ffffff !important;
+    border-color: rgba(15, 23, 42, 0.05) !important;
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.1) !important;
+  }
+
+  [data-theme="dark"] & {
+    background: rgba(30, 32, 58, 0.85) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6) !important;
+  }
+
+  .ant-modal-header {
+    background: transparent !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+
+    .ant-modal-title {
+      color: var(--synaptica-gold);
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+  }
+
+  .ant-modal-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding-top: 1.5rem;
+    margin-top: 2rem;
   }
 }

@@ -17,9 +17,11 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 // ============================================
 .login-page {
   display: flex;
-  min-height: 100vh;
+  height: 100vh; // Fixed height to prevent parent scroll
   width: 100%;
   overflow: hidden;
+  margin: 0;
+  padding: 0;
 }
 
 // ============================================
@@ -27,12 +29,27 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 // ============================================
 .login-branding {
   flex: 1;
+  background: var(--synaptica-dark);
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
-  min-height: 100vh;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center; // Added for horizontal centering
+  padding: 4rem;
+  text-align: center;
+
+  // Abstract Pattern Overlay
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(241, 163, 35, 0.1) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 40%);
+    z-index: 1;
+  }
 
   @media (max-width: 968px) {
     display: none;
@@ -46,10 +63,7 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     .branding-gradient {
       position: absolute;
       inset: 0;
-      background: linear-gradient(160deg,
-          $synaptica-dark 0%,
-          $synaptica-dark-light 40%,
-          color.adjust($synaptica-dark-light, $lightness: -3%) 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
     }
 
     .branding-pattern {
@@ -97,45 +111,30 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   .branding-content {
     position: relative;
     z-index: 1;
-    max-width: 480px;
+    max-width: 520px;
     padding: 3rem;
     color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
   }
 
   .branding-logo {
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 3rem;
+    flex-direction: column;
+    align-items: center; // Ensure centering
+    margin-bottom: 2rem;
 
     .logo-icon {
-      width: 52px;
-      height: 52px;
-      background: linear-gradient(135deg, $synaptica-gold 0%, $synaptica-copper 100%);
-      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: $synaptica-dark;
-      box-shadow: 0 8px 24px rgba($synaptica-gold, 0.3);
-    }
+      margin-bottom: 0; // Removed margin as text is gone
 
-    h1 {
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: white;
-      margin: 0;
-    }
-
-    .logo-tag {
-      font-size: 0.65rem;
-      font-weight: 700;
-      color: $synaptica-dark;
-      background: $synaptica-gold;
-      padding: 0.2rem 0.5rem;
-      border-radius: 4px;
-      letter-spacing: 0.5px;
+      img {
+        filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
+      }
     }
   }
 
@@ -158,54 +157,70 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     font-size: 1.15rem;
     color: rgba(255, 255, 255, 0.65);
     line-height: 1.8;
-    margin-bottom: 3rem;
+    margin: 0 auto 3rem;
     font-weight: 300;
   }
 
-  .branding-highlights {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
+  .branding-highlights-carousel {
     margin-bottom: 3rem;
+    max-width: 100%;
 
-    .highlight-item {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 0.75rem 1rem;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
+    .highlight-slide {
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+      text-align: center;
       transition: $transition;
+      cursor: grab;
+
+      &:active {
+        cursor: grabbing;
+      }
 
       &:hover {
         background: rgba(255, 255, 255, 0.1);
         border-color: rgba($synaptica-gold, 0.3);
-        transform: translateX(4px);
       }
 
       .highlight-icon {
-        width: 36px;
-        height: 36px;
+        width: 64px;
+        height: 64px;
         background: rgba($synaptica-gold, 0.15);
-        border-radius: 8px;
+        border-radius: 16px;
         display: flex;
         align-items: center;
         justify-content: center;
         color: $synaptica-gold;
-        flex-shrink: 0;
+        margin: 0 auto 1rem;
+
+        &.large svg {
+          width: 32px;
+          height: 32px;
+        }
       }
 
-      span {
-        font-size: 0.85rem;
-        font-weight: 500;
-        color: rgba(255, 255, 255, 0.85);
+      h3 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 0.5rem;
+      }
+
+      p {
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.7);
+        margin: 0;
+        line-height: 1.4;
       }
     }
   }
 
   .branding-footer {
     opacity: 0.6;
+    margin-top: auto;
+    text-align: center;
 
     p {
       font-size: 0.95rem;
@@ -243,17 +258,21 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
 .login-card {
   width: 100%;
-  max-width: 460px;
+  max-width: 480px;
   background: white;
-  padding: 3.5rem;
-  border-radius: 24px;
+  padding: 3rem;
+  border-radius: 28px;
   box-shadow:
-    0 10px 15px -3px rgba(0, 0, 0, 0.05),
-    0 4px 6px -2px rgba(0, 0, 0, 0.03),
-    0 20px 40px -10px rgba($synaptica-dark, 0.05);
-  border: 1px solid rgba($synaptica-dark, 0.05);
-  animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    0 10px 40px -10px rgba(0, 0, 0, 0.1),
+    0 20px 25px -5px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  animation: slideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
+  height: auto; // Auto height
+  display: flex;
+  flex-direction: column;
+  transition: all 0.4s ease;
+  overflow: visible; // Allow expansion
 
   @media (max-width: 968px) {
     max-width: 440px;
@@ -293,6 +312,7 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     margin-bottom: 0.75rem;
     letter-spacing: -0.03em;
     line-height: 1.2;
+    text-align: center;
   }
 
   .welcome-subtitle {
@@ -300,6 +320,8 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     color: #64748b;
     line-height: 1.6;
     max-width: 320px;
+    text-align: center;
+    margin: 0 auto;
   }
 }
 
@@ -444,16 +466,22 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   margin-top: 2rem;
 
   .footer-text {
-    color: #94a3b8;
-    font-size: 0.85rem;
+    color: var(--text-secondary);
 
-    a {
-      color: $synaptica-gold;
-      font-weight: 600;
-      transition: $transition;
+    a,
+    .link-button {
+      color: var(--synaptica-blue);
+      font-weight: 500;
+      padding: 0;
+      height: auto;
+      font-size: inherit;
 
       &:hover {
-        color: $synaptica-copper;
+        color: var(--synaptica-gold);
+        text-decoration: underline;
+      }
+
+      span {
         text-decoration: underline;
       }
     }
@@ -554,7 +582,9 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
 @media (max-width: 968px) {
   .login-page {
-    overflow-y: auto; // Permitir scroll si el contenido excede la pantalla pequeña
+    height: auto;
+    min-height: 100vh;
+    overflow-y: auto;
   }
 
   .login-form-panel {
@@ -616,21 +646,125 @@ $transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 
+// ============================================
+// REGISTRATION MODAL
+// ============================================
+.registration-modal {
+  .ant-modal-content {
+    border-radius: 24px;
+    padding: 0;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  }
+
+  .modal-header {
+    background: linear-gradient(135deg, $synaptica-dark 0%, $synaptica-dark-deep 100%);
+    padding: 3rem 2rem;
+    text-align: center;
+    color: white;
+    position: relative;
+
+    .modal-icon {
+      width: 64px;
+      height: 64px;
+      background: rgba($synaptica-gold, 0.2);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      color: $synaptica-gold;
+      border: 1px solid rgba($synaptica-gold, 0.3);
+      backdrop-filter: blur(5px);
+    }
+
+    h3 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 1rem;
+      margin: 0;
+    }
+  }
+
+  .registration-form {
+    padding: 2.5rem 2rem;
+
+    .ant-form-item-label {
+      label {
+        font-weight: 600;
+        color: $synaptica-dark;
+        font-size: 0.9rem;
+      }
+    }
+
+    .ant-input-affix-wrapper {
+      border-radius: 12px;
+      border: 1.5px solid #e2e8f0;
+      padding: 0.75rem 1rem;
+      transition: all 0.3s ease;
+
+      &:hover,
+      &-focused {
+        border-color: $synaptica-gold;
+        box-shadow: 0 0 0 4px rgba($synaptica-gold, 0.1);
+      }
+
+      .ant-input-prefix {
+        margin-right: 12px;
+        color: #94a3b8;
+      }
+    }
+  }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #f1f5f9;
+
+    .ant-btn {
+      border-radius: 10px;
+      font-weight: 600;
+      height: 48px;
+    }
+
+    .submit-btn {
+      background: linear-gradient(135deg, $synaptica-gold 0%, $synaptica-copper 100%);
+      border: none;
+      min-width: 160px;
+      box-shadow: 0 4px 12px rgba($synaptica-gold, 0.2);
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba($synaptica-gold, 0.3);
+      }
+    }
+  }
+}
+
 // Para pantallas con poca altura
-@media (max-height: 700px) {
+@media (max-height: 720px) {
   .login-page {
+    height: auto;
+    min-height: 100vh;
     overflow-y: auto;
   }
 
-  .login-branding .branding-logo {
-    margin-bottom: 1.5rem;
-  }
+  .login-branding {
+    padding: 2rem;
 
-  .login-branding .branding-headline {
-    font-size: 2rem;
-  }
-
-  .login-branding .branding-highlights {
-    margin-bottom: 1.5rem;
+    .branding-description {
+      margin-bottom: 1.5rem;
+    }
   }
 }

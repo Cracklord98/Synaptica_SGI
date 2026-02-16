@@ -43,6 +43,10 @@ namespace ExtraHours.API.Data
         // Módulo Estimaciones
         public DbSet<Estimation> estimations { get; set; }
 
+        // Módulo HR - Incapacidades y Vacaciones
+        public DbSet<Disability> disabilities { get; set; }
+        public DbSet<VacationRequest> vacationRequests { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // Relación entre Employee y Manager
@@ -185,6 +189,43 @@ namespace ExtraHours.API.Data
                 .HasOne(pd => pd.Concept)
                 .WithMany()
                 .HasForeignKey(pd => pd.ConceptId);
+
+            // Relación entre Disability y Employee
+            modelBuilder.Entity<Disability>()
+                .HasOne(d => d.Employee)
+                .WithMany()
+                .HasForeignKey(d => d.EmployeeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Relación entre VacationRequest y Employee
+            modelBuilder.Entity<VacationRequest>()
+                .HasOne(vr => vr.Employee)
+                .WithMany()
+                .HasForeignKey(vr => vr.EmployeeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Relación entre VacationRequest y Approver
+            modelBuilder.Entity<VacationRequest>()
+                .HasOne(vr => vr.Approver)
+                .WithMany()
+                .HasForeignKey(vr => vr.ApprovedBy)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // Índices para Disability
+            modelBuilder.Entity<Disability>()
+                .HasIndex(d => d.EmployeeId);
+            modelBuilder.Entity<Disability>()
+                .HasIndex(d => d.Status);
+            modelBuilder.Entity<Disability>()
+                .HasIndex(d => d.StartDate);
+
+            // Índices para VacationRequest
+            modelBuilder.Entity<VacationRequest>()
+                .HasIndex(vr => vr.EmployeeId);
+            modelBuilder.Entity<VacationRequest>()
+                .HasIndex(vr => vr.Status);
+            modelBuilder.Entity<VacationRequest>()
+                .HasIndex(vr => vr.StartDate);
 
             base.OnModelCreating(modelBuilder);
         }

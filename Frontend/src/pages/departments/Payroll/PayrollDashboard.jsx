@@ -117,7 +117,7 @@ const PayrollDashboard = () => {
       title: "Tiempo Compensatorio",
       subtitle: "Gestión de días compensatorios",
       icon: TrendingUp,
-      path: "/payroll/compensation",
+      path: "/compensation",
       color: "cyan",
       stats: { pending: 6, approved: 18 },
     },

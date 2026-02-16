@@ -2,7 +2,9 @@ import { useState } from "react";
 import PropTypes from "prop-types";
 import { useNavigate } from "react-router-dom";
 import { jwtDecode } from "jwt-decode";
-import { AuthContext } from "../context/AuthContext"; // Importar el contexto desde su archivo
+import { AuthContext } from "../context/AuthContext";
+import { getUserById } from "../api/user.api";
+import { useEffect } from "react";
 
 export const AuthProvider = ({ children }) => {
   const navigate = useNavigate();
@@ -26,15 +28,51 @@ export const AuthProvider = ({ children }) => {
       }
 
       const formattedRole = role.replace(/[[\]]/g, "");
+      
+      // Intentar obtener el nombre completo de diferentes claims comunes
+      const fullName = decodedToken.name || 
+                      decodedToken.given_name || 
+                      decodedToken.family_name ||
+                      decodedToken.nickname ||
+                      decodedToken.unique_name || 
+                      uniqueName;
 
       return {
         token,
         role: formattedRole,
         uniqueName: uniqueName || decodedToken.unique_name,
+        fullName: fullName || "Usuario",
       };
     }
     return null;
   });
+
+  // Fetch full user profile if name is missing or looks like an email
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      const userId = localStorage.getItem("id");
+      if (auth?.token && userId && (!auth.fullName || auth.fullName.includes("@") || auth.fullName === "Usuario")) {
+        try {
+          const userData = await getUserById(userId);
+          if (userData && userData.fullName) {
+            setAuth(prev => ({
+              ...prev,
+              fullName: userData.fullName
+            }));
+          } else if (userData && (userData.firstName || userData.lastName)) {
+            setAuth(prev => ({
+              ...prev,
+              fullName: `${userData.firstName || ""} ${userData.lastName || ""}`.trim()
+            }));
+          }
+        } catch (error) {
+          console.error("Error fetching dynamic user profile:", error);
+        }
+      }
+    };
+
+    fetchUserProfile();
+  }, [auth?.token]); // Se ejecuta cuando el token cambia (inicio de sesión o recarga)
 
   const login = ({ token, role }) => {
     const formattedRole = role.replace(/[[\]]/g, "");
@@ -45,14 +83,26 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem("role", formattedRole);
     localStorage.setItem("id", decodedToken.id);
 
+    // Estrategia para obtener el nombre completo
+    const fullName = decodedToken.name || 
+                     decodedToken.given_name || 
+                     decodedToken.family_name ||
+                     decodedToken.nickname ||
+                     decodedToken.unique_name || 
+                     "Usuario";
+
     if (decodedToken.unique_name) {
       localStorage.setItem("unique_name", decodedToken.unique_name);
     }
+    
+    // Guardar nombre completo si lo tenemos (opcional, por ahora lo derivamos del token/state)
+    // localStorage.setItem("full_name", fullName);
 
     setAuth({
       token,
       role: formattedRole,
       uniqueName: decodedToken.unique_name,
+      fullName: fullName,
     });
     navigate("/home");
   };

@@ -20,6 +20,7 @@ import {
   Calendar,
   Badge,
   Popconfirm,
+  Switch,
 } from "antd";
 import {
   PlusOutlined,
@@ -81,6 +82,7 @@ const ActivityTrackingPage = () => {
   const [editingActivity, setEditingActivity] = useState(null);
   const [selectedDate, setSelectedDate] = useState(dayjs());
   const [activeTab, setActiveTab] = useState("weekly");
+  const [projectApplies, setProjectApplies] = useState(false);
   const [form] = Form.useForm();
 
   // Load initial data
@@ -184,6 +186,7 @@ const ActivityTrackingPage = () => {
   // Open edit modal
   const openEditModal = (activity) => {
     setEditingActivity(activity);
+    setProjectApplies(!!activity.projectId);
     form.setFieldsValue({
       ...activity,
       scheduledDate: dayjs(activity.scheduledDate),
@@ -652,17 +655,41 @@ const ActivityTrackingPage = () => {
 
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item name="projectId" label="Proyecto">
-                <Select
-                  allowClear
-                  placeholder="Seleccione un proyecto"
-                  options={projects.map((p) => ({
-                    value: p.id,
-                    label: p.name,
-                  }))}
+              <Form.Item label="¿Aplica a un proyecto?">
+                <Switch
+                  checked={projectApplies}
+                  onChange={(checked) => {
+                    setProjectApplies(checked);
+                    if (!checked) {
+                      form.setFieldsValue({ projectId: null });
+                    }
+                  }}
+                  checkedChildren="Sí"
+                  unCheckedChildren="No"
                 />
               </Form.Item>
             </Col>
+            {projectApplies && (
+              <Col span={12}>
+                <Form.Item 
+                  name="projectId" 
+                  label="Proyecto"
+                  rules={[{ required: projectApplies, message: "Seleccione un proyecto" }]}
+                >
+                  <Select
+                    allowClear
+                    placeholder="Seleccione un proyecto"
+                    options={projects.map((p) => ({
+                      value: p.id,
+                      label: p.name,
+                    }))}
+                  />
+                </Form.Item>
+              </Col>
+            )}
+          </Row>
+
+          <Row gutter={16}>
             <Col span={6}>
               <Form.Item
                 name="status"

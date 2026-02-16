@@ -31,6 +31,7 @@ namespace ExtraHours.API.Utils
             var claims = new List<Claim>
             {
                 new Claim("unique_name", user.email.Trim()),
+                new Claim("name", user.name.Trim()),
                 new Claim("role", user.role),
                 new Claim("id", user.id.ToString())
             };

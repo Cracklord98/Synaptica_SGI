@@ -28,6 +28,9 @@ import {
   Lock,
   LockOpen,
   Calculator,
+  BrainCircuit,
+  LineChart,
+  Cloud,
 } from "lucide-react";
 
 const ExtraHoursMenu = () => {
@@ -62,14 +65,14 @@ const ExtraHoursMenu = () => {
       allowedRoles: ["empleado", "manager", "superusuario"],
     },
     {
-      id: "compensacion",
-      title: "Solicitar Compensación",
-      subtitle: "Día compensatorio",
+      id: "compensaciones",
+      title: "Compensaciones",
+      subtitle: "Gestión y solicitudes",
       icon: FileText,
-      path: "/solicitud-compensacion",
-      color: "dark",
+      path: "/compensaciones",
+      color: "slate",
       category: "Beneficios",
-      allowedRoles: ["empleado", "superusuario"],
+      allowedRoles: ["empleado", "manager", "superusuario"],
     },
     {
       id: "reports",
@@ -121,16 +124,7 @@ const ExtraHoursMenu = () => {
       category: "Seguridad",
       allowedRoles: ["manager", "superusuario"],
     },
-    {
-      id: "gestion-compensacion",
-      title: "Gestión Compensaciones",
-      subtitle: "Aprobar solicitudes",
-      icon: Users,
-      path: "/gestion-compensacion",
-      color: "dark",
-      category: "Beneficios",
-      allowedRoles: ["manager", "superusuario"],
-    },
+
     {
       id: "payroll",
       title: "Nómina",
@@ -157,7 +151,7 @@ const ExtraHoursMenu = () => {
       subtitle: "Gestión de talento",
       icon: Briefcase,
       path: "/human-resources",
-      color: "dark",
+      color: "slate",
       category: "RRHH",
       allowedRoles: ["superusuario"],
     },
@@ -167,7 +161,7 @@ const ExtraHoursMenu = () => {
       subtitle: "Sistema y usuarios",
       icon: Settings,
       path: "/settings",
-      color: "gray",
+      color: "slate",
       category: "Administración",
       allowedRoles: ["superusuario"],
     },
@@ -192,23 +186,23 @@ const ExtraHoursMenu = () => {
   const features = [
     {
       icon: Clock,
-      title: "Gestión de Tiempo",
-      description: "Control preciso de horas trabajadas y compensaciones",
+      title: "Gestión de Horas",
+      description: "Registro y aprobación de tiempo extra y recargos",
+    },
+    {
+      icon: FolderKanban,
+      title: "Proyectos",
+      description: "Seguimiento y asignación de recursos por proyecto",
+    },
+    {
+      icon: Users,
+      title: "Nómina y RH",
+      description: "Gestión integral de talento humano y pagos",
     },
     {
       icon: BarChart3,
-      title: "Analítica Avanzada",
-      description: "Dashboards interactivos y reportes en tiempo real",
-    },
-    {
-      icon: Shield,
-      title: "Seguridad Empresarial",
-      description: "Datos protegidos con los más altos estándares",
-    },
-    {
-      icon: Zap,
-      title: "Automatización",
-      description: "Flujos de trabajo optimizados y eficientes",
+      title: "Business Intelligence",
+      description: "Visualización de datos para toma de decisiones",
     },
   ];
 
@@ -269,7 +263,7 @@ const ExtraHoursMenu = () => {
           </div>
           <h1 className="intro-title">
             {getGreeting()},{" "}
-            <span className="user-name">{auth?.uniqueName || "Usuario"}</span>
+            <span className="user-name">{auth?.fullName || "Usuario"}</span>
           </h1>
           <p className="intro-subtitle">
             Bienvenido a <strong>Synaptica SGI</strong> — tu plataforma
@@ -366,83 +360,79 @@ const ExtraHoursMenu = () => {
             <div className="capability-icon">
               <Clock size={24} />
             </div>
-            <h3>Gestión de Horas Extra</h3>
+            <h3>Gestión de Tiempos</h3>
             <p>
-              Registra, aprueba y genera reportes de horas extra con cálculos
-              automáticos según la normativa colombiana.
+              Control total sobre horas extras, recargos nocturnos y dominicales con cálculo automático según normativa.
             </p>
             <ul>
               <li>
-                <CheckCircle size={14} /> Cálculo automático de recargos
+                <CheckCircle size={14} /> Aprobación multinivel
               </li>
               <li>
-                <CheckCircle size={14} /> Festivos colombianos integrados
+                <CheckCircle size={14} /> Integración con nómina
               </li>
               <li>
-                <CheckCircle size={14} /> Exportación a Excel
+                <CheckCircle size={14} /> Reportes exportables
               </li>
             </ul>
           </div>
           <div className="capability-card">
             <div className="capability-icon">
-              <Target size={24} />
+              <FolderKanban size={24} />
             </div>
-            <h3>Tracking de Actividades</h3>
+            <h3>Gestión de Proyectos</h3>
             <p>
-              Monitorea la productividad de tu equipo con un sistema completo de
-              seguimiento de actividades y proyectos.
+              Asigna recursos, monitorea el progreso y evalúa la rentabilidad de cada proyecto en tiempo real.
             </p>
             <ul>
               <li>
-                <CheckCircle size={14} /> Vista Kanban y calendario
+                <CheckCircle size={14} /> Tracking de actividades
               </li>
               <li>
-                <CheckCircle size={14} /> Asignación por proyectos
+                <CheckCircle size={14} /> Presupuesto vs Ejecutado
               </li>
               <li>
-                <CheckCircle size={14} /> Métricas de rendimiento
+                <CheckCircle size={14} /> Estimación de tiempos
               </li>
             </ul>
           </div>
           <div className="capability-card">
             <div className="capability-icon">
-              <Database size={24} />
+              <Shield size={24} />
             </div>
-            <h3>Módulos Integrados</h3>
+            <h3>Seguridad y Accesos</h3>
             <p>
-              Nómina, Marketing, RRHH y más — todos conectados en una única
-              plataforma empresarial unificada.
+              Gestiona permisos, autorizaciones de ingreso y roles de usuario con los más altos estándares de seguridad.
             </p>
             <ul>
               <li>
-                <CheckCircle size={14} /> Nómina y beneficios
+                <CheckCircle size={14} /> Control de asistencia
               </li>
               <li>
-                <CheckCircle size={14} /> Gestión de vacantes
+                <CheckCircle size={14} /> Auditoría de acciones
               </li>
               <li>
-                <CheckCircle size={14} /> CRM de prospectos
+                <CheckCircle size={14} /> Gestión de usuarios
               </li>
             </ul>
           </div>
           <div className="capability-card">
             <div className="capability-icon">
-              <Award size={24} />
+              <BarChart3 size={24} />
             </div>
-            <h3>Reportes Inteligentes</h3>
+            <h3>Business Intelligence</h3>
             <p>
-              Genera informes detallados con visualizaciones interactivas para
-              la toma de decisiones basada en datos.
+              Transforma los datos operativos en información estratégica para la toma de decisiones gerenciales.
             </p>
             <ul>
               <li>
-                <CheckCircle size={14} /> Dashboards en tiempo real
+                <CheckCircle size={14} /> KPIs en tiempo real
               </li>
               <li>
-                <CheckCircle size={14} /> Filtros avanzados
+                <CheckCircle size={14} /> Dashboards interactivos
               </li>
               <li>
-                <CheckCircle size={14} /> Exportación múltiple
+                <CheckCircle size={14} /> Análisis predictivo
               </li>
             </ul>
           </div>

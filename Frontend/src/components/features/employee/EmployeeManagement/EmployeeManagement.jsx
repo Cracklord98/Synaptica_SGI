@@ -13,12 +13,19 @@ import {
   Tooltip,
   Popconfirm,
 } from "antd";
-import {
-  EditOutlined,
-  DeleteOutlined,
-  SearchOutlined,
-  PlusOutlined,
-} from "@ant-design/icons";
+import { 
+  UserPlus, 
+  Search as SearchIcon, 
+  Edit3, 
+  Trash2, 
+  Save, 
+  X, 
+  UserCheck, 
+  ShieldCheck, 
+  Briefcase,
+  Users as UsersIcon,
+  Plus
+} from "lucide-react";
 import {
   addEmployee,
   findEmployee,
@@ -91,7 +98,6 @@ const EmployeeManagement = () => {
   };
 
   const showEditModal = (employee) => {
-    console.log(employee);
     setSelectedEmployee(employee);
     editForm.setFieldsValue({
       name: employee.name,
@@ -142,57 +148,70 @@ const EmployeeManagement = () => {
 
   const columns = [
     {
-      title: "ID",
+      title: "Identificación",
       dataIndex: "id",
       key: "id",
       sorter: (a, b) => a.id - b.id,
+      render: (id) => <span style={{ fontWeight: 700, color: 'var(--synaptica-gold)' }}>#{id}</span>
     },
     {
-      title: "Nombre",
+      title: "Nombre Completo",
       dataIndex: "name",
       key: "name",
       sorter: (a, b) => a.name.localeCompare(b.name),
+      render: (name) => <span style={{ fontWeight: 600 }}>{name}</span>
     },
     {
-      title: "Cargo",
+      title: "Cargo / Posición",
       dataIndex: "position",
       key: "position",
+      render: (pos) => (
+        <Space size="small">
+          <Briefcase size={14} style={{ color: '#14b8a6' }} />
+          <span>{pos}</span>
+        </Space>
+      )
     },
     {
-      title: "Salario",
+      title: "Salario Mensual",
       dataIndex: "salary",
       key: "salary",
       sorter: (a, b) => a.salary - b.salary,
-      render: (salary) => `$${Number(salary).toLocaleString()}`,
+      render: (salary) => (
+        <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+          ${Number(salary).toLocaleString()}
+        </span>
+      ),
     },
     {
-      title: "Manager",
+      title: "Supervisor",
       dataIndex: ["manager", "name"],
       key: "manager_name",
+      render: (manager) => manager || <span style={{ opacity: 0.5, fontStyle: 'italic' }}>N/A</span>
     },
     {
       title: "Acciones",
       key: "actions",
       render: (_, employee) => (
         <Space>
-          <Tooltip title="Editar">
+          <Tooltip title="Editar Datos">
             <Button
-              icon={<EditOutlined />}
+              icon={<Edit3 size={16} />}
               onClick={() => showEditModal(employee)}
               type="primary"
               size="small"
             />
           </Tooltip>
-          <Tooltip title="Eliminar">
+          <Tooltip title="Eliminar Registro">
             <Popconfirm
-              title="¿Estás seguro de eliminar este empleado?"
-              description="Esta acción no se puede deshacer."
+              title="¿Confirmar eliminación?"
+              description="Esta acción eliminará permanentemente al empleado del sistema."
               onConfirm={() => handleDelete(employee.id)}
               okText="Eliminar"
               cancelText="Cancelar"
               okButtonProps={{ danger: true }}
             >
-              <Button icon={<DeleteOutlined />} danger size="small" />
+              <Button icon={<Trash2 size={16} />} danger size="small" />
             </Popconfirm>
           </Tooltip>
         </Space>
@@ -202,110 +221,86 @@ const EmployeeManagement = () => {
 
   return (
     <div className="employee-management">
-      <Tabs activeKey={activeTab} onChange={setActiveTab}>
-        <TabPane tab="Agregar Empleado" key="1">
+      <Tabs activeKey={activeTab} onChange={setActiveTab} animated={{ inkBar: true, tabPane: true }}>
+        <TabPane 
+          tab={
+            <Space>
+              <UserPlus size={18} />
+              <span>Nuevo Registro</span>
+            </Space>
+          } 
+          key="1"
+        >
           <div className="add-employee-form">
             <Form
               form={newEmployeeForm}
               layout="vertical"
               onFinish={handleAddEmployee}
+              requiredMark={false}
             >
               <div className="form-columns">
                 <div className="form-column">
                   <Form.Item
-                    label="ID"
+                    label="Número de Identificación (ID)"
                     name="id"
-                    rules={[
-                      {
-                        required: true,
-                        message: "Por favor ingrese el ID del empleado",
-                      },
-                    ]}
+                    rules={[{ required: true, message: "Ingrese el ID" }]}
                   >
-                    <InputNumber min={1} style={{ width: "100%" }} />
+                    <InputNumber min={1} style={{ width: "100%" }} placeholder="Ej: 102030" />
                   </Form.Item>
 
                   <Form.Item
-                    label="Nombre"
+                    label="Nombre Completo"
                     name="name"
-                    rules={[
-                      {
-                        required: true,
-                        message: "Por favor ingrese el nombre del empleado",
-                      },
-                    ]}
+                    rules={[{ required: true, message: "Ingrese el nombre" }]}
                   >
-                    <Input />
+                    <Input placeholder="Nombre y Apellidos" />
                   </Form.Item>
 
                   <Form.Item
-                    label="Posición"
+                    label="Cargo"
                     name="position"
-                    rules={[
-                      {
-                        required: true,
-                        message: "Por favor ingrese la posición del empleado",
-                      },
-                    ]}
+                    rules={[{ required: true, message: "Ingrese el cargo" }]}
                   >
-                    <Input />
+                    <Input placeholder="Ej: Analista de Datos" />
                   </Form.Item>
 
-                  <Form.Item label="Email" name="email">
-                    <Input disabled />
+                  <Form.Item label="Correo Corporativo (Auto)" name="email">
+                    <Input disabled placeholder="generacion@automatica.com" />
                   </Form.Item>
                 </div>
 
                 <div className="form-column">
                   <Form.Item
-                    label="Salario"
+                    label="Salario Base"
                     name="salary"
-                    rules={[
-                      {
-                        required: true,
-                        message: "Por favor ingrese el salario del empleado",
-                      },
-                    ]}
+                    rules={[{ required: true, message: "Ingrese el salario" }]}
                   >
                     <InputNumber
-                      formatter={(value) =>
-                        `$ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-                      }
+                      formatter={(value) => `$ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
                       parser={(value) => value.replace(/\$\s?|(,*)/g, "")}
                       style={{ width: "100%" }}
                       min={1}
+                      placeholder="0.00"
                     />
                   </Form.Item>
 
                   <Form.Item
-                    label="Manager ID"
+                    label="ID del Manager / Supervisor"
                     name="manager_id"
-                    rules={[
-                      {
-                        required: true,
-                        message: "Por favor ingrese el ID del manager",
-                      },
-                    ]}
+                    rules={[{ required: true, message: "Ingrese el ID del manager" }]}
                   >
-                    <InputNumber min={1} style={{ width: "100%" }} />
+                    <InputNumber min={1} style={{ width: "100%" }} placeholder="ID de supervisor" />
                   </Form.Item>
 
                   <Form.Item
-                    label="Rol"
+                    label="Nivel de Acceso (Rol)"
                     name="role"
-                    rules={[
-                      {
-                        required: true,
-                        message: "Por favor seleccione el rol del empleado",
-                      },
-                    ]}
+                    rules={[{ required: true, message: "Seleccione un rol" }]}
                   >
-                    <Select>
+                    <Select placeholder="Seleccione el nivel">
                       <Select.Option value="manager">Manager</Select.Option>
                       <Select.Option value="empleado">Empleado</Select.Option>
-                      <Select.Option value="superusuario">
-                        Superusuario
-                      </Select.Option>
+                      <Select.Option value="superusuario">Superusuario</Select.Option>
                     </Select>
                   </Form.Item>
                 </div>
@@ -316,22 +311,30 @@ const EmployeeManagement = () => {
                   type="primary"
                   htmlType="submit"
                   loading={loading}
-                  icon={<PlusOutlined />}
                 >
-                  Agregar Empleado
+                  <Plus size={18} />
+                  <span>Agregar Empleado</span>
                 </Button>
               </Form.Item>
             </Form>
           </div>
         </TabPane>
 
-        <TabPane tab="Gestionar Empleados" key="2">
+        <TabPane 
+          tab={
+            <Space>
+              <UsersIcon size={18} />
+              <span>Directorio Activo</span>
+            </Space>
+          } 
+          key="2"
+        >
           <div className="manage-employees">
             <div className="search-container">
               <Search
-                placeholder="Buscar por ID de empleado"
+                placeholder="Buscar por ID de empleado..."
                 onSearch={handleSearch}
-                enterButton={<SearchOutlined />}
+                enterButton="Buscar"
                 loading={loading}
                 allowClear
               />
@@ -346,8 +349,8 @@ const EmployeeManagement = () => {
                 pagination={{ pageSize: 10 }}
                 locale={{
                   emptyText: searchValue
-                    ? "No se encontraron resultados"
-                    : "Ingrese un ID para buscar",
+                    ? "No se encontraron resultados para este ID"
+                    : "Utilice el buscador superior para consultar el directorio",
                 }}
               />
             </div>
@@ -357,76 +360,85 @@ const EmployeeManagement = () => {
 
       {/* Edit Modal */}
       <Modal
-        title="Editar Empleado"
+        title={
+          <Space>
+            <ShieldCheck size={22} />
+            <span>Actualizar Perfil de Empleado</span>
+          </Space>
+        }
         open={isEditModalOpen}
         onCancel={() => setEditModalOpen(false)}
         footer={null}
+        width={600}
+        centered
       >
-        <Form form={editForm} onFinish={handleEdit} layout="vertical">
-          <Form.Item
-            name="name"
-            label="Nombre"
-            rules={[{ required: true, message: "Este campo es requerido" }]}
-          >
-            <Input />
-          </Form.Item>
+        <Form form={editForm} onFinish={handleEdit} layout="vertical" requiredMark={false}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+            <Form.Item
+              name="name"
+              label="Nombre Completo"
+              rules={[{ required: true, message: "Requerido" }]}
+            >
+              <Input />
+            </Form.Item>
 
-          <Form.Item
-            name="position"
-            label="Cargo"
-            rules={[{ required: true, message: "Este campo es requerido" }]}
-          >
-            <Input />
-          </Form.Item>
+            <Form.Item
+              name="position"
+              label="Cargo"
+              rules={[{ required: true, message: "Requerido" }]}
+            >
+              <Input />
+            </Form.Item>
 
-          <Form.Item
-            name="salary"
-            label="Salario"
-            rules={[{ required: true, message: "Este campo es requerido" }]}
-          >
-            <InputNumber
-              formatter={(value) =>
-                `$ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-              }
-              parser={(value) => value.replace(/\$\s?|(,*)/g, "")}
-              style={{ width: "100%" }}
-              min={1}
-            />
-          </Form.Item>
+            <Form.Item
+              name="salary"
+              label="Salario"
+              rules={[{ required: true, message: "Requerido" }]}
+            >
+              <InputNumber
+                formatter={(value) => `$ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                parser={(value) => value.replace(/\$\s?|(,*)/g, "")}
+                style={{ width: "100%" }}
+                min={1}
+              />
+            </Form.Item>
 
-          <Form.Item
-            name="manager_id"
-            label="ID del Manager"
-            rules={[{ required: true, message: "Este campo es requerido" }]}
-          >
-            <InputNumber min={1} style={{ width: "100%" }} />
-          </Form.Item>
+            <Form.Item
+              name="manager_id"
+              label="ID Supervisor"
+              rules={[{ required: true, message: "Requerido" }]}
+            >
+              <InputNumber min={1} style={{ width: "100%" }} />
+            </Form.Item>
 
-          <Form.Item
-            name="role"
-            label="Rol"
-            rules={[{ required: true, message: "Este campo es requerido" }]}
-          >
-            <Select>
-              <Select.Option value="manager">Manager</Select.Option>
-              <Select.Option value="empleado">Empleado</Select.Option>
-              <Select.Option value="superusuario">Superusuario</Select.Option>
-            </Select>
-          </Form.Item>
+            <Form.Item
+              name="role"
+              label="Nivel de Acceso"
+              rules={[{ required: true, message: "Requerido" }]}
+            >
+              <Select>
+                <Select.Option value="manager">Manager</Select.Option>
+                <Select.Option value="empleado">Empleado</Select.Option>
+                <Select.Option value="superusuario">Superusuario</Select.Option>
+              </Select>
+            </Form.Item>
 
-          <Form.Item name="newPassword" label="Nueva contraseña">
-            <Input
-              type="password"
-              placeholder="Dejar en blanco si no se va a cambiar contraseña"
-            />
-          </Form.Item>
+            <Form.Item name="newPassword" label="Reiniciar Contraseña">
+              <Input
+                type="password"
+                placeholder="Solo si desea cambiarla"
+              />
+            </Form.Item>
+          </div>
 
-          <Form.Item>
-            <Space>
-              <Button type="primary" htmlType="submit" loading={loading}>
+          <Form.Item style={{ marginTop: '2.5rem', marginBottom: 0 }}>
+            <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
+              <Button onClick={() => setEditModalOpen(false)} icon={<X size={16} />}>
+                Cancelar
+              </Button>
+              <Button type="primary" htmlType="submit" loading={loading} icon={<Save size={16} />}>
                 Guardar Cambios
               </Button>
-              <Button onClick={() => setEditModalOpen(false)}>Cancelar</Button>
             </Space>
           </Form.Item>
         </Form>

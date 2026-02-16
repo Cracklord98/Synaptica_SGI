@@ -24,12 +24,12 @@ const Footer = () => {
               <span>Synaptica SGI</span>
             </div>
             <p className="footer-tagline">
-              Sistema de Gestión Integral para la transformación digital de tu
-              empresa. Decisiones más inteligentes, negocios más humanos.
+              Somos tu socio estratégico en analítica, ingeniería y ciencia de
+              datos. Soluciones personalizadas, confiables y escalables.
             </p>
             <div className="footer-social">
               <a
-                href="https://linkedin.com"
+                href="https://co.linkedin.com/company/synaptica-s-a-s"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
@@ -45,7 +45,7 @@ const Footer = () => {
                 <Twitter size={18} />
               </a>
               <a
-                href="https://synaptica.com"
+                href="https://synaptica.co"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Website"

@@ -55,6 +55,11 @@ const SolicitudCompensacionPage = lazy(() =>
     "./pages/compensation/SolicitudCompensacionPage/SolicitudCompensacionPage"
   )
 );
+const CompensationHubPage = lazy(() =>
+  import(
+    "./pages/compensation/CompensationHubPage/CompensationHubPage"
+  )
+);
 const IngresoAutorizacionPage = lazy(() =>
   import(
     "./pages/authorization/IngresoAutorizacionPage/IngresoAutorizacionPage"
@@ -229,6 +234,14 @@ function App() {
                   </Route>
 
                   {/* ── Compensation & Authorization ─── */}
+                  <Route
+                    path="/compensaciones"
+                    element={
+                      <Protected roles={ROLE_GROUPS.ALL}>
+                        <CompensationHubPage />
+                      </Protected>
+                    }
+                  />
                   <Route
                     path="/solicitud-compensacion"
                     element={

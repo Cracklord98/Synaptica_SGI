@@ -1,106 +1,227 @@
-// Colores Synaptica
-$synaptica-dark: #1a1b2e;
-$synaptica-gold: #f1a323;
-$synaptica-copper: #af6f2a;
-$synaptica-gold-light: #f5c04d;
-$synaptica-dark-light: #252742;
-
-$primary-color: $synaptica-gold;
-$background-color: var(--card-bg);
-$text-color: var(--text-primary);
-$info-bg-color: var(--bg-tertiary);
-$danger-color: #ff4d4f;
-$shadow-color: rgba(0, 0, 0, 0.1);
-
 .employee-management-page {
-  .employee-management-container {
+  padding: 4rem 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--bg-primary);
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 4rem;
     display: flex;
-    flex-direction: column-reverse;
-    gap: 20px;
-    padding: 4px;
+    flex-direction: column;
+    align-items: center;
 
-    @media (min-width: 992px) {
-      flex-direction: row;
-      justify-content: space-between;
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(20, 184, 166, 0.1);
+      color: #14b8a6;
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
     }
 
-    .employee-management-info {
-      flex: 1;
-      max-width: 100%;
+    .page-title {
+      font-size: clamp(2.5rem, 5vw, 3.5rem);
+      font-weight: 900;
+      color: var(--text-primary);
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.04em;
 
-      article {
-        background-color: var(--bg-tertiary);
-        padding: 32px;
-        border-radius: 12px;
-        border-left: 4px solid $synaptica-gold;
-        box-shadow: 0 2px 8px $shadow-color;
-        overflow: auto;
-        max-height: none;
-        min-height: 300px;
-        margin-left: 0;
-        color: var(--text-secondary);
-
-        h3 {
-          font-size: 18px;
-          font-weight: 600;
-          color: $synaptica-gold;
-          margin-bottom: 16px;
-        }
-
-        h4 {
-          font-size: 16px;
-          font-weight: 500;
-          margin-top: 16px;
-          margin-bottom: 8px;
-          color: $synaptica-gold;
-        }
-
-        p {
-          margin-bottom: 16px;
-          line-height: 1.6;
-          color: var(--text-secondary);
-        }
-
-        ul {
-          margin-bottom: 16px;
-          padding-left: 20px;
-
-          li {
-            margin-bottom: 8px;
-            line-height: 1.5;
-          }
-        }
-
-        strong {
-          color: $danger-color;
-        }
-      }
-
-      @media (min-width: 992px) {
-        flex: 0 0 32%;
-        max-width: 32%;
+      .highlight {
+        background: linear-gradient(135deg, var(--synaptica-gold) 0%, var(--synaptica-copper) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
       }
     }
 
-    .employee-management-form {
-      flex: 2;
-      max-width: 100%;
+    .page-subtitle {
+      font-size: 1.15rem;
+      color: var(--text-secondary);
+      max-width: 700px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+    }
 
-      @media (min-width: 992px) {
-        flex: 0 0 65%;
-        max-width: 65%;
+    .toggle-instructions {
+      background: rgba(var(--bg-secondary-rgb), 0.4);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-secondary);
+      padding: 0.75rem 1.5rem;
+      border-radius: 100px;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+      [data-theme="light"] & {
+        background: #ffffff;
+        border-color: rgba(15, 23, 42, 0.08);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      }
+
+      &:hover {
+        transform: translateY(-2px);
+        background: rgba(var(--bg-secondary-rgb), 0.6);
+        color: var(--text-primary);
+        border-color: var(--synaptica-gold);
+
+        [data-theme="light"] & {
+          background: #f8fafc;
+        }
+      }
+
+      &.active {
+        background: var(--synaptica-gold);
+        color: var(--synaptica-dark);
+        border-color: transparent;
+
+        &:hover {
+          background: var(--synaptica-gold-light);
+        }
       }
     }
   }
 
-  h2 {
-    font-size: 24px;
-    font-weight: 600;
-    color: $synaptica-gold;
-    margin-bottom: 24px;
-    margin-top: 40px;
-    border-bottom: 2px solid $synaptica-gold;
-    padding-bottom: 12px;
-    padding: 10px;
+  .employee-management-container {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+
+    .employee-management-info {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+
+      .info-card {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(20px);
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 2.5rem;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+
+        [data-theme="light"] & {
+          background: #ffffff;
+          border-color: rgba(15, 23, 42, 0.05);
+          box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+        }
+
+        [data-theme="dark"] & {
+          background: rgba(255, 255, 255, 0.04);
+          border-color: rgba(255, 255, 255, 0.1);
+          box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-header {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          margin-bottom: 1.5rem;
+          color: var(--synaptica-gold);
+
+          h3 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.02em;
+          }
+        }
+
+        .card-body {
+          p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+          }
+
+          .info-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 2rem 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+
+            li {
+              background: rgba(255, 255, 255, 0.03);
+              padding: 1.25rem;
+              border-radius: 16px;
+              color: var(--text-secondary);
+              font-size: 0.95rem;
+              line-height: 1.6;
+              border-left: 3px solid var(--synaptica-gold);
+
+              [data-theme="light"] & {
+                background: #f8fafc;
+              }
+
+              strong {
+                display: block;
+                color: var(--text-primary);
+                margin-bottom: 0.25rem;
+              }
+            }
+          }
+
+          .info-alert {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+
+            strong {
+              font-weight: 700;
+            }
+          }
+        }
+      }
+    }
+
+    .employee-management-form {
+      width: 100%;
+    }
+  }
+}
+
+// Animations
+.animate-fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .employee-management-page {
+    padding: 2rem 1.25rem;
+
+    .page-header {
+      margin-bottom: 2.5rem;
+    }
   }
 }

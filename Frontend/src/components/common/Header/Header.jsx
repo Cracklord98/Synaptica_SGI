@@ -4,7 +4,8 @@ import { useAuth } from "../../../hooks/useAuth";
 import "./Header.scss";
 import ChangePasswordModal from "../../modals/ChangePasswordModal/ChangePasswordModal";
 import ThemeToggle from "../ThemeToggle/ThemeToggle";
-import { Zap, ChevronDown, LogOut, Key, Home, LayoutGrid, User } from "lucide-react";
+import { ChevronDown, LogOut, Key, Home, LayoutGrid, User } from "lucide-react";
+import synapticaLogo from "../../../assets/images/synaptica-logo.webp";
 
 const Header = () => {
   const { auth, logout } = useAuth();
@@ -85,11 +86,7 @@ const Header = () => {
           {/* Brand Section */}
           <div className="brand-section" onClick={() => navigate("/home")}>
             <div className="logo-container">
-              <Zap className="brand-icon" />
-            </div>
-            <div className="brand-info">
-              <h1 className="brand-title">SYNAPTICA</h1>
-              <span className="brand-tag">SGI</span>
+              <img src={synapticaLogo} alt="Synaptica Logo" className="brand-logo-img" />
             </div>
           </div>
 
@@ -117,11 +114,11 @@ const Header = () => {
               <div className="user-section" ref={dropdownRef}>
                 <div className="user-profile" onClick={toggleDropdown}>
                   <div className="user-avatar styled-avatar">
-                    {(auth.uniqueName || "U").charAt(0).toUpperCase()}
+                    {(auth.fullName || auth.uniqueName || "U").charAt(0).toUpperCase()}
                   </div>
                   <div className="user-details">
                     <span className="user-name">
-                      {auth.uniqueName || "Usuario"}
+                      {auth.fullName || auth.uniqueName || "Usuario"}
                     </span>
                     <span className="user-role">
                       {getRoleDisplayName(auth.role)}
@@ -138,7 +135,7 @@ const Header = () => {
                     <div className="dropdown-header">
                       <div className="dropdown-user-info">
                         <span className="dropdown-name">
-                          {auth.uniqueName || "Usuario"}
+                          {auth.fullName || auth.uniqueName || "Usuario"}
                         </span>
                         <span className="dropdown-role">
                           {getRoleDisplayName(auth.role)}

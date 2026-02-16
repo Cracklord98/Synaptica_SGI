@@ -1,6 +1,8 @@
 import { useState } from "react";
-import axios from "axios";
 import { useAuth } from "../../../hooks/useAuth";
+import { API_CONFIG } from "../../../environments/api.config";
+import { getAuthHeaders } from "../../../environments/http-headers";
+import "./SolicitudCompensacionForm.scss";
 
 const initialState = {
   workDate: "",
@@ -10,7 +12,6 @@ const initialState = {
 
 export default function SolicitudCompensacionForm() {
   const { getEmployeeIdFromToken } = useAuth();
-  const employeeId = getEmployeeIdFromToken();
   const [form, setForm] = useState(initialState);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState("");
@@ -25,27 +26,53 @@ export default function SolicitudCompensacionForm() {
     setLoading(true);
     setSuccess("");
     setError("");
+    
     try {
-      await axios.post("/api/CompensationRequest", {
-        employeeId,
-        workDate: form.workDate,
-        requestedCompensationDate: form.requestedCompensationDate,
-        justification: form.justification,
+      const employeeId = getEmployeeIdFromToken();
+      if (!employeeId) {
+        setError("No se pudo identificar al usuario autenticado.");
+        setLoading(false);
+        return;
+      }
+
+      const response = await fetch(`${API_CONFIG.BASE_URL}/api/CompensationRequest`, {
+        method: "POST",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          employeeId: parseInt(employeeId),
+          workDate: form.workDate,
+          requestedCompensationDate: form.requestedCompensationDate,
+          justification: form.justification || null,
+          status: "Pendiente"
+        }),
       });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || "Error al enviar la solicitud");
+      }
+
       setSuccess("Solicitud enviada correctamente.");
       setForm(initialState);
     } catch (err) {
+      console.error("Error submitting compensation request:", err);
       setError(
-        "Error al enviar la solicitud. Verifique los datos e intente nuevamente.",
+        err.message || "Error al enviar la solicitud. Verifique los datos e intente nuevamente.",
       );
     } finally {
       setLoading(false);
     }
   };
 
+  const employeeId = getEmployeeIdFromToken();
+
   return (
-    <form onSubmit={handleSubmit} className="autorizacion-form">
+    <form onSubmit={handleSubmit} className="compensation-form">
       <h2>Solicitar día de compensación</h2>
+      <p className="form-description">
+        Complete el formulario para solicitar un día de compensación por trabajo en domingo o festivo.
+      </p>
+      
       <label>
         Fecha trabajada (domingo/festivo)
         <input
@@ -68,10 +95,12 @@ export default function SolicitudCompensacionForm() {
       </label>
       <label>
         Justificación o comentario (opcional)
-        <input
+        <textarea
           name="justification"
           value={form.justification}
           onChange={handleChange}
+          rows={4}
+          placeholder="Describa brevemente el motivo del trabajo en día no laboral..."
         />
       </label>
       <button type="submit" disabled={loading || !employeeId}>

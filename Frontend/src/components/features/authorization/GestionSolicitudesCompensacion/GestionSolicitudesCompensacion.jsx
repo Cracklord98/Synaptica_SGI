@@ -1,43 +1,10 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { useAuth } from "../../../../hooks/useAuth";
+import { API_CONFIG } from "../../../../environments/api.config";
+import { getAuthHeaders } from "../../../../environments/http-headers";
 import dayjs from "dayjs";
+import { CheckCircle, XCircle, Clock, Trash2, Eye } from "lucide-react";
 import "./GestionSolicitudesCompensacion.scss";
-
-const SAMPLE_DATA = [
-  {
-    id: 1,
-    employee: { name: "Juan Pérez" },
-    workDate: "2026-01-11",
-    requestedCompensationDate: "2026-01-20",
-    status: "Pending",
-    justification: "Trabajo fin de semana por entrega de proyecto",
-  },
-  {
-    id: 2,
-    employee: { name: "María García" },
-    workDate: "2026-01-04",
-    requestedCompensationDate: "2026-01-17",
-    status: "Approved",
-    justification: "Soporte en producción sábado",
-  },
-  {
-    id: 3,
-    employee: { name: "Carlos López" },
-    workDate: "2026-01-05",
-    requestedCompensationDate: "2026-01-22",
-    status: "Rejected",
-    justification: "Horas extra no autorizadas previamente",
-  },
-  {
-    id: 4,
-    employee: { name: "Ana Martínez" },
-    workDate: "2026-01-12",
-    requestedCompensationDate: "2026-01-24",
-    status: "Pending",
-    justification: "Despliegue urgente en domingo",
-  },
-];
 
 export default function GestionSolicitudesCompensacion() {
   const { userRole } = useAuth();
@@ -45,35 +12,28 @@ export default function GestionSolicitudesCompensacion() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const [showNewModal, setShowNewModal] = useState(false);
-  const [newForm, setNewForm] = useState({
-    workDate: "",
-    requestedCompensationDate: "",
-    justification: "",
-  });
+  const [selectedRequest, setSelectedRequest] = useState(null);
+  const [showDetailModal, setShowDetailModal] = useState(false);
 
   const fetchSolicitudes = async () => {
     setLoading(true);
     setError("");
     try {
-      const res = await axios.get("/api/CompensationRequest");
+      const response = await fetch(`${API_CONFIG.BASE_URL}/api/CompensationRequest`, {
+        method: "GET",
+        headers: getAuthHeaders(),
+      });
 
-      let data = res.data;
-      if (data && typeof data === "object" && !Array.isArray(data)) {
-        data =
-          data.data || data.items || data.solicitudes || data.results || [];
+      if (!response.ok) {
+        throw new Error("Error al cargar solicitudes");
       }
 
+      const data = await response.json();
       const solicitudesArray = Array.isArray(data) ? data : [];
-
-      // Use sample data if API returns empty
-      setSolicitudes(
-        solicitudesArray.length > 0 ? solicitudesArray : SAMPLE_DATA,
-      );
+      setSolicitudes(solicitudesArray);
     } catch (err) {
       console.error("Error al cargar solicitudes:", err);
-      // Use sample data on error so the page is not empty
-      setSolicitudes(SAMPLE_DATA);
+      setError("Error al cargar las solicitudes. Por favor, intente nuevamente.");
     } finally {
       setLoading(false);
     }
@@ -83,49 +43,32 @@ export default function GestionSolicitudesCompensacion() {
     fetchSolicitudes();
   }, []);
 
-  const handleNewSubmit = (e) => {
-    e.preventDefault();
-    const newSolicitud = {
-      id: solicitudes.length + 100,
-      employee: { name: "Usuario Actual" },
-      workDate: newForm.workDate,
-      requestedCompensationDate: newForm.requestedCompensationDate,
-      status: "Pending",
-      justification: newForm.justification,
-    };
-    setSolicitudes([newSolicitud, ...solicitudes]);
-    setShowNewModal(false);
-    setNewForm({
-      workDate: "",
-      requestedCompensationDate: "",
-      justification: "",
-    });
-    setSuccess("Solicitud creada exitosamente.");
-    setTimeout(() => setSuccess(""), 3000);
-  };
-
   const handleDecision = async (id, status) => {
     setError("");
     setSuccess("");
+    
+    let justification = "";
+    if (status === "Rejected") {
+      justification = prompt("Motivo de rechazo:");
+      if (justification === null) return;
+    }
+
     try {
-      const justification =
-        status === "Rejected" ? prompt("Motivo de rechazo:") : "";
-
-      // Si el usuario cancela el prompt para rechazo, no continuar
-      if (status === "Rejected" && justification === null) {
-        return;
-      }
-
-      await axios.put(`/api/CompensationRequest/${id}/status`, {
-        status,
-        justification,
-        approvedById: null, // El backend lo puede obtener del token si es necesario
+      const response = await fetch(`${API_CONFIG.BASE_URL}/api/CompensationRequest/${id}/status`, {
+        method: "PUT",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          status,
+          justification,
+        }),
       });
 
+      if (!response.ok) {
+        throw new Error("Error al actualizar solicitud");
+      }
+
       setSuccess(
-        `Solicitud ${
-          status === "Approved" ? "aprobada" : "rechazada"
-        } correctamente.`,
+        `Solicitud ${status === "Approved" ? "aprobada" : "rechazada"} correctamente.`
       );
       fetchSolicitudes();
     } catch (err) {
@@ -134,167 +77,264 @@ export default function GestionSolicitudesCompensacion() {
     }
   };
 
-  // Función para obtener el indicador de estado
+  const handleDelete = async (id) => {
+    if (!confirm("¿Está seguro de eliminar esta solicitud?")) return;
+
+    try {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/api/CompensationRequest/${id}`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+      });
+
+      if (!response.ok) {
+        throw new Error("Error al eliminar solicitud");
+      }
+
+      setSuccess("Solicitud eliminada correctamente.");
+      fetchSolicitudes();
+    } catch (err) {
+      console.error("Error al eliminar solicitud:", err);
+      setError("Error al eliminar la solicitud.");
+    }
+  };
+
   const getStatusIndicator = (status) => {
-    const statusClass = status.toLowerCase();
-    const statusText = {
-      pending: "Pendiente",
-      approved: "Aprobada",
-      rejected: "Rechazada",
+    const statusConfig = {
+      pending: { text: "Pendiente", icon: Clock, className: "pending" },
+      approved: { text: "Aprobada", icon: CheckCircle, className: "approved" },
+      rejected: { text: "Rechazada", icon: XCircle, className: "rejected" },
     };
 
+    const config = statusConfig[status?.toLowerCase()] || statusConfig.pending;
+    const Icon = config.icon;
+
     return (
-      <span className={`status-indicator ${statusClass}`}>
-        {statusText[statusClass] || status}
+      <span className={`status-indicator ${config.className}`}>
+        <Icon size={16} />
+        {config.text}
       </span>
     );
   };
 
+  const viewDetails = (solicitud) => {
+    setSelectedRequest(solicitud);
+    setShowDetailModal(true);
+  };
+
   return (
-    <div className="autorizacion-form gestion-solicitudes-component">
+    <div className="gestion-solicitudes-component">
       <div className="comp-header">
-        <h2>Gestión de Solicitudes de Compensación</h2>
-        <button
-          className="btn-new-request"
-          onClick={() => setShowNewModal(true)}
-        >
-          + Nueva Solicitud
-        </button>
+        <div>
+          <h2>Gestión de Solicitudes de Compensación</h2>
+          <p className="subtitle">
+            Administre las solicitudes de compensación de días trabajados
+          </p>
+        </div>
+        <div className="header-stats">
+          <div className="stat-card pending">
+            <span className="stat-value">
+              {solicitudes.filter((s) => s.status === "Pending").length}
+            </span>
+            <span className="stat-label">Pendientes</span>
+          </div>
+          <div className="stat-card approved">
+            <span className="stat-value">
+              {solicitudes.filter((s) => s.status === "Approved").length}
+            </span>
+            <span className="stat-label">Aprobadas</span>
+          </div>
+          <div className="stat-card rejected">
+            <span className="stat-value">
+              {solicitudes.filter((s) => s.status === "Rejected").length}
+            </span>
+            <span className="stat-label">Rechazadas</span>
+          </div>
+        </div>
       </div>
 
-      {loading && <p>Cargando solicitudes...</p>}
+      {loading && (
+        <div className="loading-state">
+          <div className="spinner"></div>
+          <p>Cargando solicitudes...</p>
+        </div>
+      )}
+
       {error && <div className="error-msg">{error}</div>}
       {success && <div className="success-msg">{success}</div>}
 
       {!loading && solicitudes.length === 0 && (
-        <p>No hay solicitudes pendientes.</p>
+        <div className="empty-state">
+          <p>No hay solicitudes de compensación registradas.</p>
+        </div>
       )}
 
       {!loading && solicitudes.length > 0 && (
-        <table className="solicitudes-table">
-          <thead>
-            <tr>
-              <th>Empleado</th>
-              <th>Fecha Trabajada</th>
-              <th>Día Solicitado</th>
-              <th>Estado</th>
-              <th>Justificación</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {solicitudes.map((s) => (
-              <tr key={s.id} data-status={s.status}>
-                <td data-label="Empleado">
-                  {s.employee?.name || s.employeeId}
-                </td>
-                <td data-label="Fecha Trabajada">
-                  {dayjs(s.workDate).format("DD/MM/YYYY")}
-                </td>
-                <td data-label="Día Solicitado">
-                  {dayjs(s.requestedCompensationDate).format("DD/MM/YYYY")}
-                </td>
-                <td data-label="Estado">{getStatusIndicator(s.status)}</td>
-                <td data-label="Justificación">{s.justification || "-"}</td>
-                <td data-label="Acciones">
-                  {s.status === "Pending" &&
-                    (userRole === "manager" || userRole === "superusuario") && (
-                      <>
-                        <button
-                          onClick={() => handleDecision(s.id, "Approved")}
-                          title="Aprobar solicitud"
-                        >
-                          Aprobar
-                        </button>
-                        <button
-                          onClick={() => handleDecision(s.id, "Rejected")}
-                          title="Rechazar solicitud"
-                        >
-                          Rechazar
-                        </button>
-                      </>
-                    )}
-                  {s.status !== "Pending" && (
-                    <span style={{ color: "#6b7280", fontStyle: "italic" }}>
-                      Procesada
-                    </span>
-                  )}
-                </td>
+        <div className="table-container">
+          <table className="solicitudes-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Empleado</th>
+                <th>Fecha Trabajada</th>
+                <th>Día Solicitado</th>
+                <th>Estado</th>
+                <th>Aprobado Por</th>
+                <th>Fecha Aprobación</th>
+                <th>Justificación</th>
+                <th>Acciones</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {solicitudes.map((s) => (
+                <tr key={s.id} data-status={s.status?.toLowerCase()}>
+                  <td data-label="ID">#{s.id}</td>
+                  <td data-label="Empleado">
+                    {s.employee?.name || `ID: ${s.employeeId}`}
+                  </td>
+                  <td data-label="Fecha Trabajada">
+                    {dayjs(s.workDate).format("DD/MM/YYYY")}
+                  </td>
+                  <td data-label="Día Solicitado">
+                    {dayjs(s.requestedCompensationDate).format("DD/MM/YYYY")}
+                  </td>
+                  <td data-label="Estado">{getStatusIndicator(s.status)}</td>
+                  <td data-label="Aprobado Por">
+                    {s.approvedBy?.name || "-"}
+                  </td>
+                  <td data-label="Fecha Aprobación">
+                    {s.approvalDate
+                      ? dayjs(s.approvalDate).format("DD/MM/YYYY HH:mm")
+                      : "-"}
+                  </td>
+                  <td data-label="Justificación" className="justification-cell">
+                    {s.justification ? (
+                      <span className="justification-text">{s.justification}</span>
+                    ) : (
+                      "-"
+                    )}
+                  </td>
+                  <td data-label="Acciones">
+                    <div className="action-buttons">
+                      <button
+                        className="btn-icon btn-view"
+                        onClick={() => viewDetails(s)}
+                        title="Ver detalles"
+                      >
+                        <Eye size={16} />
+                      </button>
+                      {s.status === "Pending" &&
+                        (userRole === "manager" || userRole === "superusuario") && (
+                          <>
+                            <button
+                              className="btn-approve"
+                              onClick={() => handleDecision(s.id, "Approved")}
+                              title="Aprobar solicitud"
+                            >
+                              <CheckCircle size={16} />
+                              Aprobar
+                            </button>
+                            <button
+                              className="btn-reject"
+                              onClick={() => handleDecision(s.id, "Rejected")}
+                              title="Rechazar solicitud"
+                            >
+                              <XCircle size={16} />
+                              Rechazar
+                            </button>
+                          </>
+                        )}
+                      {(userRole === "superusuario") && (
+                        <button
+                          className="btn-icon btn-delete"
+                          onClick={() => handleDelete(s.id)}
+                          title="Eliminar solicitud"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      )}
+                      {s.status !== "Pending" &&
+                        userRole !== "superusuario" && (
+                          <span className="processed-label">Procesada</span>
+                        )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
-      {showNewModal && (
+      {/* Detail Modal */}
+      {showDetailModal && selectedRequest && (
         <div
           className="comp-modal-overlay"
-          onClick={() => setShowNewModal(false)}
+          onClick={() => setShowDetailModal(false)}
         >
           <div
-            className="comp-modal-content"
+            className="comp-modal-content detail-modal"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="comp-modal-header">
-              <h3>Nueva Solicitud de Compensación</h3>
+              <h3>Detalle de Solicitud #{selectedRequest.id}</h3>
               <button
                 className="close-btn"
-                onClick={() => setShowNewModal(false)}
+                onClick={() => setShowDetailModal(false)}
               >
                 ×
               </button>
             </div>
-            <form onSubmit={handleNewSubmit} className="comp-modal-body">
-              <div className="comp-form-group">
-                <label>Fecha Trabajada</label>
-                <input
-                  type="date"
-                  value={newForm.workDate}
-                  onChange={(e) =>
-                    setNewForm({ ...newForm, workDate: e.target.value })
-                  }
-                  required
-                />
+            <div className="comp-modal-body">
+              <div className="detail-grid">
+                <div className="detail-item">
+                  <label>Empleado:</label>
+                  <span>
+                    {selectedRequest.employee?.name ||
+                      `ID: ${selectedRequest.employeeId}`}
+                  </span>
+                </div>
+                <div className="detail-item">
+                  <label>Estado:</label>
+                  {getStatusIndicator(selectedRequest.status)}
+                </div>
+                <div className="detail-item">
+                  <label>Fecha Trabajada:</label>
+                  <span>
+                    {dayjs(selectedRequest.workDate).format("DD/MM/YYYY")}
+                  </span>
+                </div>
+                <div className="detail-item">
+                  <label>Día de Compensación:</label>
+                  <span>
+                    {dayjs(selectedRequest.requestedCompensationDate).format(
+                      "DD/MM/YYYY"
+                    )}
+                  </span>
+                </div>
+                {selectedRequest.approvedBy && (
+                  <div className="detail-item">
+                    <label>Aprobado Por:</label>
+                    <span>{selectedRequest.approvedBy.name}</span>
+                  </div>
+                )}
+                {selectedRequest.approvalDate && (
+                  <div className="detail-item">
+                    <label>Fecha de Aprobación:</label>
+                    <span>
+                      {dayjs(selectedRequest.approvalDate).format(
+                        "DD/MM/YYYY HH:mm"
+                      )}
+                    </span>
+                  </div>
+                )}
+                <div className="detail-item full-width">
+                  <label>Justificación:</label>
+                  <p className="justification-full">
+                    {selectedRequest.justification || "Sin justificación"}
+                  </p>
+                </div>
               </div>
-              <div className="comp-form-group">
-                <label>Día de Compensación Solicitado</label>
-                <input
-                  type="date"
-                  value={newForm.requestedCompensationDate}
-                  onChange={(e) =>
-                    setNewForm({
-                      ...newForm,
-                      requestedCompensationDate: e.target.value,
-                    })
-                  }
-                  required
-                />
-              </div>
-              <div className="comp-form-group">
-                <label>Justificación</label>
-                <textarea
-                  value={newForm.justification}
-                  onChange={(e) =>
-                    setNewForm({ ...newForm, justification: e.target.value })
-                  }
-                  placeholder="Describa el motivo de la solicitud..."
-                  rows={3}
-                  required
-                />
-              </div>
-              <div className="comp-form-actions">
-                <button
-                  type="button"
-                  className="btn-cancel"
-                  onClick={() => setShowNewModal(false)}
-                >
-                  Cancelar
-                </button>
-                <button type="submit" className="btn-submit">
-                  Enviar Solicitud
-                </button>
-              </div>
-            </form>
+            </div>
           </div>
         </div>
       )}

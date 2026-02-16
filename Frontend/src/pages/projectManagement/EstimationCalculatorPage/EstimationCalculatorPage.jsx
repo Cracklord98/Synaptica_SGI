@@ -43,6 +43,7 @@ import {
   BarChart3,
 } from "lucide-react";
 import { createEstimation, getAllEstimations } from "../../../api/estimation.api";
+import { getAllProjects } from "../../../api/project.api";
 import "./EstimationCalculatorPage.scss";
 
 const { Option } = Select;
@@ -183,6 +184,8 @@ const EstimationCalculatorPage = () => {
   });
   const [showEducation, setShowEducation] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [projects, setProjects] = useState([]);
+  const [selectedProjectId, setSelectedProjectId] = useState(null);
   // const [recentEstimations, setRecentEstimations] = useState([]); // Removed unused
   const resultsRef = useRef(null);
 
@@ -195,9 +198,19 @@ const EstimationCalculatorPage = () => {
     }
   }, []);
 
+  const fetchProjects = useCallback(async () => {
+    try {
+      const data = await getAllProjects();
+      setProjects(data);
+    } catch (error) {
+      console.error("Error fetching projects:", error);
+    }
+  }, []);
+
   useEffect(() => {
     fetchEstimations();
-  }, [fetchEstimations]);
+    fetchProjects();
+  }, [fetchEstimations, fetchProjects]);
 
   // ---- Cálculos ----
 
@@ -462,22 +475,32 @@ const EstimationCalculatorPage = () => {
   };
 
   const saveToSystem = async () => {
+    if (!selectedProjectId) {
+      notification.warning({
+        message: "Proyecto requerido",
+        description: "Por favor seleccione un proyecto antes de guardar.",
+      });
+      return;
+    }
+
     setIsSaving(true);
     try {
+      const selectedProject = projects.find(p => p.id === selectedProjectId);
       const estimationData = {
-        projectName: tasks[0]?.name || "Estimación Sin Nombre",
+        projectId: selectedProjectId,
+        projectName: selectedProject?.name || tasks[0]?.name || "Estimación Sin Nombre",
         totalIdealHours: totals.idealHours,
         totalAdjustedHours: totals.totalEffort,
         bufferPercentage: globalConfig.bufferPercentage,
         riskLevel: totals.maxRisk.riskLevel,
         confidenceLevel: totals.avgConfidence,
-        rawDataJson: JSON.stringify({ tasks, globalConfig, totals })
+        rawDataJson: JSON.stringify({ tasks, globalConfig, totals, projectId: selectedProjectId })
       };
       
       await createEstimation(estimationData);
       notification.success({
         message: "Estimación guardada",
-        description: "Se ha guardado en el sistema correctamente.",
+        description: `Se ha vinculado al proyecto "${selectedProject?.name}" correctamente.`,
       });
       fetchEstimations();
     } catch (error) {
@@ -604,6 +627,28 @@ const EstimationCalculatorPage = () => {
         }
       >
         <div className="global-config-grid">
+          <div className="config-field">
+            <label>
+              <Target size={14} />
+              Proyecto vinculado
+            </label>
+            <Select
+              value={selectedProjectId}
+              onChange={setSelectedProjectId}
+              placeholder="Seleccione un proyecto..."
+              style={{ width: "100%" }}
+              allowClear
+            >
+              {projects.map((project) => (
+                <Option key={project.id} value={project.id}>
+                  {project.name} {project.clientName && `- ${project.clientName}`}
+                </Option>
+              ))}
+            </Select>
+            <span className="config-hint">
+              Vincule esta estimación a un proyecto específico
+            </span>
+          </div>
           <div className="config-field">
             <label>
               <Clock size={14} />

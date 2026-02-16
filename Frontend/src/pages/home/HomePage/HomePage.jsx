@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../hooks/useAuth";
 import {
@@ -15,12 +16,23 @@ import {
   ChevronDown,
   Star,
   Rocket,
+  BrainCircuit,
+  Database,
+  LineChart,
+  Cloud,
+  Layers,
+  Sun,
+  Moon,
 } from "lucide-react";
+import { Carousel } from "antd";
+import { useTheme } from "../../../hooks/useTheme";
 import "./HomePage.scss";
 
 const HomePage = () => {
   const navigate = useNavigate();
   const { auth } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const [scrolled, setScrolled] = useState(false);
 
   const solutions = [
     {
@@ -50,10 +62,10 @@ const HomePage = () => {
   ];
 
   const stats = [
-    { value: "99.9%", label: "Disponibilidad garantizada", icon: Shield },
-    { value: "+500", label: "Usuarios activos", icon: Users },
-    { value: "24/7", label: "Soporte técnico", icon: Clock },
-    { value: "100%", label: "Cumplimiento legal", icon: Award },
+    { value: "SGI", label: "Sistema de Gestión Integral", icon: Shield },
+    { value: "85", label: "Usuarios activos ahora", icon: Users },
+    { value: "24/7", label: "Monitoreo de procesos", icon: Clock },
+    { value: "100%", label: "Eficiencia operativa", icon: Award },
   ];
 
   const features = [
@@ -77,6 +89,44 @@ const HomePage = () => {
     },
   ];
 
+  const services = [
+    {
+      title: "Gobierno y Calidad de Datos",
+      description: "Garantiza precisión, cumplimiento y trazabilidad en tus datos.",
+      icon: Shield,
+      image: "/src/assets/images/services/service_governance.png",
+      color: "gold",
+    },
+    {
+      title: "Ingeniería & DataOps",
+      description: "Integra, automatiza y escala tus flujos de información.",
+      icon: Database,
+      image: "/src/assets/images/services/service_dataops.png",
+      color: "copper",
+    },
+    {
+      title: "Analítica Avanzada & Machine Learning",
+      description: "Predice, optimiza y genera ventaja competitiva con IA.",
+      icon: BrainCircuit,
+      image: "/src/assets/images/services/service_analytics.png",
+      color: "blue",
+    },
+    {
+      title: "Visualización & Reporting",
+      description: "Toma decisiones claras con dashboards inteligentes.",
+      icon: LineChart,
+      image: "/src/assets/images/services/service_visualization.png",
+      color: "gold",
+    },
+    {
+      title: "Servicios Multinube",
+      description: "Escala con confianza en AWS, Azure y SAS Viya.",
+      icon: Cloud,
+      image: "/src/assets/images/services/service_multicloud.png",
+      color: "dark",
+    },
+  ];
+
   const scrollToContent = () => {
     window.scrollTo({
       top: window.innerHeight - 100,
@@ -92,7 +142,16 @@ const HomePage = () => {
   };
 
   return (
-    <div className="homepage">
+    <div className={`home-page ${scrolled ? "scrolled" : ""}`}>
+      {/* Theme Toggle */}
+      <button 
+        className="theme-toggle" 
+        onClick={toggleTheme}
+        aria-label="Toggle Theme"
+      >
+        {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+      </button>
+
       {/* Hero Section */}
       <section className="hero-section">
         <div className="hero-background">
@@ -104,19 +163,16 @@ const HomePage = () => {
 
         <div className="hero-content">
           <div className="hero-badge">
-            <Sparkles size={16} />
-            <span>Sistema de Gestión Integral</span>
+            <Sparkles size={16} className="badge-icon" />
+            <span>Plataforma Synaptica SGI</span>
           </div>
 
           <h1 className="hero-title">
-            Gestiona tu equipo con
-            <span className="gradient-text"> inteligencia</span>
+            Impulsando la <span className="highlight">Excelencia</span> Operativa
           </h1>
 
           <p className="hero-subtitle">
-            Synaptica SGI centraliza la gestión de horas extra, autorizaciones,
-            compensaciones y proyectos en una plataforma unificada, segura y
-            fácil de usar.
+            Gestiona el talento humano, proyectos y procesos internos con la tecnología de vanguardia de Synaptica.
           </p>
 
           <div className="hero-buttons">
@@ -133,21 +189,14 @@ const HomePage = () => {
             </button>
           </div>
 
-          <div className="hero-trust">
-            <span>Plataforma de confianza para</span>
-            <div className="trust-logos">
-              <div className="trust-item">
-                <Building2 size={20} />
-                <span>Empresas</span>
-              </div>
-              <div className="trust-item">
-                <Users size={20} />
-                <span>+500 usuarios</span>
-              </div>
-              <div className="trust-item">
-                <Shield size={20} />
-                <span>100% Seguro</span>
-              </div>
+          <div className="hero-status-pills">
+            <div className="status-pill">
+              <span className="dot pulse"></span>
+              <span className="label">SGI en Tiempo Real</span>
+            </div>
+            <div className="status-pill">
+              <Shield size={14} />
+              <span className="label">Conexión Segura</span>
             </div>
           </div>
         </div>
@@ -206,6 +255,51 @@ const HomePage = () => {
         </section>
       )}
 
+
+
+      {/* Services Carousel Section */}
+      <section className="services-section">
+        <div className="container">
+          <div className="section-header center">
+            <span className="section-badge">Nuestros Servicios</span>
+            <h2 className="section-title">Soluciones Integrales de Consultoría</h2>
+            <p className="section-description">
+              Impulsamos la transformación digital con un enfoque end-to-end.
+            </p>
+          </div>
+
+          <Carousel
+            autoplay
+            effect="fade"
+            className="services-carousel"
+            autoplaySpeed={5000}
+          >
+            {services.map((service, index) => (
+              <div key={index} className="carousel-slide">
+                <div className={`slide-card ${service.color}`}>
+                  <div className="slide-content">
+                    <div className="slide-icon">
+                      <service.icon size={28} />
+                    </div>
+                    <h3>{service.title}</h3>
+                    <p>{service.description}</p>
+                    <div className="slide-action">
+                      <span>Explorar módulo</span>
+                      <ArrowRight size={18} />
+                    </div>
+                  </div>
+                  <div className="slide-visual">
+                    <div className="visual-image-container">
+                      <img src={service.image} alt={service.title} className="slide-img" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </Carousel>
+        </div>
+      </section>
+ 
       {/* Stats Section */}
       <section className="stats-section">
         <div className="container">
@@ -215,9 +309,9 @@ const HomePage = () => {
                 <div className="stat-icon">
                   <stat.icon size={24} />
                 </div>
-                <div className="stat-content">
-                  <div className="stat-value">{stat.value}</div>
-                  <div className="stat-label">{stat.label}</div>
+                <div className="stat-info">
+                  <span className="stat-value">{stat.value}</span>
+                  <span className="stat-label">{stat.label}</span>
                 </div>
               </div>
             ))}
@@ -232,12 +326,12 @@ const HomePage = () => {
             <div className="features-content">
               <span className="section-badge">¿Por qué Synaptica?</span>
               <h2 className="section-title">
-                Diseñado para empresas que valoran la eficiencia
+                Potenciando nuestra Evolución Estratégica
               </h2>
               <p className="section-description">
-                Synaptica SGI combina tecnología de punta con una experiencia de
-                usuario excepcional para ofrecerte la mejor herramienta de
-                gestión del mercado.
+                Synaptica SGI es el ecosistema digital diseñado exclusivamente para
+                optimizar nuestra operatividad, centralizando procesos y elevando
+                el estándar de excelencia de todo nuestro equipo.
               </p>
 
               <div className="features-list">

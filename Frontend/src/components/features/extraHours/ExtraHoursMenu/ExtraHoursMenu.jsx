@@ -21,16 +21,9 @@ import {
   ArrowRight,
   GripVertical,
   LayoutGrid,
-  Zap,
-  Database,
-  Award,
-  Target,
   Lock,
   LockOpen,
   Calculator,
-  BrainCircuit,
-  LineChart,
-  Cloud,
 } from "lucide-react";
 
 const ExtraHoursMenu = () => {

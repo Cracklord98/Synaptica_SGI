@@ -1,6 +1,7 @@
-using ExtraHours.API.Model;
+using Synaptica.API.Dto;
+using Synaptica.API.Model;
 
-namespace ExtraHours.API.Repositories.Interfaces
+namespace Synaptica.API.Repositories.Interfaces
 {
     public interface IVacationRepository
     {

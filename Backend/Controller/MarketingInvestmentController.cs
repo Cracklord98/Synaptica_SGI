@@ -1,12 +1,14 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
-using ExtraHours.API.Data;
-using ExtraHours.API.Model;
+using Synaptica.API.Data;
+using Synaptica.API.Model;
 
-namespace ExtraHours.API.Controller
+namespace Synaptica.API.Controller
 {
     [Route("api/marketing/investments")]
     [ApiController]
+    [Authorize]
     public class MarketingInvestmentController : ControllerBase
     {
         private readonly AppDbContext _context;
@@ -19,7 +21,7 @@ namespace ExtraHours.API.Controller
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] int? year, [FromQuery] int? month, [FromQuery] long? channelId)
         {
-            var query = _context.marketingInvestments
+            var query = _context.MarketingInvestments
                 .Include(i => i.Channel)
                 .AsQueryable();
 
@@ -38,7 +40,7 @@ namespace ExtraHours.API.Controller
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(long id)
         {
-            var investment = await _context.marketingInvestments
+            var investment = await _context.MarketingInvestments
                 .Include(i => i.Channel)
                 .FirstOrDefaultAsync(i => i.Id == id);
             if (investment == null) return NotFound();
@@ -49,7 +51,7 @@ namespace ExtraHours.API.Controller
         public async Task<IActionResult> Create([FromBody] MarketingInvestment investment)
         {
             investment.CreatedAt = DateTime.UtcNow;
-            _context.marketingInvestments.Add(investment);
+            _context.MarketingInvestments.Add(investment);
             await _context.SaveChangesAsync();
             return CreatedAtAction(nameof(GetById), new { id = investment.Id }, investment);
         }
@@ -57,7 +59,7 @@ namespace ExtraHours.API.Controller
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(long id, [FromBody] MarketingInvestment investment)
         {
-            var existing = await _context.marketingInvestments.FindAsync(id);
+            var existing = await _context.MarketingInvestments.FindAsync(id);
             if (existing == null) return NotFound();
 
             existing.ChannelId = investment.ChannelId;
@@ -73,10 +75,10 @@ namespace ExtraHours.API.Controller
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(long id)
         {
-            var investment = await _context.marketingInvestments.FindAsync(id);
+            var investment = await _context.MarketingInvestments.FindAsync(id);
             if (investment == null) return NotFound();
 
-            _context.marketingInvestments.Remove(investment);
+            _context.MarketingInvestments.Remove(investment);
             await _context.SaveChangesAsync();
             return NoContent();
         }
@@ -87,7 +89,7 @@ namespace ExtraHours.API.Controller
         {
             var targetYear = year ?? DateTime.UtcNow.Year;
 
-            var investments = await _context.marketingInvestments
+            var investments = await _context.MarketingInvestments
                 .Where(i => i.Year == targetYear)
                 .Include(i => i.Channel)
                 .ToListAsync();

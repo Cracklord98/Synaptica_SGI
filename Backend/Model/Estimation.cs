@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace ExtraHours.API.Model
+namespace Synaptica.API.Model
 {
     [Table("estimations")]
     public class Estimation
@@ -33,5 +33,11 @@ namespace ExtraHours.API.Model
 
         [Column("raw_data_json", TypeName = "text")]
         public string RawDataJson { get; set; } = string.Empty;
+
+        [Column("project_id")]
+        public long? ProjectId { get; set; }
+
+        [ForeignKey("ProjectId")]
+        public Project? Project { get; set; }
     }
 }

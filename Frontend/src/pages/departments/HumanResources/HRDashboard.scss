@@ -540,7 +540,9 @@
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 
     .matrix-header {
-      text-align: center;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
       margin-bottom: 2rem;
 
       h2 {
@@ -675,6 +677,29 @@
             padding: 0.5rem;
             border-radius: 6px;
             box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+
+            .chip-header {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+            }
+
+            .edit-eval-btn {
+              background: none;
+              border: none;
+              cursor: pointer;
+              color: var(--text-tertiary, #94a3b8);
+              padding: 2px;
+              border-radius: 4px;
+              display: flex;
+              align-items: center;
+              transition: all 0.2s;
+
+              &:hover {
+                background: #eef2ff;
+                color: #6366f1;
+              }
+            }
 
             .emp-name {
               display: block;

@@ -1,8 +1,8 @@
-﻿using ExtraHours.API.Model;
-using ExtraHours.API.Repositories.Interfaces;
+﻿using Synaptica.API.Model;
+using Synaptica.API.Repositories.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
-namespace ExtraHours.API.Controller
+namespace Synaptica.API.Controller
 {
     [Route("api/[controller]")]
     [ApiController]

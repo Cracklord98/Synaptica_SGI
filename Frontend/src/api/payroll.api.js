@@ -1,5 +1,5 @@
 import { API_CONFIG } from "../environments/api.config";
-import { getAuthHeaders } from "../environments/http-headers";
+import { getAuthHeaders } from "../environments/api.config";
 
 export const getPayrollStats = async () => {
     try {

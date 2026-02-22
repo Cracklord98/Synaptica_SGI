@@ -1,5 +1,5 @@
 import { API_CONFIG } from "../environments/api.config";
-import { getAuthHeaders } from "../environments/http-headers";
+import { getAuthHeaders } from "../environments/api.config";
 
 export const getAllProspects = async () => {
     try {
@@ -25,8 +25,11 @@ export const createProspect = async (prospectData) => {
             },
             body: JSON.stringify(prospectData),
         });
-        if (!response.ok) throw new Error("Error creating prospect");
-        return await response.json();
+        if (!response.ok) {
+            const txt = await response.text();
+            throw new Error(txt || "Error creating prospect");
+        }
+        return JSON.parse(await response.text());
     } catch (error) {
         console.error("Error in createProspect:", error);
         throw error;
@@ -41,9 +44,13 @@ export const updateProspect = async (id, prospectData) => {
                 ...getAuthHeaders(),
                 "Content-Type": "application/json",
             },
-            body: JSON.stringify(prospectData),
+            body: JSON.stringify({ ...prospectData, id }),
         });
-        if (!response.ok) throw new Error("Error updating prospect");
+        if (!response.ok) {
+            const errorText = await response.text().catch(() => "");
+            console.error("Update prospect failed:", response.status, errorText);
+            throw new Error(`Error ${response.status}: ${errorText || response.statusText}`);
+        }
         // PUT returns NoContent (204), so no JSON body
         return true;
     } catch (error) {

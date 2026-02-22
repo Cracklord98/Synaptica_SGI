@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   Input,
   Table,
@@ -24,6 +24,7 @@ import {
   findExtraHourByDateRange,
   findManagerEmployeesExtraHours,
 } from "../../../../api/extraHour.api";
+import { findManager } from "../../../../api/manager.api";
 import { columns } from "@utils/tableColumns.jsx";
 import { generateXLSReport } from "@utils/generateXLSReport.js";
 // import PowerBIDashboard from "./PowerBIDashboard";
@@ -42,6 +43,8 @@ export const ReportInfo = () => {
   const [error, setError] = useState(null);
   const [selectedRange, setSelectedRange] = useState([]);
   const [searchValue, setSearchValue] = useState("");
+  const [selectedManager, setSelectedManager] = useState(null);
+  const [managersList, setManagersList] = useState([]);
   const [role, setRole] = useState(null);
   const [loggedInEmployeeId, setLoggedInEmployeeId] = useState(null);
   const [approvalFilter, setApprovalFilter] = useState("all");
@@ -83,6 +86,19 @@ export const ReportInfo = () => {
     } else {
       console.log("No se encontró el ID del usuario en localStorage.");
     }
+
+    // Load managers list for admins
+    const fetchManagers = async () => {
+      try {
+        const managers = await findManager("all");
+        if (Array.isArray(managers)) {
+          setManagersList(managers);
+        }
+      } catch (err) {
+        console.error("Error cargando managers:", err);
+      }
+    };
+    fetchManagers();
   }, []);
 
   useEffect(() => {
@@ -90,7 +106,7 @@ export const ReportInfo = () => {
     if (role === "empleado" && loggedInEmployeeId) {
       handleSearch();
     }
-  }, [role, loggedInEmployeeId]);
+  }, [role, loggedInEmployeeId, handleSearch]);
 
   useEffect(() => {
     if (employeeData.length > 0) {
@@ -98,9 +114,9 @@ export const ReportInfo = () => {
     } else {
       setFilteredData([]);
     }
-  }, [employeeData, approvalFilter]);
+  }, [employeeData, approvalFilter, filterDataByApprovalStatus]);
 
-  const filterDataByApprovalStatus = () => {
+  const filterDataByApprovalStatus = useCallback(() => {
     switch (approvalFilter) {
       case "approved":
         setFilteredData(employeeData.filter((item) => item.approved === true));
@@ -112,7 +128,7 @@ export const ReportInfo = () => {
         setFilteredData(employeeData);
         break;
     }
-  };
+  }, [employeeData, approvalFilter]);
 
   const calculateTotalExtraHours = (extraHour) => {
     return (
@@ -123,7 +139,7 @@ export const ReportInfo = () => {
     );
   };
 
-  const handleSearch = async () => {
+  const handleSearch = useCallback(async () => {
     if (role === "empleado" && selectedRange.length === 2) {
       setError("No tienes permiso para buscar por rango de fechas.");
       return;
@@ -164,12 +180,22 @@ export const ReportInfo = () => {
           startDate.format("YYYY-MM-DD"),
           endDate.format("YYYY-MM-DD"),
         );
+        
+        // Filter by Manager if selected (extraHours includes employee object with manager_id)
+        if (selectedManager && Array.isArray(extraHours)) {
+          extraHours = extraHours.filter(eh => eh.employee && eh.employee.manager_id == selectedManager);
+        }
       } else {
-        setError("No tienes permiso para buscar por rango de fechas.");
+        setError("No tienes permiso para buscar por rango de fechas o faltan criterios.");
         setEmployeeData([]);
         setFilteredData([]);
         setLoading(false);
         return;
+      }
+
+      // Ensure extraHours is an array before processing
+      if (!Array.isArray(extraHours)) {
+        extraHours = extraHours ? [extraHours] : [];
       }
 
       if (extraHours.length > 0) {
@@ -198,13 +224,14 @@ export const ReportInfo = () => {
         setFilteredData([]);
       }
     } catch (error) {
+      console.error(error);
       setError("Error al buscar los datos. Por favor, intente nuevamente.");
       setEmployeeData([]);
       setFilteredData([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, [role, selectedRange, loggedInEmployeeId, searchValue, selectedManager]);
 
   const handleExport = async () => {
     try {
@@ -262,6 +289,23 @@ export const ReportInfo = () => {
             {role !== "empleado" && (
               <RangePicker onChange={(dates) => setSelectedRange(dates)} />
             )}
+            
+            {role === "superusuario" && (
+              <Select
+                placeholder="Filtrar por Manager"
+                allowClear
+                style={{ width: 200 }}
+                onChange={setSelectedManager}
+                value={selectedManager}
+              >
+                {managersList.map(mgr => (
+                  <Option key={mgr.manager_id} value={mgr.manager_id}>
+                    {mgr.manager_name}
+                  </Option>
+                ))}
+              </Select>
+            )}
+
             {role !== "empleado" && (
               <Button
                 type="primary"

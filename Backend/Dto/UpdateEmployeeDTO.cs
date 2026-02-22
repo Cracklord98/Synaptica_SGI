@@ -1,4 +1,4 @@
-﻿namespace ExtraHours.API.Dto
+﻿namespace Synaptica.API.Dto
 {
     public class UpdateEmployeeDTO
     {
@@ -8,5 +8,7 @@
         public long? ManagerId { get; set; }
         public string? ManagerName { get; set; }
         public string? Role { get; set; }
+        public string? Performance { get; set; } // low, medium, high
+        public string? Potential { get; set; }   // low, medium, high
     }
 }

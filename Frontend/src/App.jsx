@@ -4,12 +4,12 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import { ROLE_GROUPS } from "./config/roles";
 import PropTypes from "prop-types";
-import { useAuth } from "./hooks/useAuth";
+
 
 // Providers
 import { AuthProvider } from "./providers/AuthProvider";
 import { ConfigProvider } from "./providers/ConfigProvider";
-import { ThemeProvider } from "./context/ThemeContext";
+import ThemeProvider from "./context/ThemeContext";
 
 // Common components (loaded eagerly — small, always needed)
 import ProtectedRoute from "./components/common/ProtectedRoute/ProtectedRoute";
@@ -245,7 +245,7 @@ function App() {
                   <Route
                     path="/solicitud-compensacion"
                     element={
-                      <Protected roles={ROLE_GROUPS.EMPLOYEE_ONLY}>
+                      <Protected roles={ROLE_GROUPS.ALL}>
                         <SolicitudCompensacionPage />
                       </Protected>
                     }

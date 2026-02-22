@@ -1,10 +1,10 @@
-﻿using ExtraHours.API.Model;
-using ExtraHours.API.Data;
+﻿using Synaptica.API.Model;
+using Synaptica.API.Data;
 using Microsoft.EntityFrameworkCore;
-using ExtraHours.API.Repositories.Interfaces;
-using ExtraHours.API.Dto;
+using Synaptica.API.Repositories.Interfaces;
+using Synaptica.API.Dto;
 
-namespace ExtraHours.API.Repositories.Implementations
+namespace Synaptica.API.Repositories.Implementations
 {
     public class EmployeeRepository : IEmployeeRepository
     {
@@ -17,7 +17,7 @@ namespace ExtraHours.API.Repositories.Implementations
 
         public async Task<List<Employee>> GetEmployeesByManagerIdAsync(long managerId)
         {
-            return await _context.employees
+            return await _context.Employees
                 .Include(e => e.manager)
                 .ThenInclude(m => m!.User)
                 .Where(e => e.manager_id == managerId)
@@ -26,7 +26,7 @@ namespace ExtraHours.API.Repositories.Implementations
 
         public async Task<Employee?> GetByIdAsync(long id)
         {
-            return await _context.employees
+            return await _context.Employees
                 .Include(e => e.manager)
                 .ThenInclude(m => m!.User)
                 .FirstOrDefaultAsync(e => e.id == id);
@@ -34,7 +34,7 @@ namespace ExtraHours.API.Repositories.Implementations
 
         public async Task<List<Employee>> GetAllAsync()
         {
-            return await _context.employees
+            return await _context.Employees
                 .Include(e => e.manager)
                  .ThenInclude(m => m!.User)
                 .ToListAsync();
@@ -42,23 +42,23 @@ namespace ExtraHours.API.Repositories.Implementations
 
         public async Task<Employee> AddAsync(Employee employee)
         {
-            await _context.employees.AddAsync(employee);
+            await _context.Employees.AddAsync(employee);
             await _context.SaveChangesAsync();
             return employee;
         }
 
         public async Task UpdateAsync(Employee employee)
         {
-            _context.employees.Update(employee);
+            _context.Employees.Update(employee);
             await _context.SaveChangesAsync();
         }
 
         public async Task DeleteAsync(long id)
         {
-            var employee = await _context.employees.FindAsync(id);
+            var employee = await _context.Employees.FindAsync(id);
             if (employee != null)
             {
-                _context.employees.Remove(employee);
+                _context.Employees.Remove(employee);
                 await _context.SaveChangesAsync();
             }
             else
@@ -73,7 +73,7 @@ namespace ExtraHours.API.Repositories.Implementations
             Console.WriteLine($"Updating employee with ID: {id}");
             Console.WriteLine($"Recived DTO: Name={dto.Name}, Position={dto.Position}, Salary={dto.Salary}, ManagerId={dto.ManagerId}");
 
-            var employee = await _context.employees
+            var employee = await _context.Employees
                 .Include(e => e.manager)
                 .FirstOrDefaultAsync(e => e.id == id);
 
@@ -83,11 +83,13 @@ namespace ExtraHours.API.Repositories.Implementations
             employee.name = dto.Name ?? employee.name;
             employee.position = dto.Position ?? employee.position;
             employee.salary = dto.Salary ?? employee.salary;
+            employee.performance = dto.Performance ?? employee.performance;
+            employee.potential = dto.Potential ?? employee.potential;
 
             if (dto.ManagerId.HasValue)
             {
                 // Verificar que el nuevo manager exista
-                var manager = await _context.managers.FindAsync(dto.ManagerId.Value);
+                var manager = await _context.Managers.FindAsync(dto.ManagerId.Value);
                 if (manager == null)
                     throw new KeyNotFoundException("Manager no encontrado");
 

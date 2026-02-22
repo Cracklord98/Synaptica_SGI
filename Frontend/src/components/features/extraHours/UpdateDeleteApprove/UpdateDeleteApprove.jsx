@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   Input,
   Table,
@@ -70,11 +70,9 @@ export const UpdateDeleteApprove = () => {
     );
   };
 
-  useEffect(() => {
-    loadEmployeeData();
-  }, []);
 
-  const loadEmployeeData = async () => {
+
+  const loadEmployeeData = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -125,7 +123,13 @@ export const UpdateDeleteApprove = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [isSuperuser, dateRange, weeklyLimit]);
+
+  useEffect(() => {
+    if (userRole) {
+      loadEmployeeData();
+    }
+  }, [userRole, loadEmployeeData]);
 
   const handleDateRangeChange = (dates) => {
     setDateRange(dates);

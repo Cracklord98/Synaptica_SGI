@@ -1,8 +1,8 @@
-using ExtraHours.API.Model;
-using ExtraHours.API.Repositories.Interfaces;
-using ExtraHours.API.Service.Interface;
+using Synaptica.API.Model;
+using Synaptica.API.Repositories.Interfaces;
+using Synaptica.API.Service.Interfaces;
 
-namespace ExtraHours.API.Service.Implementations
+namespace Synaptica.API.Service.Implementations
 {
     public class ProjectAssignmentService : IProjectAssignmentService
     {

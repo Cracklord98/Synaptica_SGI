@@ -1,14 +1,14 @@
-﻿using ExtraHours.API.Model;
+﻿using Synaptica.API.Model;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ExtraHours.API.Service.Interface;
-using ExtraHours.API.Dto;
-using ExtraHours.API.Repositories.Interfaces;
+using Synaptica.API.Service.Interfaces;
+using Synaptica.API.Dto;
+using Synaptica.API.Repositories.Interfaces;
 using System.Threading.Tasks;
-using ExtraHours.API.Repositories.Implementations;
+using Synaptica.API.Repositories.Implementations;
 
 
-namespace ExtraHours.API.Controllers
+namespace Synaptica.API.Controller
 {
     [Route("api/employee")]
     [ApiController]
@@ -82,17 +82,17 @@ namespace ExtraHours.API.Controllers
                     return BadRequest(new { error = "Manager no encontrado con el ID proporcionado" });
 
                 // Verificar si ya existe un usuario con el mismo id
-                if (await _userService.UserExistsAsync((int)dto.Id))
+                if (await _userService.UserExistsAsync(dto.Id))
                     return BadRequest(new { error = "Ya existe un usuario con ese ID" });
 
                 // Generar contraseña cifrada
-                string plainPassword = dto.Password ?? "pasword123";
+                string plainPassword = dto.Password ?? "password123";
                 string hashedPassword = BCrypt.Net.BCrypt.HashPassword(plainPassword);
 
                 // Crear usuario correspondiente
                 var user = new User
                 {
-                    id = (int)dto.Id,
+                    id = dto.Id,
                     email = dto.Email ?? (name.ToLower().Replace(" ", ".") + "@empresa.com"),
                     name = name,
                     passwordHash = hashedPassword,
@@ -269,7 +269,7 @@ namespace ExtraHours.API.Controllers
                 {
                     // Eliminar el usuario asociado
                     Console.WriteLine("Eliminando usuario asociado...");
-                    await _userService.DeleteUserAsync((int)id);
+                    await _userService.DeleteUserAsync(id);
                     Console.WriteLine("Usuario asociado eliminado exitosamente");
                 }
                 catch (Exception ex)
@@ -298,7 +298,7 @@ namespace ExtraHours.API.Controllers
         {
             try
             {
-                var user = await _userService.GetUserByIdAsync((int)id);
+                var user = await _userService.GetUserByIdAsync(id);
                 return user?.role ?? "empleado";
             }
             catch

@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using ExtraHours.API.Model;
-using ExtraHours.API.Service.Implementations;
-using ExtraHours.API.Repositories.Interfaces;
+using Synaptica.API.Model;
+using Synaptica.API.Service.Implementations;
+using Synaptica.API.Repositories.Interfaces;
 using NSubstitute;
 using Xunit;
 
-namespace ExtraHours.API.Tests
+namespace Synaptica.API.Tests
 {
     public class ExtraHourServiceTests
     {

@@ -49,6 +49,7 @@ import weekOfYear from "dayjs/plugin/weekOfYear";
 import isoWeek from "dayjs/plugin/isoWeek";
 import "dayjs/locale/es";
 
+import { useAuth } from "../../../hooks/useAuth";
 import ActivityService, {
   ACTIVITY_TYPES,
   ACTIVITY_STATUSES,
@@ -85,13 +86,21 @@ const ActivityTrackingPage = () => {
   const [projectApplies, setProjectApplies] = useState(false);
   const [form] = Form.useForm();
 
+  const { getUserRole } = useAuth();
+  const userRole = getUserRole();
+
   // Load initial data
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
+      const isAdmin = userRole === "manager" || userRole === "superusuario";
+      const activityFetch = isAdmin 
+        ? ActivityService.getAllActivities() 
+        : ActivityService.getMyActivities();
+
       const [activitiesRes, projectsRes, statsRes] =
         await Promise.all([
-          ActivityService.getMyActivities(),
+          activityFetch,
           ProjectService.getAllProjects(),
           ActivityService.getActivityStatistics(),
         ]);
@@ -105,7 +114,7 @@ const ActivityTrackingPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [selectedDate]);
+  }, [userRole]);
 
   const loadMonthlyData = useCallback(async () => {
     try {

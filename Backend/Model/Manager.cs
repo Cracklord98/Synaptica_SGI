@@ -2,7 +2,7 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
 
-namespace ExtraHours.API.Model
+namespace Synaptica.API.Model
 {
     [Table("managers")]
     public class Manager

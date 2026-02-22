@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using ExtraHours.API.Model;
+using Synaptica.API.Model;
 
-namespace ExtraHours.API.Data
+namespace Synaptica.API.Data
 {
     public static class ModelBuilderExtensions
     {
@@ -86,22 +86,8 @@ namespace ExtraHours.API.Data
                 new Project { Id = 4, Name = "Portal Corporativo", Description = "Nuevo portal para clientes empresariales con dashboard financiero.", Status = "Completed", ClientName = "Banco Internacional", StartDate = DateTime.SpecifyKind(new DateTime(2024, 6, 1), DateTimeKind.Utc), EndDate = DateTime.SpecifyKind(new DateTime(2024, 12, 15), DateTimeKind.Utc), CreatedAt = fixedDate, UpdatedAt = fixedDate }
             );
 
-            // Seed Articles
-            modelBuilder.Entity<Article>().HasData(
-                new Article { Id = 1, Title = "Políticas de Seguridad de la Información", Introduction = "Normas obligatorias para el manejo de datos sensibles bancarios." },
-                new Article { Id = 2, Title = "Guía de Trabajo Remoto", Introduction = "Lineamientos para el trabajo híbrido y acceso a VPN." },
-                new Article { Id = 3, Title = "Beneficios Corporativos 2025", Introduction = "Lista actualizada de convenios y beneficios para empleados." },
-                new Article { Id = 4, Title = "Protocolo de Despliegue a Producción", Introduction = "Pasos requeridos para realizar pases a producción en ambientes controlados." }
-            );
 
-            // Seed ArticlePoints
-            modelBuilder.Entity<ArticlePoint>().HasData(
-                new ArticlePoint { Id = 1, Title = "Clasificación de Datos", Content = "Los datos se clasifican en Públicos, Internos, Confidenciales y Restringidos. Ver anexo A." },
-                new ArticlePoint { Id = 2, Title = "Uso de VPN", Content = "El acceso a servidores de producción debe ser siempre a través de la VPN corporativa con 2FA." },
-                new ArticlePoint { Id = 3, Title = "Horario Flexible", Content = "Se permite flexibilidad de entrada entre 7:00 AM y 9:30 AM." },
-                new ArticlePoint { Id = 4, Title = "Auxilio de Conectividad", Content = "Se otorgará un auxilio mensual para costos de internet a quienes trabajen >60% remoto." },
-                new ArticlePoint { Id = 5, Title = "Ventanas de Mantenimiento", Content = "Los despliegues solo pueden realizarse Martes y Jueves de 10:00 PM a 2:00 AM." }
-            );
+
 
             // Seed ProjectAssignments
             modelBuilder.Entity<ProjectAssignment>().HasData(

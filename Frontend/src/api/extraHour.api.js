@@ -1,5 +1,5 @@
 import { API_CONFIG } from "../environments/api.config";
-import { getAuthHeaders } from "../environments/http-headers";
+import { getAuthHeaders } from "../environments/api.config";
 
 export const addExtraHour = async (extraHour) => {
   try {
@@ -72,7 +72,7 @@ export const calculateExtraHour = async (extraHourData) => {
 export const deleteExtraHour = async (registry) => {
   try {
     const response = await fetch(
-      `${API_CONFIG.BASE_URL}/api/extra-hour/${registry}/delete`,
+      `${API_CONFIG.BASE_URL}/api/extra-hour/${registry}`,
       {
         method: "DELETE",
         headers: getAuthHeaders(),
@@ -269,7 +269,7 @@ export const findManagerEmployeesExtraHours = async (
 export const updateExtraHour = async (registry, updatedValues) => {
   try {
     const response = await fetch(
-      `${API_CONFIG.BASE_URL}/api/extra-hour/${registry}/update`,
+      `${API_CONFIG.BASE_URL}/api/extra-hour/${registry}`,
       {
         method: "PUT",
         headers: getAuthHeaders(),

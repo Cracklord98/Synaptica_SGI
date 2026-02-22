@@ -2,7 +2,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace ExtraHours.API.Model
+namespace Synaptica.API.Model
 {
     [Table("extra_hours")]
     public class ExtraHour
@@ -43,5 +43,11 @@ namespace ExtraHours.API.Model
 
         [ForeignKey("ApprovedByManagerId")]
         public Manager? ApprovedByManager { get; set; }
+
+        [Column("project_id")]
+        public long? ProjectId { get; set; }
+
+        [ForeignKey("ProjectId")]
+        public Project? Project { get; set; }
     }
 }

@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
-using ExtraHours.API.Dto;
-using ExtraHours.API.Service.Interface;
+using Synaptica.API.Dto;
+using Synaptica.API.Service.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 
-namespace ExtraHours.API.Controller
+namespace Synaptica.API.Controller
 {
     [ApiController]
     [Route("api/[controller]")]
@@ -18,7 +18,7 @@ namespace ExtraHours.API.Controller
 
         // POST: api/IngresoAutorizacion
         [HttpPost]
-        [Authorize(Roles = "Manager")]
+        [Authorize(Roles = "manager")]
         public async Task<IActionResult> AutorizarIngreso([FromBody] IngresoAutorizacionDto dto)
         {
             if (!ModelState.IsValid)

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../../../hooks/useAuth";
 import { API_CONFIG } from "../../../environments/api.config";
-import { getAuthHeaders } from "../../../environments/http-headers";
+import { getAuthHeaders } from "../../../environments/api.config";
 import "./SolicitudCompensacionForm.scss";
 
 const initialState = {

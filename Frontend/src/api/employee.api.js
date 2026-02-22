@@ -1,5 +1,5 @@
 import { API_CONFIG } from "../environments/api.config";
-import { getAuthHeaders } from "../environments/http-headers";
+import { getAuthHeaders } from "../environments/api.config";
 
 export const getAllEmployees = async () => {
   try {
@@ -77,6 +77,8 @@ export const updateEmployee = async (employeeId, employeeData) => {
       Salary: employeeData.salary,
       ManagerId: employeeData.manager_id,
       Role: employeeData.role,
+      Performance: employeeData.performance,
+      Potential: employeeData.potential,
     };
 
     const response = await fetch(

@@ -15,12 +15,10 @@ import {
 } from "antd";
 import { 
   UserPlus, 
-  Search as SearchIcon, 
   Edit3, 
   Trash2, 
   Save, 
   X, 
-  UserCheck, 
   ShieldCheck, 
   Briefcase,
   Users as UsersIcon,
@@ -48,11 +46,14 @@ const EmployeeManagement = () => {
   const [isEditModalOpen, setEditModalOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
 
+  const watchedName = Form.useWatch("name", newEmployeeForm);
   useEffect(() => {
-    newEmployeeForm.setFieldsValue({
-      email: generateEmail(newEmployeeForm.getFieldValue("name") || ""),
-    });
-  }, [newEmployeeForm.getFieldValue("name")]);
+    if (watchedName !== undefined) {
+      newEmployeeForm.setFieldsValue({
+        email: generateEmail(watchedName || ""),
+      });
+    }
+  }, [watchedName, newEmployeeForm]);
 
   const generateEmail = (name) => {
     return name ? `${name.toLowerCase().replace(/ /g, ".")}@empresa.com` : "";
@@ -265,7 +266,11 @@ const EmployeeManagement = () => {
                   </Form.Item>
 
                   <Form.Item label="Correo Corporativo (Auto)" name="email">
-                    <Input disabled placeholder="generacion@automatica.com" />
+                    <Input
+                      readOnly
+                      style={{ cursor: "default", background: "var(--form-disabled-bg, #f5f5f5)" }}
+                      placeholder="Se genera automáticamente del nombre"
+                    />
                   </Form.Item>
                 </div>
 

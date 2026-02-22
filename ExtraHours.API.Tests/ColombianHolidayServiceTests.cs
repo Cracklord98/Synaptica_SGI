@@ -1,9 +1,9 @@
-namespace ExtraHours.API.Tests
+namespace Synaptica.API.Tests
 {
     using System;
     using System.Linq;
     using Xunit;
-    using ExtraHours.API.Service.Implementations;
+    using Synaptica.API.Service.Implementations;
 
     public class ColombianHolidayServiceTests
     {

@@ -553,7 +553,10 @@ form {
   .form-container form {
 
     .form-group-date-time .form-field input[type="date"],
-    .form-group-date-time .form-field input[type="time"] {
+    .form-group-date-time .form-field input[type="time"],
+    .hora-extra-item input,
+    .calculated-field,
+    textarea {
       color-scheme: dark;
       color: var(--text-primary);
       background-color: var(--input-bg, #2a2b3d);
@@ -562,6 +565,11 @@ form {
         filter: invert(0.8);
         cursor: pointer;
       }
+    }
+    
+    .calculated-field.total-field {
+      color: $primary-light; // Better contrast than primary-dark on dark bg
+      background-color: rgba($primary-light, 0.15);
     }
   }
 }

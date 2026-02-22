@@ -1,7 +1,7 @@
-﻿using ExtraHours.API.Model;
+﻿using Synaptica.API.Model;
 using System.Security.Claims;
 
-namespace ExtraHours.API.Utils
+namespace Synaptica.API.Utils
 {
     public interface IJWTUtils
     {

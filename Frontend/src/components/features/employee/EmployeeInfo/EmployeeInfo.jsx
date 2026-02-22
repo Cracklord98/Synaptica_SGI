@@ -43,7 +43,7 @@ export const EmployeeInfo = ({ onIdChange, reset, setReset }) => {
       )
       .slice(0, 10) // Limit to 10 results
       .map(emp => ({
-        value: emp.id.toString(),
+        value: `${emp.name} (ID: ${emp.id})`,
         label: (
           <div className="employee-option">
             <User size={14} />
@@ -63,10 +63,11 @@ export const EmployeeInfo = ({ onIdChange, reset, setReset }) => {
     setNotFound(false);
     
     try {
-      const data = await findEmployee(value);
+      const employeeId = option && option.employee ? option.employee.id : value;
+      const data = await findEmployee(employeeId);
       setEmployee(data);
       setNotFound(false);
-      onIdChange(value);
+      onIdChange(employeeId);
       setSearchValue(`${data.name} (ID: ${data.id})`);
     } catch (error) {
       console.error(error);

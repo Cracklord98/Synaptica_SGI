@@ -1,12 +1,12 @@
 using System.Threading.Tasks;
-using ExtraHours.API.Service.Interface;
-using ExtraHours.API.Services;
+using Synaptica.API.Service.Interfaces;
+using Synaptica.API.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 using Xunit;
 
-namespace ExtraHours.API.Tests
+namespace Synaptica.API.Tests
 {
     public class EmailServiceTests
     {

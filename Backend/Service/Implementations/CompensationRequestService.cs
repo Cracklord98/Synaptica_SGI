@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using ExtraHours.API.Data;
-using ExtraHours.API.Model;
-using ExtraHours.API.Service.Interface;
+using Synaptica.API.Data;
+using Synaptica.API.Model;
+using Synaptica.API.Service.Interfaces;
 using System;
 using System.Linq;
 
-namespace ExtraHours.API.Service.Implementations
+namespace Synaptica.API.Service.Implementations
 {
     public class CompensationRequestService : ICompensationRequestService
     {
@@ -21,14 +21,14 @@ namespace ExtraHours.API.Service.Implementations
         {
             request.RequestedAt = DateTime.UtcNow;
             request.Status = "Pending";
-            _context.compensationRequests.Add(request);
+            _context.CompensationRequests.Add(request);
             await _context.SaveChangesAsync();
             return request;
         }
 
         public async Task<IEnumerable<CompensationRequest>> GetAllAsync()
         {
-            return await _context.compensationRequests
+            return await _context.CompensationRequests
                 .Include(cr => cr.Employee)
                 .Include(cr => cr.ApprovedBy)
                 .ToListAsync();
@@ -36,7 +36,7 @@ namespace ExtraHours.API.Service.Implementations
 
         public async Task<CompensationRequest?> GetByIdAsync(int id)
         {
-            return await _context.compensationRequests
+            return await _context.CompensationRequests
                 .Include(cr => cr.Employee)
                 .Include(cr => cr.ApprovedBy)
                 .FirstOrDefaultAsync(cr => cr.Id == id);
@@ -44,7 +44,7 @@ namespace ExtraHours.API.Service.Implementations
 
         public async Task<IEnumerable<CompensationRequest>> GetByEmployeeIdAsync(long employeeId)
         {
-            return await _context.compensationRequests
+            return await _context.CompensationRequests
                 .Where(cr => cr.EmployeeId == employeeId)
                 .Include(cr => cr.Employee)
                 .Include(cr => cr.ApprovedBy)
@@ -53,7 +53,7 @@ namespace ExtraHours.API.Service.Implementations
 
         public async Task<CompensationRequest?> UpdateStatusAsync(int id, string status, string? justification, long? approvedById)
         {
-            var request = await _context.compensationRequests.FindAsync(id);
+            var request = await _context.CompensationRequests.FindAsync(id);
             if (request == null) return null;
             request.Status = status;
             request.Justification = justification;
@@ -65,9 +65,9 @@ namespace ExtraHours.API.Service.Implementations
 
         public async Task<bool> DeleteAsync(int id)
         {
-            var request = await _context.compensationRequests.FindAsync(id);
+            var request = await _context.CompensationRequests.FindAsync(id);
             if (request == null) return false;
-            _context.compensationRequests.Remove(request);
+            _context.CompensationRequests.Remove(request);
             await _context.SaveChangesAsync();
             return true;
         }

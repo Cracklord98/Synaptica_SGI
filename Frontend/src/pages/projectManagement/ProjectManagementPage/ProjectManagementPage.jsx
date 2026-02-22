@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { Calculator, CalendarDays, ArrowRight } from "lucide-react";
 import {
   Card,
   Table,
@@ -21,17 +22,17 @@ import {
   Avatar,
   List,
   Popconfirm,
-  Divider,
+
   Empty,
+  Descriptions,
+  Badge,
 } from "antd";
 import {
   PlusOutlined,
   EditOutlined,
-  DeleteOutlined,
   TeamOutlined,
   ProjectOutlined,
   ClockCircleOutlined,
-  UserAddOutlined,
   BarChartOutlined,
   FolderOpenOutlined,
   CheckCircleOutlined,
@@ -58,6 +59,7 @@ import "dayjs/locale/es";
 import ProjectService from "../../../api/project.api";
 import { getAllEmployees } from "../../../api/employee.api";
 import ActivityService from "../../../api/activity.api";
+import { getEstimationsByProject } from "../../../api/estimation.api";
 import "./ProjectManagementPage.scss";
 
 dayjs.locale("es");
@@ -117,10 +119,12 @@ const ProjectManagementPage = () => {
   const [employees, setEmployees] = useState([]);
   const [selectedProject, setSelectedProject] = useState(null);
   const [projectDetails, setProjectDetails] = useState(null);
+  const [projectEstimations, setProjectEstimations] = useState([]);
   const [teamDashboard, setTeamDashboard] = useState(null);
   const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [assignModalVisible, setAssignModalVisible] = useState(false);
+  const [detailsModalVisible, setDetailsModalVisible] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
   const [activeTab, setActiveTab] = useState("projects");
   const [form] = Form.useForm();
@@ -162,8 +166,12 @@ const ProjectManagementPage = () => {
   // Load project details
   const loadProjectDetails = useCallback(async (projectId) => {
     try {
-      const details = await ProjectService.getProjectDetails(projectId);
+      const [details, estimations] = await Promise.all([
+        ProjectService.getProjectDetails(projectId),
+        getEstimationsByProject(projectId)
+      ]);
       setProjectDetails(details);
+      setProjectEstimations(estimations);
     } catch (error) {
       console.error("Error loading project details:", error);
       message.error("Error al cargar detalles del proyecto");
@@ -204,7 +212,8 @@ const ProjectManagementPage = () => {
       loadProjects();
     } catch (error) {
       console.error("Error saving project:", error);
-      message.error("Error al guardar el proyecto");
+      const errorMsg = error.response?.data?.error || error.response?.data || error.message;
+      message.error(`Error al guardar: ${typeof errorMsg === 'string' ? errorMsg : JSON.stringify(errorMsg)}`);
     }
   };
 
@@ -225,25 +234,12 @@ const ProjectManagementPage = () => {
       loadProjects();
     } catch (error) {
       console.error("Error assigning employee:", error);
-      message.error("Error al asignar empleado");
+      const errorMsg = error.response?.data?.error || error.response?.data || error.message;
+      message.error(`Error al asignar empleado: ${typeof errorMsg === 'string' ? errorMsg : JSON.stringify(errorMsg)}`);
     }
   };
 
-  // Handle delete project
-  const handleDelete = async (id) => {
-    try {
-      await ProjectService.deleteProject(id);
-      message.success("Proyecto eliminado correctamente");
-      loadProjects();
-      if (selectedProject?.id === id) {
-        setSelectedProject(null);
-        setProjectDetails(null);
-      }
-    } catch (error) {
-      console.error("Error deleting project:", error);
-      message.error("Error al eliminar el proyecto");
-    }
-  };
+
 
   // Handle remove assignment
   const handleRemoveAssignment = async (assignmentId) => {
@@ -275,26 +271,28 @@ const ProjectManagementPage = () => {
       title: "Proyecto",
       dataIndex: "name",
       key: "name",
-      width: 200,
+      width: 250,
       render: (name, record) => (
-        <a onClick={() => setSelectedProject(record)}>{name}</a>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+             <Avatar shape="square" size="large" style={{ backgroundColor: COLORS[record.id % COLORS.length] }}>
+                {name.charAt(0)}
+             </Avatar>
+             <div>
+                <a onClick={() => setSelectedProject(record)} style={{ fontWeight: 600, fontSize: '15px' }}>{name}</a>
+                <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{record.clientName}</div>
+             </div>
+        </div>
       ),
-    },
-    {
-      title: "Cliente",
-      dataIndex: "clientName",
-      key: "clientName",
-      width: 150,
     },
     {
       title: "Estado",
       dataIndex: "status",
       key: "status",
-      width: 120,
+      width: 140,
       render: (status) => {
         const statusInfo = PROJECT_STATUSES.find((s) => s.value === status);
         return (
-          <Tag icon={statusInfo?.icon} color={statusInfo?.color}>
+          <Tag icon={statusInfo?.icon} color={statusInfo?.color} style={{ borderRadius: '12px', padding: '2px 10px' }}>
             {statusInfo?.label || status}
           </Tag>
         );
@@ -306,7 +304,7 @@ const ProjectManagementPage = () => {
       key: "team",
       width: 150,
       render: (assignments) => (
-        <Avatar.Group maxCount={3}>
+        <Avatar.Group maxCount={3} size="small">
           {assignments?.map((a, index) => (
             <Tooltip key={a.id || index} title={a.employeeName}>
               <Avatar
@@ -320,46 +318,52 @@ const ProjectManagementPage = () => {
       ),
     },
     {
-      title: "Horas Presupuesto",
+      title: "Progreso ($)",
       dataIndex: "budgetHours",
       key: "budgetHours",
-      width: 130,
-      render: (hours) => `${hours || 0} h`,
+      width: 180,
+      render: (hours, record) => {
+          const used = record.assignments?.reduce((acc, curr) => acc + (curr.assignedHours || 0), 0) || 0;
+          const percent = hours ? Math.round((used / hours) * 100) : 0;
+          return (
+              <div style={{ width: '100%' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', marginBottom: '2px' }}>
+                      <span>{used}h / {hours}h</span>
+                      <span>{percent}%</span>
+                  </div>
+                  <Progress percent={percent} size="small" showInfo={false} strokeColor={percent > 100 ? '#ff4d4f' : '#1890ff'} />
+              </div>
+          );
+      },
     },
     {
-      title: "Período",
+      title: "Fechas",
       key: "period",
-      width: 180,
+      width: 200,
       render: (_, record) => (
-        <span>
-          {record.startDate ? dayjs(record.startDate).format("DD/MM/YY") : "-"}
-          {" → "}
-          {record.endDate
-            ? dayjs(record.endDate).format("DD/MM/YY")
-            : "En curso"}
-        </span>
+        <div style={{ fontSize: '13px' }}>
+          <div><CalendarDays size={12} style={{ marginRight: 6, opacity: 0.6 }}/>
+            {record.startDate ? dayjs(record.startDate).format("D MMM") : "N/A"} 
+            <ArrowRight size={12} style={{ margin: '0 6px', opacity: 0.4 }}/>
+            {record.endDate ? dayjs(record.endDate).format("D MMM") : "..."}
+          </div>
+        </div>
       ),
     },
     {
-      title: "Acciones",
+      title: "",
       key: "actions",
-      width: 120,
+      width: 80,
       fixed: "right",
       render: (_, record) => (
         <Space>
           <Tooltip title="Editar">
             <Button
-              type="link"
+              type="text"
               icon={<EditOutlined />}
-              onClick={() => openEditModal(record)}
+              onClick={(e) => { e.stopPropagation(); openEditModal(record); }}
             />
           </Tooltip>
-          <Popconfirm
-            title="¿Eliminar este proyecto?"
-            onConfirm={() => handleDelete(record.id)}
-          >
-            <Button type="link" danger icon={<DeleteOutlined />} />
-          </Popconfirm>
         </Space>
       ),
     },
@@ -389,64 +393,87 @@ const ProjectManagementPage = () => {
     return (
       <div className="project-details">
         <div className="details-header">
-          <h2>{projectDetails.name}</h2>
-          <Tag
-            color={
-              PROJECT_STATUSES.find((s) => s.value === projectDetails.status)
-                ?.color
-            }
-          >
-            {
-              PROJECT_STATUSES.find((s) => s.value === projectDetails.status)
-                ?.label
-            }
-          </Tag>
+          <div>
+            <h2>{projectDetails.name}</h2>
+            <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
+                <Badge status={projectDetails.status === 'active' ? 'processing' : 'default'} />
+                <span className="client-name">Cliente: <strong>{projectDetails.clientName}</strong></span>
+            </div>
+          </div>
+          <Space>
+            <Button icon={<EditOutlined/>} onClick={() => openEditModal(projectDetails)}>Editar</Button>
+          </Space>
         </div>
 
-        <p className="client-name">
-          Cliente: <strong>{projectDetails.clientName}</strong>
-        </p>
-        <p className="description">{projectDetails.description}</p>
+        {projectDetails.description && (
+             <div className="description">{projectDetails.description}</div>
+        )}
 
         <Row gutter={16} className="project-stats">
-          <Col span={8}>
-            <Statistic
-              title="Horas Presupuestadas"
-              value={projectDetails.budgetHours || 0}
-              suffix="h"
-            />
+          <Col span={10}>
+             <Statistic 
+                title="Presupuesto" 
+                value={projectDetails.budgetHours || 0} 
+                suffix="h" 
+                valueStyle={{ fontSize: '20px' }}
+             />
+             <Statistic 
+                title="Consumido" 
+                value={totalAssignedHours} 
+                suffix="h" 
+                valueStyle={{ fontSize: '20px', marginTop: '16px' }}
+             />
           </Col>
-          <Col span={8}>
-            <Statistic
-              title="Horas Asignadas"
-              value={totalAssignedHours}
-              suffix="h"
-            />
-          </Col>
-          <Col span={8}>
+          <Col span={14} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Progress
               type="circle"
               percent={hoursProgress}
-              size={80}
-              status={hoursProgress > 100 ? "exception" : "normal"}
+              size={100}
+              strokeColor={hoursProgress > 100 ? '#ff4d4f' : '#f1a323'}
+              format={percent => (
+                  <div style={{ color: 'var(--text-primary)' }}>
+                      <div style={{ fontSize: '18px', fontWeight: 'bold' }}>{percent}%</div>
+                      <div style={{ fontSize: '12px', opacity: 0.7 }}>Usado</div>
+                  </div>
+              )}
             />
           </Col>
         </Row>
 
-        <Divider />
+        <Descriptions column={1} size="small" bordered style={{ marginBottom: '24px' }}>
+            <Descriptions.Item label="Inicio">{dayjs(projectDetails.startDate).format('D MMMM YYYY')}</Descriptions.Item>
+            <Descriptions.Item label="Fin Estimado">{projectDetails.endDate ? dayjs(projectDetails.endDate).format('D MMMM YYYY') : 'Sin definir'}</Descriptions.Item>
+        </Descriptions>
+
+        <div className="estimations-section">
+          <h3><Calculator size={18} style={{marginRight: 8}}/> Estimaciones</h3>
+          {projectEstimations.length > 0 ? (
+             <Table 
+               dataSource={projectEstimations} 
+               rowKey="id" 
+               pagination={false} 
+               size="small"
+               showHeader={false}
+               columns={[
+                 { dataIndex: 'createdAt', render: d => <span style={{fontSize:'12px', color:'var(--text-secondary)'}}>{dayjs(d).format('DD/MM/YY')}</span> },
+                 { dataIndex: 'totalAdjustedHours', render: h => <strong>{h?.toFixed(0)}h</strong> },
+                 { dataIndex: 'riskLevel', align: 'right', render: (risk) => {
+                    const color = risk === 'critical' ? 'red' : risk === 'high' ? 'orange' : risk === 'medium' ? 'gold' : 'green';
+                    return <Tag color={color}>{risk}</Tag>;
+                 }},
+               ]} 
+             />
+          ) : (
+            <div style={{ padding: '16px', textAlign: 'center', color: 'var(--text-secondary)', background: 'rgba(0,0,0,0.02)', borderRadius: '6px' }}>
+                No hay estimaciones registradas
+            </div>
+          )}
+        </div>
 
         <div className="team-section">
           <div className="section-header">
-            <h3>
-              <TeamOutlined /> Equipo del Proyecto
-            </h3>
-            <Button
-              type="primary"
-              icon={<UserAddOutlined />}
-              onClick={() => setAssignModalVisible(true)}
-            >
-              Asignar
-            </Button>
+            <h3><TeamOutlined style={{ marginRight: 8 }}/> Equipo</h3>
+            <Button type="link" onClick={() => setAssignModalVisible(true)} size="small">Gestionar</Button>
           </div>
 
           <List
@@ -454,34 +481,27 @@ const ProjectManagementPage = () => {
             renderItem={(assignment) => (
               <List.Item
                 actions={[
-                  <Popconfirm
-                    key="remove"
-                    title="¿Remover del proyecto?"
-                    onConfirm={() => handleRemoveAssignment(assignment.id)}
-                  >
-                    <Button type="link" danger size="small">
-                      Remover
-                    </Button>
-                  </Popconfirm>,
+                    <Popconfirm 
+                        key={`remove-${assignment.id}`} 
+                        title="Remover?" 
+                        onConfirm={() => handleRemoveAssignment(assignment.id)}
+                    >
+                        <Button type="text" danger icon={<CloseCircleOutlined />} size="small" />
+                    </Popconfirm>
                 ]}
               >
                 <List.Item.Meta
                   avatar={
-                    <Avatar style={{ backgroundColor: "#1890ff" }}>
+                    <Avatar style={{ backgroundColor: COLORS[assignment.employeeName?.length % COLORS.length] }} size="small">
                       {assignment.employeeName?.charAt(0)}
                     </Avatar>
                   }
-                  title={assignment.employeeName}
+                  title={<span style={{fontSize: '13px'}}>{assignment.employeeName}</span>}
                   description={
-                    <Space>
-                      <Tag>
-                        {ASSIGNMENT_ROLES.find(
-                          (r) => r.value === assignment.role,
-                        )?.label || assignment.role}
-                      </Tag>
-                      <span>{assignment.assignedHours || 0}h asignadas</span>
-                      {assignment.isActive && <Tag color="green">Activo</Tag>}
-                    </Space>
+                     <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                        <Tag style={{ margin: 0, width: 'fit-content', fontSize: '10px' }}>{assignment.role}</Tag>
+                        <span style={{ fontSize: '11px' }}>{assignment.assignedHours}h asignadas</span>
+                     </div>
                   }
                 />
               </List.Item>
@@ -730,30 +750,36 @@ const ProjectManagementPage = () => {
           }
           key="projects"
         >
-          <Row gutter={16}>
-            <Col span={16}>
-              <Card title="Lista de Proyectos">
-                <Table
-                  columns={columns}
-                  dataSource={projects}
-                  rowKey="id"
-                  loading={loading}
-                  scroll={{ x: 1000 }}
-                  pagination={{ pageSize: 10 }}
-                  onRow={(record) => ({
-                    onClick: () => setSelectedProject(record),
-                    className:
-                      selectedProject?.id === record.id ? "selected-row" : "",
-                  })}
-                />
-              </Card>
-            </Col>
-            <Col span={8}>
-              <Card title="Detalles del Proyecto">
-                {renderProjectDetails()}
-              </Card>
-            </Col>
-          </Row>
+          <Card>
+            <Table
+              columns={columns}
+              dataSource={projects}
+              rowKey="id"
+              loading={loading}
+              scroll={{ x: 1100 }}
+              pagination={{ pageSize: 10 }}
+              onRow={(record) => ({
+                onClick: () => {
+                  setSelectedProject(record);
+                  setDetailsModalVisible(true);
+                },
+                className: selectedProject?.id === record.id ? "selected-row" : "",
+                style: { cursor: 'pointer' },
+              })}
+            />
+          </Card>
+
+          {/* Project Details Modal */}
+          <Modal
+            title={null}
+            open={detailsModalVisible}
+            onCancel={() => setDetailsModalVisible(false)}
+            footer={null}
+            width={640}
+            destroyOnClose
+          >
+            {renderProjectDetails()}
+          </Modal>
         </TabPane>
 
         <TabPane

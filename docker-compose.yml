@@ -55,8 +55,8 @@ services:
       ASPNETCORE_ENVIRONMENT: "Development"
       ConnectionStrings__DefaultConnection: "Host=${DB_HOST};Port=${DB_PORT};Database=${DB_NAME};Username=${DB_USER};Password=${DB_PASSWORD}"
     volumes:
-      - ./ExtraHours.API/appsettings.json:/app/appsettings.json:ro
-      - ./ExtraHours.API.Tests:/src/ExtraHours.API.Tests
+      - ./Backend/appsettings.json:/app/appsettings.json:ro
+      - ./ExtraHours.API.Tests:/src/Synaptica.API.Tests
 
 volumes:
   pgdata:

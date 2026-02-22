@@ -1,15 +1,15 @@
 using Microsoft.EntityFrameworkCore;
-using ExtraHours.API.Data;
+using Synaptica.API.Data;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
-using ExtraHours.API.Utils;
-using ExtraHours.API.Repositories.Implementations;
-using ExtraHours.API.Repositories.Interfaces;
-using ExtraHours.API.Service.Implementations;
-using ExtraHours.API.Service.Interface;
-using ExtraHours.API.Services;
+using Synaptica.API.Utils;
+using Synaptica.API.Repositories.Implementations;
+using Synaptica.API.Repositories.Interfaces;
+using Synaptica.API.Service.Implementations;
+using Synaptica.API.Service.Interfaces;
+using Synaptica.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -85,13 +85,16 @@ try
 
     // Configurar JWT con variables de entorno
     var jwtSecret = builder.Configuration["JWT_SECRET"] ?? builder.Configuration["JwtSettings:Key"] ?? builder.Configuration["JwtSettings:SecretKey"];
-    var jwtIssuer = builder.Configuration["JWT_ISSUER"] ?? builder.Configuration["JwtSettings:Issuer"] ?? "ExtraHours.API";
-    var jwtAudience = builder.Configuration["JWT_AUDIENCE"] ?? builder.Configuration["JwtSettings:Audience"] ?? "ExtraHours.Client";
+    var jwtIssuer = builder.Configuration["JWT_ISSUER"] ?? builder.Configuration["JwtSettings:Issuer"] ?? "Synaptica.API";
+    var jwtAudience = builder.Configuration["JWT_AUDIENCE"] ?? builder.Configuration["JwtSettings:Audience"] ?? "Synaptica.Client";
 
     if (string.IsNullOrEmpty(jwtSecret) || jwtSecret.Length < 32)
     {
         throw new InvalidOperationException("JWT_SECRET debe tener al menos 32 caracteres");
     }
+
+    // Limpiar el mapeo predeterminado de claims para que "role" no se convierta en el URI completo
+    System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
 
     // Configurar autenticación con JWT
     builder.Services.AddAuthentication(options =>
@@ -107,29 +110,31 @@ try
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuers = new[] { jwtIssuer, "ExtraHours.API" },
-            ValidAudiences = new[] { jwtAudience, "ExtraHours.Client" },
+            ValidIssuers = new[] { jwtIssuer, "Synaptica.API" },
+            ValidAudiences = new[] { jwtAudience, "Synaptica.Client" },
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
             NameClaimType = "unique_name",
             RoleClaimType = "role",
             ClockSkew = TimeSpan.Zero
         };
-        
         options.Events = new JwtBearerEvents
         {
             OnAuthenticationFailed = context =>
             {
-                Console.WriteLine("Authentication failed: " + context.Exception.Message);
+                var authLogger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+                authLogger.LogWarning("Authentication failed: {Error}", context.Exception.Message);
                 return Task.CompletedTask;
             },
             OnTokenValidated = context =>
             {
-                Console.WriteLine("Token validated for: " + context.Principal?.Identity?.Name);
+                var authLogger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+                authLogger.LogDebug("Token validated for: {User}", context.Principal?.Identity?.Name);
                 return Task.CompletedTask;
             },
             OnChallenge = context =>
             {
-                Console.WriteLine("Token challenge: " + context.Error + " - " + context.ErrorDescription);
+                var authLogger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+                authLogger.LogWarning("Token challenge: {Error} - {Description}", context.Error, context.ErrorDescription);
                 return Task.CompletedTask;
             }
         };
@@ -217,25 +222,14 @@ try
     var app = builder.Build();
 
     // Configurar middleware
-    if (app.Environment.IsDevelopment())
+    app.UseMiddleware<Synaptica.API.Middleware.ExceptionHandlingMiddleware>();
+
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
     {
-        app.UseSwagger();
-        app.UseSwaggerUI(options =>
-        {
-            options.SwaggerEndpoint("/swagger/v1/swagger.json", "Synaptica One Hub API v1");
-            options.RoutePrefix = "swagger";
-        });
-    }
-    else
-    {
-        // En producción, también habilitar Swagger para testing
-        app.UseSwagger();
-        app.UseSwaggerUI(options =>
-        {
-            options.SwaggerEndpoint("/swagger/v1/swagger.json", "Synaptica One Hub API v1");
-            options.RoutePrefix = "swagger";
-        });
-    }
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Synaptica One Hub API v1");
+        options.RoutePrefix = "swagger";
+    });
 
     app.UseHttpsRedirection();
     app.UseCors(MyAllowSpecificOrigins);
@@ -271,7 +265,7 @@ try
 
     app.Run();
 }
-catch (Exception ex)
+catch (Exception ex) when (ex.GetType().Name != "HostAbortedException")
 {
     Console.WriteLine($"Error crítico al iniciar la aplicación: {ex.Message}");
     Console.WriteLine($"Stack trace: {ex.StackTrace}");

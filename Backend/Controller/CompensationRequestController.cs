@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using System.Collections.Generic;
-using ExtraHours.API.Model;
-using ExtraHours.API.Service.Interface;
+using Synaptica.API.Model;
+using Synaptica.API.Service.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 
-namespace ExtraHours.API.Controller
+namespace Synaptica.API.Controller
 {
     [ApiController]
     [Route("api/[controller]")]
@@ -19,7 +19,7 @@ namespace ExtraHours.API.Controller
 
         // POST: api/CompensationRequest
         [HttpPost]
-        [Authorize(Roles = "Empleado")]
+        [Authorize(Roles = "empleado")]
         public async Task<ActionResult<CompensationRequest>> Create([FromBody] CompensationRequest request)
         {
             var created = await _service.CreateAsync(request);
@@ -28,7 +28,7 @@ namespace ExtraHours.API.Controller
 
         // GET: api/CompensationRequest
         [HttpGet]
-        [Authorize(Roles = "Manager,Superusuario")]
+        [Authorize(Roles = "manager,superusuario")]
         public async Task<ActionResult<IEnumerable<CompensationRequest>>> GetAll()
         {
             var list = await _service.GetAllAsync();
@@ -47,7 +47,7 @@ namespace ExtraHours.API.Controller
 
         // GET: api/CompensationRequest/employee/{employeeId}
         [HttpGet("employee/{employeeId}")]
-        [Authorize(Roles = "Empleado,Manager,Superusuario")]
+        [Authorize(Roles = "empleado,manager,superusuario")]
         public async Task<ActionResult<IEnumerable<CompensationRequest>>> GetByEmployeeId(long employeeId)
         {
             var list = await _service.GetByEmployeeIdAsync(employeeId);
@@ -56,7 +56,7 @@ namespace ExtraHours.API.Controller
 
         // PUT: api/CompensationRequest/{id}/status
         [HttpPut("{id}/status")]
-        [Authorize(Roles = "Manager,Superusuario")]
+        [Authorize(Roles = "manager,superusuario")]
         public async Task<ActionResult<CompensationRequest>> UpdateStatus(int id, [FromBody] StatusUpdateDto dto)
         {
             var updated = await _service.UpdateStatusAsync(id, dto.Status, dto.Justification, dto.ApprovedById);
@@ -66,7 +66,7 @@ namespace ExtraHours.API.Controller
 
         // DELETE: api/CompensationRequest/{id}
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Superusuario")]
+        [Authorize(Roles = "superusuario")]
         public async Task<IActionResult> Delete(int id)
         {
             var deleted = await _service.DeleteAsync(id);

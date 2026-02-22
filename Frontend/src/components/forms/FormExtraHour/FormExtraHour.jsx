@@ -1,11 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { addExtraHour, calculateExtraHour } from "../../../api/extraHour.api";
 import "./FormExtraHour.scss";
 import { useConfig } from "../../../hooks/useConfig";
 import dayjs from "dayjs";
 import { useAuth } from "../../../hooks/useAuth";
 import { EmployeeInfo } from "../../features/employee/EmployeeInfo/EmployeeInfo";
-import { CalendarIcon, ClockIcon, InfoIcon } from "lucide-react";
+import { CalendarIcon, ClockIcon, InfoIcon, FolderIcon } from "lucide-react";
+import ProjectService from "../../../api/project.api";
 import PropTypes from "prop-types";
 
 const tooltips = {
@@ -63,8 +64,10 @@ Tooltip.propTypes = {
 export const FormExtraHour = () => {
   const { getEmployeeIdFromToken, getUserRole } = useAuth();
   const [employeeId, setEmployeeId] = useState(null);
+  const [projects, setProjects] = useState([]);
   const [extraHours, setExtraHours] = useState({
     id: null,
+    projectId: "",
     date: "",
     startTime: "",
     endTime: "",
@@ -85,6 +88,18 @@ export const FormExtraHour = () => {
 
   const isSuperuser = getUserRole() === "superusuario";
 
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        const data = await ProjectService.getAllProjects();
+        setProjects(data || []);
+      } catch (err) {
+        console.error("Error cargando proyectos:", err);
+      }
+    };
+    fetchProjects();
+  }, []);
+
   const handleEmployeeIdChange = (id) => {
     setEmployeeId(parseInt(id, 10));
     setExtraHours((prevState) => ({
@@ -101,7 +116,7 @@ export const FormExtraHour = () => {
     }));
   };
 
-  const calculateExtraHours = async () => {
+  const calculateExtraHours = useCallback(async () => {
     if (!extraHours.date || !extraHours.startTime || !extraHours.endTime) {
       return;
     }
@@ -138,7 +153,7 @@ export const FormExtraHour = () => {
       setLoading(false);
       setCalculating(false);
     }
-  };
+  }, [extraHours.date, extraHours.startTime, extraHours.endTime]);
 
   useEffect(() => {
     if (extraHours.date && extraHours.startTime && extraHours.endTime) {
@@ -150,6 +165,7 @@ export const FormExtraHour = () => {
     extraHours.endTime,
     config,
     isLoading,
+    calculateExtraHours,
   ]);
 
   const handleSubmit = async (e) => {
@@ -183,6 +199,7 @@ export const FormExtraHour = () => {
 
       const formattedData = {
         id: formData.id,
+        projectId: formData.projectId ? parseInt(formData.projectId, 10) : null,
         date: formData.date,
         startTime: formattedStartTime,
         endTime: formattedEndTime,
@@ -203,6 +220,7 @@ export const FormExtraHour = () => {
 
       setExtraHours({
         id: null,
+        projectId: "",
         date: "",
         startTime: "",
         endTime: "",
@@ -261,6 +279,26 @@ export const FormExtraHour = () => {
           </div>
         )}
         <div className="form-group-date-time">
+          <div className="form-field form-field-project" style={{ flex: "1 1 100%", maxWidth: "100%", marginBottom: "15px" }}>
+            <label htmlFor="projectId">
+              <FolderIcon size={16} className="field-icon" />
+              Proyecto o Labor (Opcional)
+            </label>
+            <select
+              id="projectId"
+              name="projectId"
+              value={extraHours.projectId}
+              onChange={handleChange}
+              style={{ width: "100%", padding: "0.75rem", borderRadius: "8px", border: "1px solid var(--border-color)", backgroundColor: "var(--input-bg, #ffffff)", color: "var(--text-primary)" }}
+            >
+              <option value="">-- Sin asignar --</option>
+              {projects.map((proj) => (
+                <option key={proj.id} value={proj.id}>
+                  {proj.name} {proj.clientName ? `(${proj.clientName})` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="form-field">
             <label htmlFor="date">
               <CalendarIcon size={16} className="field-icon" />

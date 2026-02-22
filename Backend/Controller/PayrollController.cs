@@ -1,10 +1,10 @@
-using ExtraHours.API.Data;
-using ExtraHours.API.Model;
+using Synaptica.API.Data;
+using Synaptica.API.Model;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace ExtraHours.API.Controller
+namespace Synaptica.API.Controller
 {
     [Route("api/payroll")]
     [ApiController]
@@ -21,29 +21,29 @@ namespace ExtraHours.API.Controller
         [HttpGet("stats")]
         public async Task<IActionResult> GetStats()
         {
-            var totalEmployees = await _context.employees.CountAsync();
-            var pendingExtraHours = await _context.extraHours.CountAsync(eh => !eh.approved);
+            var totalEmployees = await _context.Employees.CountAsync();
+            var pendingExtraHours = await _context.ExtraHours.CountAsync(eh => !eh.approved);
             
             // Simulación de otros datos para el dashboard
             return Ok(new
             {
                 totalEmployees,
                 pendingExtraHours,
-                activePeriods = await _context.payrollPeriods.CountAsync(p => !p.IsClosed),
-                conceptsCount = await _context.payrollConcepts.CountAsync()
+                activePeriods = await _context.PayrollPeriods.CountAsync(p => !p.IsClosed),
+                conceptsCount = await _context.PayrollConcepts.CountAsync()
             });
         }
 
         [HttpGet("periods")]
         public async Task<IActionResult> GetPeriods()
         {
-            return Ok(await _context.payrollPeriods.ToListAsync());
+            return Ok(await _context.PayrollPeriods.ToListAsync());
         }
 
         [HttpGet("concepts")]
         public async Task<IActionResult> GetConcepts()
         {
-            return Ok(await _context.payrollConcepts.ToListAsync());
+            return Ok(await _context.PayrollConcepts.ToListAsync());
         }
     }
 }

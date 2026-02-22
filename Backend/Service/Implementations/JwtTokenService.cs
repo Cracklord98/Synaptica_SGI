@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
-using ExtraHours.API.Service.Interface;
+using Synaptica.API.Service.Interfaces;
 
-namespace ExtraHours.API.Service.Implementations
+namespace Synaptica.API.Service.Implementations
 {
     public class JWTTokenService : IJWTTokenService
     {

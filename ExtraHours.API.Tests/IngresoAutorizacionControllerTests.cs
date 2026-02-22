@@ -1,12 +1,12 @@
 using System.Threading.Tasks;
-using ExtraHours.API.Controller;
-using ExtraHours.API.Dto;
-using ExtraHours.API.Service.Interface;
+using Synaptica.API.Controller;
+using Synaptica.API.Dto;
+using Synaptica.API.Service.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
 using Xunit;
 
-namespace ExtraHours.API.Tests
+namespace Synaptica.API.Tests
 {
     public class IngresoAutorizacionControllerTests
     {

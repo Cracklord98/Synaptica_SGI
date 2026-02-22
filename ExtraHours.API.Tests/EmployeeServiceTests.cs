@@ -1,15 +1,15 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using ExtraHours.API.Model;
-using ExtraHours.API.Dto;
-using ExtraHours.API.Service.Implementations;
-using ExtraHours.API.Repositories.Interfaces;
-using ExtraHours.API.Data;
+using Synaptica.API.Model;
+using Synaptica.API.Dto;
+using Synaptica.API.Service.Implementations;
+using Synaptica.API.Repositories.Interfaces;
+using Synaptica.API.Data;
 using Microsoft.EntityFrameworkCore;
 using NSubstitute;
 using Xunit;
 
-namespace ExtraHours.API.Tests
+namespace Synaptica.API.Tests
 {
     public class EmployeeServiceTests
     {
@@ -36,7 +36,7 @@ namespace ExtraHours.API.Tests
         public async Task EmployeeExistsAsync_ReturnsTrue_WhenEmployeeExists()
         {
             var employee = new Employee { id = 1, name = "Test" };
-            _context.employees.Add(employee);
+            _context.Employees.Add(employee);
             await _context.SaveChangesAsync();
             var exists = await _employeeService.EmployeeExistsAsync(1);
             Assert.True(exists);

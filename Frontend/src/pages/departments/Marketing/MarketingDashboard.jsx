@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { message } from "antd";
 import {
   getAllProspects, createProspect, updateProspect, deleteProspect,
   getAllChannels,
@@ -97,7 +98,6 @@ const MarketingDashboard = () => {
   }, [fetchMarketingData]);
 
   // KPIs de Marketing (Computed from real data)
-  const totalLeads = channels.reduce((acc, ch) => acc + (ch.leadsGenerated || 0), 0);
   const avgConversion = channels.length > 0
     ? channels.reduce((acc, ch) => acc + (ch.conversionRate || 0), 0) / channels.length
     : 0;
@@ -120,21 +120,6 @@ const MarketingDashboard = () => {
     month: monthNames[(m.month || 1) - 1],
     value: m.total,
   }));
-
-  // Casos de éxito (Initial data moved to a comment or will be fetched)
-  // For now, let's keep some dummy data if it's not fetched immediately
-  // and the component relies on it for display.
-  // If `setSuccessCases` in `fetchMarketingData` is meant to populate this,
-  // then the initial state should be an empty array as declared above.
-  // For the purpose of this edit, I'll assume the initial data was for testing
-  // and the `setSuccessCases([])` above is the correct initial state,
-  // with data to be fetched or added via `handleCaseSubmit`.
-  // However, the instruction only removes the duplicate declaration, not the data.
-  // To make it syntactically correct and follow the instruction, I will remove the duplicate
-  // declaration and assume the `setSuccessCases([])` at the top is the intended initial state.
-  // If the data was meant to be hardcoded, it should be part of the initial state declaration.
-  // Given the instruction, the `useState([])` at the top is the correct one.
-  // The previous hardcoded data for successCases is now removed as it was a duplicate declaration.
 
   const getStatusBadge = (stage) => {
     const badges = {
@@ -182,7 +167,7 @@ const MarketingDashboard = () => {
         value: "",
       });
     } catch (error) {
-      alert("Error al guardar prospecto: " + error.message);
+      message.error("Error al guardar prospecto: " + error.message);
     }
   };
 
@@ -223,7 +208,7 @@ const MarketingDashboard = () => {
       setEditingProspect(null);
       fetchMarketingData();
     } catch (error) {
-      alert("Error al actualizar prospecto: " + error.message);
+      message.error("Error al actualizar prospecto: " + error.message);
     }
   };
 
@@ -233,7 +218,7 @@ const MarketingDashboard = () => {
       await deleteProspect(id);
       fetchMarketingData();
     } catch (error) {
-      alert("Error al eliminar prospecto: " + error.message);
+      message.error("Error al eliminar prospecto: " + error.message);
     }
   };
 
@@ -256,7 +241,7 @@ const MarketingDashboard = () => {
         client: "", industry: "", challenge: "", solution: "", results: "", testimonial: "", value: "",
       });
     } catch (error) {
-      alert("Error al guardar caso: " + error.message);
+      message.error("Error al guardar caso: " + error.message);
     }
   };
 
@@ -293,7 +278,7 @@ const MarketingDashboard = () => {
       setEditingCase(null);
       fetchMarketingData();
     } catch (error) {
-      alert("Error al actualizar caso: " + error.message);
+      message.error("Error al actualizar caso: " + error.message);
     }
   };
 
@@ -303,14 +288,14 @@ const MarketingDashboard = () => {
       await deleteCase(id);
       fetchMarketingData();
     } catch (error) {
-      alert("Error al eliminar caso: " + error.message);
+      message.error("Error al eliminar caso: " + error.message);
     }
   };
 
   return (
     <div className="marketing-dashboard">
       <header className="page-header">
-        <button className="back-button" onClick={() => navigate("/home")}>
+        <button className="back-button" onClick={() => navigate("/app-menu")}>
           <ArrowLeft size={20} />
           <span>Volver al menú</span>
         </button>
@@ -692,10 +677,10 @@ const MarketingDashboard = () => {
             <div className="investment-breakdown">
               <h3>Distribución por Canal</h3>
               <div className="breakdown-list">
-                {channels
-                  .filter((c) => c.investment > 0)
-                  .sort((a, b) => b.investment - a.investment)
-                  .map((channel, index) => (
+              {(() => {
+                const investedChannels = channels.filter((c) => c.investment > 0).sort((a, b) => b.investment - a.investment);
+                const maxInvestment = Math.max(...investedChannels.map(c => c.investment), 1);
+                return investedChannels.map((channel, index) => (
                     <div key={index} className="breakdown-item">
                       <div className="breakdown-header">
                         <span
@@ -711,13 +696,14 @@ const MarketingDashboard = () => {
                         <div
                           className="bar-fill"
                           style={{
-                            width: `${(channel.investment / 45000000) * 100}%`,
+                            width: `${(channel.investment / maxInvestment) * 100}%`,
                             backgroundColor: channel.color,
                           }}
                         ></div>
                       </div>
                     </div>
-                  ))}
+                  ));
+              })()}
               </div>
             </div>
           </div>

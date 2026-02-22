@@ -1,9 +1,10 @@
-using ExtraHours.API.Model;
-using ExtraHours.API.Service.Interface;
+using Synaptica.API.Model;
+using Synaptica.API.Service.Interfaces;
+using Synaptica.API.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace ExtraHours.API.Controller
+namespace Synaptica.API.Controller
 {
     [Route("api/activities")]
     [ApiController]
@@ -69,7 +70,7 @@ namespace ExtraHours.API.Controller
         }
 
         [HttpGet("overdue")]
-        [Authorize(Roles = "manager, superusuario")]
+        [Authorize(Roles = "manager, superusuario, empleado")]
         public async Task<IActionResult> GetOverdueActivities()
         {
             var activities = await _activityService.GetOverdueActivitiesAsync();
@@ -114,7 +115,7 @@ namespace ExtraHours.API.Controller
         }
 
         [HttpGet("team-dashboard")]
-        [Authorize(Roles = "manager, superusuario")]
+        [Authorize(Roles = "manager, superusuario, empleado")]
         public async Task<IActionResult> GetTeamDashboard(
             [FromQuery] string startDate,
             [FromQuery] string endDate,
@@ -276,17 +277,5 @@ namespace ExtraHours.API.Controller
         {
             return activities.Select(MapActivity);
         }
-    }
-
-    public class StatusUpdateRequest
-    {
-        public string Status { get; set; } = string.Empty;
-        public double? ActualHours { get; set; }
-    }
-
-    public class HoursLogRequest
-    {
-        public double Hours { get; set; }
-        public string? Comments { get; set; }
     }
 }

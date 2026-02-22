@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../../../hooks/useAuth";
 import { API_CONFIG } from "../../../../environments/api.config";
-import { getAuthHeaders } from "../../../../environments/http-headers";
+import { getAuthHeaders } from "../../../../environments/api.config";
 import dayjs from "dayjs";
 import { CheckCircle, XCircle, Clock, Trash2, Eye } from "lucide-react";
 import "./GestionSolicitudesCompensacion.scss";
@@ -19,7 +19,7 @@ export default function GestionSolicitudesCompensacion() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(`${API_CONFIG.BASE_URL}/api/CompensationRequest`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/api/compensation-requests`, {
         method: "GET",
         headers: getAuthHeaders(),
       });
@@ -54,7 +54,7 @@ export default function GestionSolicitudesCompensacion() {
     }
 
     try {
-      const response = await fetch(`${API_CONFIG.BASE_URL}/api/CompensationRequest/${id}/status`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/api/compensation-requests/${id}/status`, {
         method: "PUT",
         headers: getAuthHeaders(),
         body: JSON.stringify({
@@ -81,7 +81,7 @@ export default function GestionSolicitudesCompensacion() {
     if (!confirm("¿Está seguro de eliminar esta solicitud?")) return;
 
     try {
-      const response = await fetch(`${API_CONFIG.BASE_URL}/api/CompensationRequest/${id}`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/api/compensation-requests/${id}`, {
         method: "DELETE",
         headers: getAuthHeaders(),
       });

@@ -1,10 +1,10 @@
-﻿using ExtraHours.API.Model;
-using ExtraHours.API.Service.Interface;
-using ExtraHours.API.Service.Implementations;
+﻿using Synaptica.API.Model;
+using Synaptica.API.Service.Interfaces;
+using Synaptica.API.Service.Implementations;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 
-namespace ExtraHours.API.Tests
+namespace Synaptica.API.Tests
 {
     public class ExtraHourCalculationServiceTests
     {

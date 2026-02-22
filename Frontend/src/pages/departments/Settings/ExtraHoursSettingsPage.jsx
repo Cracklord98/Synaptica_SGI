@@ -56,7 +56,9 @@ const Settings = () => {
           ) : (
             <article
               dangerouslySetInnerHTML={{
-                __html: content.replace(/\n/g, "<br/>"),
+                __html: content
+                  .replace(/\n/g, "<br/>")
+                  .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>"),
               }}
             />
           )}

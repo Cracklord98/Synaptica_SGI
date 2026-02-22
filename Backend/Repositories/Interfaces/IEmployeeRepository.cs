@@ -1,7 +1,7 @@
-﻿using ExtraHours.API.Model;
-using ExtraHours.API.Dto;
+﻿using Synaptica.API.Model;
+using Synaptica.API.Dto;
 
-namespace ExtraHours.API.Repositories.Interfaces
+namespace Synaptica.API.Repositories.Interfaces
 
 {
     public interface IEmployeeRepository

@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using ExtraHours.API.Model;
+using Synaptica.API.Model;
 
-namespace ExtraHours.API.Data
+namespace Synaptica.API.Data
 {
     public class AppDbContext : DbContext
     {
@@ -9,137 +9,134 @@ namespace ExtraHours.API.Data
         {
         }
 
-        public DbSet<Employee> employees { get; set; }
-        public DbSet<ExtraHour> extraHours { get; set; }
-        public DbSet<ExtraHoursConfig> extraHoursConfigs { get; set; }
-        public DbSet<Manager> managers { get; set; }
-        public DbSet<User> users { get; set; }
-        public DbSet<CompensationRequest> compensationRequests { get; set; }
-        public DbSet<Project> projects { get; set; }
-        public DbSet<Activity> activities { get; set; }
-        public DbSet<ProjectAssignment> projectAssignments { get; set; }
-        public DbSet<Article> articles { get; set; }
-        public DbSet<ArticlePoint> articlePoints { get; set; }
+        // Core
+        public DbSet<User> Users { get; set; }
+        public DbSet<Employee> Employees { get; set; }
+        public DbSet<Manager> Managers { get; set; }
 
-        // Módulo HR
-        public DbSet<Vacancy> vacancies { get; set; }
-        public DbSet<Candidate> candidates { get; set; }
-        public DbSet<JobApplication> jobApplications { get; set; }
-        public DbSet<InterviewFeedback> interviewFeedbacks { get; set; }
+        // Extra Hours
+        public DbSet<ExtraHour> ExtraHours { get; set; }
+        public DbSet<ExtraHoursConfig> ExtraHoursConfigs { get; set; }
+        public DbSet<CompensationRequest> CompensationRequests { get; set; }
 
-        // Módulo Marketing
-        public DbSet<Prospect> prospects { get; set; }
-        public DbSet<MarketingCase> marketingCases { get; set; }
-        public DbSet<InteractionLog> interactionLogs { get; set; }
-        public DbSet<MarketingChannel> marketingChannels { get; set; }
-        public DbSet<MarketingInvestment> marketingInvestments { get; set; }
+        // Projects
+        public DbSet<Project> Projects { get; set; }
+        public DbSet<Activity> Activities { get; set; }
+        public DbSet<ProjectAssignment> ProjectAssignments { get; set; }
+        public DbSet<Estimation> Estimations { get; set; }
 
-        // Módulo Nómina
-        public DbSet<PayrollPeriod> payrollPeriods { get; set; }
-        public DbSet<PayrollConcept> payrollConcepts { get; set; }
-        public DbSet<PayrollEntry> payrollEntries { get; set; }
-        public DbSet<PayrollDetail> payrollDetails { get; set; }
+        // HR
+        public DbSet<Vacancy> Vacancies { get; set; }
+        public DbSet<Candidate> Candidates { get; set; }
+        public DbSet<JobApplication> JobApplications { get; set; }
+        public DbSet<InterviewFeedback> InterviewFeedbacks { get; set; }
+        public DbSet<Disability> Disabilities { get; set; }
+        public DbSet<VacationRequest> VacationRequests { get; set; }
 
-        // Módulo Estimaciones
-        public DbSet<Estimation> estimations { get; set; }
+        // Marketing
+        public DbSet<Prospect> Prospects { get; set; }
+        public DbSet<MarketingCase> MarketingCases { get; set; }
+        public DbSet<MarketingChannel> MarketingChannels { get; set; }
+        public DbSet<MarketingInvestment> MarketingInvestments { get; set; }
+        public DbSet<MarketingCampaign> MarketingCampaigns { get; set; }
+        public DbSet<InteractionLog> InteractionLogs { get; set; }
 
-        // Módulo HR - Incapacidades y Vacaciones
-        public DbSet<Disability> disabilities { get; set; }
-        public DbSet<VacationRequest> vacationRequests { get; set; }
+        // Payroll
+        public DbSet<PayrollPeriod> PayrollPeriods { get; set; }
+        public DbSet<PayrollConcept> PayrollConcepts { get; set; }
+        public DbSet<PayrollEntry> PayrollEntries { get; set; }
+        public DbSet<PayrollDetail> PayrollDetails { get; set; }
+
+        // System
+        public DbSet<Notification> Notifications { get; set; }
+        public DbSet<AuditLog> AuditLogs { get; set; }
+        public DbSet<Document> Documents { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            // Relación entre Employee y Manager
+            // ─── Employee Relationships ───
             modelBuilder.Entity<Employee>()
                 .HasOne(e => e.manager)
                 .WithMany()
                 .HasForeignKey(e => e.manager_id)
-                .OnDelete(DeleteBehavior.SetNull); // Si se elimina un manager, establecer manager_id en NULL
+                .OnDelete(DeleteBehavior.SetNull);
 
-            // Relación entre Manager y User
             modelBuilder.Entity<Manager>()
                 .HasOne(m => m.User)
                 .WithOne()
                 .HasForeignKey<Manager>(m => m.manager_id)
-                .OnDelete(DeleteBehavior.Cascade); // Eliminar el manager si se elimina el usuario asociado
+                .OnDelete(DeleteBehavior.Cascade);
 
-            // Relación entre Employee y User
             modelBuilder.Entity<Employee>()
                 .HasOne(e => e.User)
                 .WithOne()
                 .HasForeignKey<Employee>(e => e.id)
-                .OnDelete(DeleteBehavior.Cascade); // Eliminar el empleado si se elimina el usuario asociado
+                .OnDelete(DeleteBehavior.Cascade);
 
-            // Relación entre ExtraHour y Employee
+            // ─── ExtraHour Relationships ───
             modelBuilder.Entity<ExtraHour>()
                 .HasOne(eh => eh.employee)
                 .WithMany()
                 .HasForeignKey(eh => eh.id)
-                .OnDelete(DeleteBehavior.Cascade); // Eliminar las horas extras si se elimina el empleado
+                .OnDelete(DeleteBehavior.Cascade);
 
-            // Relación entre CompensationRequest y Employee
+            modelBuilder.Entity<ExtraHour>()
+                .Property(e => e.date)
+                .HasConversion(
+                    v => v.ToUniversalTime(),
+                    v => DateTime.SpecifyKind(v, DateTimeKind.Utc)
+                );
+
+            // ─── CompensationRequest Relationships ───
             modelBuilder.Entity<CompensationRequest>()
                 .HasOne(cr => cr.Employee)
                 .WithMany()
                 .HasForeignKey(cr => cr.EmployeeId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Relación entre CompensationRequest y User (ApprovedBy)
             modelBuilder.Entity<CompensationRequest>()
                 .HasOne(cr => cr.ApprovedBy)
                 .WithMany()
                 .HasForeignKey(cr => cr.ApprovedById)
                 .OnDelete(DeleteBehavior.SetNull);
 
-            // Datos iniciales para ExtraHoursConfig
-            // Seed data using extension method
+            // ─── Seed Data ───
             modelBuilder.Seed();
 
-            // Configuración de la propiedad 'date' en UTC
-            modelBuilder.Entity<ExtraHour>()
-                .Property(e => e.date)
-                .HasConversion(
-                    v => v.ToUniversalTime(),  // Convierte a UTC al guardar
-                    v => DateTime.SpecifyKind(v, DateTimeKind.Utc) // Convierte a UTC al leer
-                );
-
-            // Relación entre Activity y Employee
+            // ─── Activity Relationships ───
             modelBuilder.Entity<Activity>()
                 .HasOne(a => a.Employee)
                 .WithMany()
                 .HasForeignKey(a => a.EmployeeId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Relación entre Activity y Project
             modelBuilder.Entity<Activity>()
                 .HasOne(a => a.Project)
                 .WithMany(p => p.Activities)
                 .HasForeignKey(a => a.ProjectId)
                 .OnDelete(DeleteBehavior.SetNull);
 
-            // Relación entre ProjectAssignment y Project
+            // ─── ProjectAssignment Relationships ───
             modelBuilder.Entity<ProjectAssignment>()
                 .HasOne(pa => pa.Project)
                 .WithMany(p => p.Assignments)
                 .HasForeignKey(pa => pa.ProjectId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Relación entre ProjectAssignment y Employee
             modelBuilder.Entity<ProjectAssignment>()
                 .HasOne(pa => pa.Employee)
                 .WithMany()
                 .HasForeignKey(pa => pa.EmployeeId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Índices para Activity
-            modelBuilder.Entity<Activity>()
-                .HasIndex(a => a.EmployeeId);
-            modelBuilder.Entity<Activity>()
-                .HasIndex(a => a.ProjectId);
-            modelBuilder.Entity<Activity>()
-                .HasIndex(a => a.ScheduledDate);
+            // ─── Estimation Relationships ───
+            modelBuilder.Entity<Estimation>()
+                .HasOne(e => e.Project)
+                .WithMany()
+                .HasForeignKey(e => e.ProjectId)
+                .OnDelete(DeleteBehavior.SetNull);
 
-            // Relación entre JobApplication, Candidate y Vacancy
+            // ─── HR Relationships ───
             modelBuilder.Entity<JobApplication>()
                 .HasOne(ja => ja.Candidate)
                 .WithMany()
@@ -150,25 +147,47 @@ namespace ExtraHours.API.Data
                 .WithMany()
                 .HasForeignKey(ja => ja.VacancyId);
 
-            // Relación entre InterviewFeedback y JobApplication
             modelBuilder.Entity<InterviewFeedback>()
                 .HasOne(ifb => ifb.Application)
                 .WithMany()
                 .HasForeignKey(ifb => ifb.ApplicationId);
 
-            // Relación entre InteractionLog y Prospect
+            modelBuilder.Entity<Disability>()
+                .HasOne(d => d.Employee)
+                .WithMany()
+                .HasForeignKey(d => d.EmployeeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<VacationRequest>()
+                .HasOne(vr => vr.Employee)
+                .WithMany()
+                .HasForeignKey(vr => vr.EmployeeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<VacationRequest>()
+                .HasOne(vr => vr.Approver)
+                .WithMany()
+                .HasForeignKey(vr => vr.ApprovedBy)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // ─── Marketing Relationships ───
             modelBuilder.Entity<InteractionLog>()
                 .HasOne(il => il.Prospect)
                 .WithMany()
                 .HasForeignKey(il => il.ProspectId);
 
-            // Relación entre MarketingInvestment y MarketingChannel
             modelBuilder.Entity<MarketingInvestment>()
                 .HasOne(mi => mi.Channel)
                 .WithMany()
                 .HasForeignKey(mi => mi.ChannelId);
 
-            // Relación entre PayrollEntry, Employee y Period
+            modelBuilder.Entity<MarketingCampaign>()
+                .HasOne(mc => mc.Channel)
+                .WithMany()
+                .HasForeignKey(mc => mc.ChannelId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // ─── Payroll Relationships ───
             modelBuilder.Entity<PayrollEntry>()
                 .HasOne(pe => pe.Employee)
                 .WithMany()
@@ -179,7 +198,6 @@ namespace ExtraHours.API.Data
                 .WithMany()
                 .HasForeignKey(pe => pe.PeriodId);
 
-            // Relación entre PayrollDetail, PayrollEntry y Concept
             modelBuilder.Entity<PayrollDetail>()
                 .HasOne(pd => pd.PayrollEntry)
                 .WithMany()
@@ -190,42 +208,25 @@ namespace ExtraHours.API.Data
                 .WithMany()
                 .HasForeignKey(pd => pd.ConceptId);
 
-            // Relación entre Disability y Employee
-            modelBuilder.Entity<Disability>()
-                .HasOne(d => d.Employee)
-                .WithMany()
-                .HasForeignKey(d => d.EmployeeId)
-                .OnDelete(DeleteBehavior.Cascade);
+            // ─── Indexes ───
+            modelBuilder.Entity<Activity>().HasIndex(a => a.EmployeeId);
+            modelBuilder.Entity<Activity>().HasIndex(a => a.ProjectId);
+            modelBuilder.Entity<Activity>().HasIndex(a => a.ScheduledDate);
 
-            // Relación entre VacationRequest y Employee
-            modelBuilder.Entity<VacationRequest>()
-                .HasOne(vr => vr.Employee)
-                .WithMany()
-                .HasForeignKey(vr => vr.EmployeeId)
-                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Disability>().HasIndex(d => d.EmployeeId);
+            modelBuilder.Entity<Disability>().HasIndex(d => d.Status);
+            modelBuilder.Entity<Disability>().HasIndex(d => d.StartDate);
 
-            // Relación entre VacationRequest y Approver
-            modelBuilder.Entity<VacationRequest>()
-                .HasOne(vr => vr.Approver)
-                .WithMany()
-                .HasForeignKey(vr => vr.ApprovedBy)
-                .OnDelete(DeleteBehavior.SetNull);
+            modelBuilder.Entity<VacationRequest>().HasIndex(vr => vr.EmployeeId);
+            modelBuilder.Entity<VacationRequest>().HasIndex(vr => vr.Status);
+            modelBuilder.Entity<VacationRequest>().HasIndex(vr => vr.StartDate);
 
-            // Índices para Disability
-            modelBuilder.Entity<Disability>()
-                .HasIndex(d => d.EmployeeId);
-            modelBuilder.Entity<Disability>()
-                .HasIndex(d => d.Status);
-            modelBuilder.Entity<Disability>()
-                .HasIndex(d => d.StartDate);
+            modelBuilder.Entity<Notification>().HasIndex(n => n.UserId);
+            modelBuilder.Entity<Notification>().HasIndex(n => n.IsRead);
 
-            // Índices para VacationRequest
-            modelBuilder.Entity<VacationRequest>()
-                .HasIndex(vr => vr.EmployeeId);
-            modelBuilder.Entity<VacationRequest>()
-                .HasIndex(vr => vr.Status);
-            modelBuilder.Entity<VacationRequest>()
-                .HasIndex(vr => vr.StartDate);
+            modelBuilder.Entity<AuditLog>().HasIndex(a => a.UserId);
+            modelBuilder.Entity<AuditLog>().HasIndex(a => a.EntityType);
+            modelBuilder.Entity<AuditLog>().HasIndex(a => a.CreatedAt);
 
             base.OnModelCreating(modelBuilder);
         }

@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../hooks/useAuth";
 import {
@@ -6,7 +5,6 @@ import {
   BarChart3,
   ArrowRight,
   CheckCircle,
-  Building2,
   Zap,
   Users,
   Play,
@@ -20,7 +18,6 @@ import {
   Database,
   LineChart,
   Cloud,
-  Layers,
   Sun,
   Moon,
 } from "lucide-react";
@@ -32,7 +29,6 @@ const HomePage = () => {
   const navigate = useNavigate();
   const { auth } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const [scrolled, setScrolled] = useState(false);
 
   const solutions = [
     {
@@ -142,7 +138,7 @@ const HomePage = () => {
   };
 
   return (
-    <div className={`home-page ${scrolled ? "scrolled" : ""}`}>
+    <div className="home-page">
       {/* Theme Toggle */}
       <button 
         className="theme-toggle" 

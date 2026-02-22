@@ -1,7 +1,7 @@
-﻿using ExtraHours.API.Model;
-using ExtraHours.API.Service.Interface;
+﻿using Synaptica.API.Model;
+using Synaptica.API.Service.Interfaces;
 
-namespace ExtraHours.API.Service.Implementations
+namespace Synaptica.API.Service.Implementations
 {
     public class ExtraHourCalculationService : IExtraHourCalculationService
     {

@@ -1,9 +1,9 @@
-using ExtraHours.API.Model;
-using ExtraHours.API.Service.Interface;
+using Synaptica.API.Model;
+using Synaptica.API.Service.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace ExtraHours.API.Controller
+namespace Synaptica.API.Controller
 {
     [Route("api/projects")]
     [ApiController]
@@ -108,7 +108,16 @@ namespace ExtraHours.API.Controller
                 budgetHours = p.BudgetHours,
                 teamSize = p.Assignments?.Count(a => a.IsActive) ?? 0,
                 activitiesCount = p.Activities?.Count() ?? 0,
-                totalHoursWorked = p.Activities?.Sum(a => a.ActualHours) ?? 0
+                totalHoursWorked = p.Activities?.Sum(a => a.ActualHours) ?? 0,
+                assignments = p.Assignments?.Select(a => new
+                {
+                    id = a.Id,
+                    employeeId = a.EmployeeId,
+                    employeeName = a.Employee != null ? a.Employee.name : null,
+                    role = a.Role,
+                    assignedHours = a.AssignedHours,
+                    isActive = a.IsActive
+                }) ?? Enumerable.Empty<object>()
             }));
         }
 
@@ -130,7 +139,14 @@ namespace ExtraHours.API.Controller
                 return BadRequest(new { error = "El nombre del proyecto es requerido" });
 
             var created = await _projectService.CreateProjectAsync(project);
-            return Created($"/api/projects/{created.Id}", created);
+            
+            return Created($"/api/projects/{created.Id}", new { 
+                id = created.Id,
+                name = created.Name,
+                clientName = created.ClientName,
+                status = created.Status,
+                message = "Proyecto creado exitosamente"
+            });
         }
 
         [HttpPut("{id}")]
@@ -150,7 +166,13 @@ namespace ExtraHours.API.Controller
             existing.BudgetHours = project.BudgetHours;
 
             var updated = await _projectService.UpdateProjectAsync(existing);
-            return Ok(updated);
+            
+            return Ok(new {
+                id = updated.Id,
+                name = updated.Name,
+                status = updated.Status,
+                message = "Proyecto actualizado exitosamente"
+            });
         }
 
         [HttpDelete("{id}")]

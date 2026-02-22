@@ -1,7 +1,7 @@
-﻿using ExtraHours.API.Utils;
+﻿using Synaptica.API.Utils;
 using System.Security.Claims;
 
-namespace ExtraHours.API.Middleware
+namespace Synaptica.API.Middleware
 {
     public class JwtMiddleware
     {

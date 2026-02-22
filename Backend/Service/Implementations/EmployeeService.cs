@@ -1,13 +1,13 @@
-﻿using ExtraHours.API.Model;
-using ExtraHours.API.Repositories.Interfaces;
-using ExtraHours.API.Service.Interface;
-using ExtraHours.API.Dto;
+﻿using Synaptica.API.Model;
+using Synaptica.API.Repositories.Interfaces;
+using Synaptica.API.Service.Interfaces;
+using Synaptica.API.Dto;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using ExtraHours.API.Data;
+using Synaptica.API.Data;
 
-namespace ExtraHours.API.Service.Implementations
+namespace Synaptica.API.Service.Implementations
 {
     public class EmployeeService : IEmployeeService
     {
@@ -25,7 +25,7 @@ namespace ExtraHours.API.Service.Implementations
         public async Task<bool> EmployeeExistsAsync(long id)
         {
             // Directly check existence in the database context
-            return await _context.employees
+            return await _context.Employees
                 .AsNoTracking()  // More efficient for existence checks
                 .AnyAsync(e => e.id == id);
         }

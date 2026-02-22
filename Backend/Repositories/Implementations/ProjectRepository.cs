@@ -1,9 +1,9 @@
-using ExtraHours.API.Data;
-using ExtraHours.API.Model;
-using ExtraHours.API.Repositories.Interfaces;
+using Synaptica.API.Data;
+using Synaptica.API.Model;
+using Synaptica.API.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
-namespace ExtraHours.API.Repositories.Implementations
+namespace Synaptica.API.Repositories.Implementations
 {
     public class ProjectRepository : IProjectRepository
     {
@@ -16,21 +16,21 @@ namespace ExtraHours.API.Repositories.Implementations
 
         public async Task<IEnumerable<Project>> GetAllAsync()
         {
-            return await _context.projects
+            return await _context.Projects
                 .OrderByDescending(p => p.CreatedAt)
                 .ToListAsync();
         }
 
         public async Task<Project?> GetByIdAsync(long id)
         {
-            return await _context.projects.FindAsync(id);
+            return await _context.Projects.FindAsync(id);
         }
 
         public async Task<Project> CreateAsync(Project project)
         {
             project.CreatedAt = DateTime.UtcNow;
             project.UpdatedAt = DateTime.UtcNow;
-            _context.projects.Add(project);
+            _context.Projects.Add(project);
             await _context.SaveChangesAsync();
             return project;
         }
@@ -38,24 +38,24 @@ namespace ExtraHours.API.Repositories.Implementations
         public async Task<Project> UpdateAsync(Project project)
         {
             project.UpdatedAt = DateTime.UtcNow;
-            _context.projects.Update(project);
+            _context.Projects.Update(project);
             await _context.SaveChangesAsync();
             return project;
         }
 
         public async Task<bool> DeleteAsync(long id)
         {
-            var project = await _context.projects.FindAsync(id);
+            var project = await _context.Projects.FindAsync(id);
             if (project == null) return false;
 
-            _context.projects.Remove(project);
+            _context.Projects.Remove(project);
             await _context.SaveChangesAsync();
             return true;
         }
 
         public async Task<IEnumerable<Project>> GetByStatusAsync(string status)
         {
-            return await _context.projects
+            return await _context.Projects
                 .Where(p => p.Status == status)
                 .OrderByDescending(p => p.CreatedAt)
                 .ToListAsync();
@@ -63,7 +63,7 @@ namespace ExtraHours.API.Repositories.Implementations
 
         public async Task<IEnumerable<Project>> GetProjectsWithAssignmentsAsync()
         {
-            return await _context.projects
+            return await _context.Projects
                 .Include(p => p.Assignments!)
                     .ThenInclude(a => a.Employee)
                 .Include(p => p.Activities)
@@ -73,7 +73,7 @@ namespace ExtraHours.API.Repositories.Implementations
 
         public async Task<Project?> GetProjectWithDetailsAsync(long id)
         {
-            return await _context.projects
+            return await _context.Projects
                 .Include(p => p.Assignments!)
                     .ThenInclude(a => a.Employee)
                 .Include(p => p.Activities!)

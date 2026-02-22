@@ -1,9 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ExtraHours.API.Model;
-using ExtraHours.API.Service.Interface;
+using Synaptica.API.Model;
+using Synaptica.API.Service.Interfaces;
+using Synaptica.API.Dto;
 
-namespace ExtraHours.API.Controller
+namespace Synaptica.API.Controller
 {
     [ApiController]
     [Route("api/vacations")]
@@ -217,18 +218,6 @@ namespace ExtraHours.API.Controller
             {
                 return StatusCode(500, new { message = "Error al eliminar solicitud de vacaciones", error = ex.Message });
             }
-        }
-
-        // DTOs for request bodies
-        public class ApprovalRequest
-        {
-            public long ApprovedBy { get; set; }
-        }
-
-        public class RejectionRequest
-        {
-            public long RejectedBy { get; set; }
-            public string Reason { get; set; } = string.Empty;
         }
     }
 }

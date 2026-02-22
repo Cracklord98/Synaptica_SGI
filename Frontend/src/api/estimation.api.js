@@ -1,5 +1,5 @@
 import { API_CONFIG } from "../environments/api.config";
-import { getAuthHeaders } from "../environments/http-headers";
+import { getAuthHeaders } from "../environments/api.config";
 
 export const getAllEstimations = async () => {
     try {
@@ -11,6 +11,20 @@ export const getAllEstimations = async () => {
         return await response.json();
     } catch (error) {
         console.error("Error in getAllEstimations:", error);
+        throw error;
+    }
+};
+
+export const getEstimationsByProject = async (projectId) => {
+    try {
+        const response = await fetch(`${API_CONFIG.BASE_URL}/api/estimation/project/${projectId}`, {
+            method: "GET",
+            headers: getAuthHeaders(),
+        });
+        if (!response.ok) throw new Error("Error fetching project estimations");
+        return await response.json();
+    } catch (error) {
+        console.error("Error in getEstimationsByProject:", error);
         throw error;
     }
 };

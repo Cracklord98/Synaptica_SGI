@@ -1,4 +1,4 @@
-﻿namespace ExtraHours.API.Dto
+﻿namespace Synaptica.API.Dto
 {
     public class ChangePasswordAdminRequest
     {

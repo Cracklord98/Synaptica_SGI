@@ -2,58 +2,137 @@
 $synaptica-gold: #f1a323;
 $synaptica-copper: #af6f2a;
 $synaptica-dark: #1a1b2e;
+$synaptica-secondary: #001529;
 
 .project-management-page {
-  padding: 24px;
-  background: var(--bg-secondary);
-  min-height: calc(100vh - 4rem);
+  padding: 32px;
+  background-color: var(--bg-secondary); // Use variable if available, otherwise fallback
+  min-height: 100vh;
+  font-family: 'Inter', sans-serif;
 
+  // Header Section
   .page-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 24px;
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 
     h1 {
       margin: 0;
-      font-size: 24px;
+      font-size: 28px;
+      font-weight: 700;
       color: var(--text-primary);
-      
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
       .anticon {
-        margin-right: 12px;
         color: $synaptica-gold;
+        font-size: 32px;
       }
     }
 
-    // Synaptica-branded primary button
     .ant-btn-primary {
-      background: linear-gradient(135deg, $synaptica-gold, $synaptica-copper) !important;
-      border: none !important;
-      color: $synaptica-dark !important;
-      font-weight: 600;
-      box-shadow: 0 4px 12px rgba($synaptica-gold, 0.3);
+      height: 40px;
+      padding: 0 24px;
+      font-size: 15px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, $synaptica-gold, $synaptica-copper);
+      border: none;
+      box-shadow: 0 4px 12px rgba($synaptica-gold, 0.25);
+      transition: all 0.3s ease;
 
       &:hover {
-        background: linear-gradient(135deg, lighten($synaptica-gold, 5%), $synaptica-gold) !important;
-        box-shadow: 0 6px 16px rgba($synaptica-gold, 0.4);
-        transform: translateY(-1px);
-      }
-
-      &:active {
-        transform: translateY(0);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba($synaptica-gold, 0.35);
       }
     }
   }
 
-  // All primary buttons inside this page
-  .ant-btn-primary {
-    background: linear-gradient(135deg, $synaptica-gold, $synaptica-copper) !important;
-    border: none !important;
-    color: $synaptica-dark !important;
-    font-weight: 600;
+  // Cards
+  .ant-card {
+    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    transition: all 0.3s ease;
+    background: var(--component-background, #fff);
 
     &:hover {
-      background: linear-gradient(135deg, lighten($synaptica-gold, 5%), $synaptica-gold) !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      border-color: rgba($synaptica-gold, 0.3);
+    }
+
+    .ant-card-head {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      padding: 16px 24px;
+
+      .ant-card-head-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+    }
+
+    .ant-card-body {
+      padding: 24px;
+    }
+  }
+
+  // Dashboard Stats
+  .dashboard-section {
+    .ant-statistic {
+      .ant-statistic-title {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+      }
+
+      .ant-statistic-content {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text-primary);
+
+        .anticon {
+          font-size: 20px;
+          margin-right: 8px;
+          color: $synaptica-gold;
+          opacity: 0.8;
+        }
+      }
+    }
+  }
+
+  // Project Lists Table
+  .ant-table-wrapper {
+    .ant-table {
+      background: transparent;
+
+      .ant-table-thead>tr>th {
+        background: rgba(0, 0, 0, 0.02);
+        color: var(--text-secondary);
+        font-weight: 600;
+        border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+
+        &::before {
+          display: none; // Remove separator
+        }
+      }
+
+      .ant-table-tbody>tr>td {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+        padding: 16px;
+      }
+
+      .ant-table-tbody>tr.selected-row>td {
+        background-color: rgba($synaptica-gold, 0.08);
+      }
+
+      .ant-table-tbody>tr:hover>td {
+        background-color: rgba(0, 0, 0, 0.02);
+        cursor: pointer;
+      }
     }
   }
 
@@ -62,43 +141,83 @@ $synaptica-dark: #1a1b2e;
     .details-header {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 12px;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 
       h2 {
         margin: 0;
-        font-size: 20px;
+        font-size: 22px;
         color: var(--text-primary);
       }
     }
 
     .client-name {
+      font-size: 15px;
       color: var(--text-secondary);
-      margin-bottom: 8px;
-    }
+      margin-bottom: 24px;
 
-    .description {
-      color: var(--text-primary);
-      margin-bottom: 16px;
-      padding: 12px;
-      background: var(--bg-tertiary);
-      border-radius: 6px;
-    }
-
-    .project-stats {
-      margin-bottom: 16px;
-
-      .ant-statistic-title {
-        font-size: 12px;
-        color: var(--text-secondary);
-      }
-      
-      .ant-statistic-content {
+      strong {
         color: var(--text-primary);
       }
     }
 
+    .description {
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.02);
+      border-radius: 8px;
+      color: var(--text-primary);
+      line-height: 1.6;
+      margin-bottom: 24px;
+      border-left: 3px solid $synaptica-gold;
+    }
+
+    .project-stats {
+      background: var(--component-background, #fff);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      margin-bottom: 24px;
+
+      .ant-statistic-title {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-bottom: 4px;
+      }
+
+      .ant-progress-text {
+        color: var(--text-primary);
+      }
+    }
+
+    // Estimations Timeline
+    .estimations-section {
+      margin-top: 24px;
+
+      h3 {
+        font-size: 18px;
+        margin-bottom: 16px;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+      }
+
+      .ant-table-small {
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        border-radius: 8px;
+        overflow: hidden;
+
+        .ant-table-thead>tr>th {
+          background: rgba(0, 0, 0, 0.02);
+        }
+      }
+    }
+
+    // Team Section
     .team-section {
+      margin-top: 32px;
+
       .section-header {
         display: flex;
         justify-content: space-between;
@@ -107,135 +226,78 @@ $synaptica-dark: #1a1b2e;
 
         h3 {
           margin: 0;
-          font-size: 16px;
+          font-size: 18px;
           color: var(--text-primary);
-          
-          .anticon {
-            margin-right: 8px;
-          }
         }
       }
 
       .ant-list-item {
-        padding: 12px;
-        background: var(--bg-tertiary);
-        border-radius: 6px;
-        margin-bottom: 8px;
-        border: 1px solid var(--border-color);
+        padding: 16px;
+        border-radius: 12px;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        margin-bottom: 12px;
+        transition: all 0.2s;
+
+        &:hover {
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+          border-color: rgba($synaptica-gold, 0.3);
+          transform: translateY(-2px);
+        }
+
+        .ant-list-item-meta-title {
+          font-weight: 600;
+          margin-bottom: 4px;
+        }
+
+        .ant-tag {
+          border-radius: 4px;
+          border: none;
+          padding: 2px 8px;
+          font-weight: 500;
+        }
       }
     }
   }
+}
 
-  // Dashboard Section
-  .dashboard-section {
+// Dark mode adjustments
+[data-theme='dark'] {
+  .project-management-page {
+    background-color: #141414;
+
     .ant-card {
-      height: 100%;
-      background: var(--card-bg);
-      border-color: var(--border-color);
+      background-color: #1f1f1f;
+      border-color: #303030;
     }
-  }
-
-  // Table Styles
-  .ant-table {
-    background: var(--card-bg);
-    
-    .selected-row {
-      background-color: var(--bg-accent-subtle);
-    }
-
-    .ant-table-row {
-      cursor: pointer;
-
-      &:hover {
-        background-color: var(--bg-tertiary);
-      }
-    }
-  }
-
-  // Avatar Group
-  .ant-avatar-group {
-    .ant-avatar {
-      cursor: pointer;
-    }
-  }
-  
-  // Ant Design Card overrides
-  .ant-card {
-    background: var(--card-bg);
-    border-color: var(--border-color);
-    
-    .ant-card-head {
-      border-bottom-color: var(--border-color);
-      
-      .ant-card-head-title {
-        color: var(--text-primary);
-      }
-    }
-    
-    .ant-card-body {
-      color: var(--text-primary);
-    }
-  }
-  
-  // Ant Design Table overrides
-  .ant-table-wrapper {
-    .ant-table-thead > tr > th {
-      background: var(--bg-tertiary);
-      color: var(--text-primary);
-      border-bottom-color: var(--border-color);
-    }
-    
-    .ant-table-tbody > tr > td {
-      border-bottom-color: var(--border-color);
-      color: var(--text-primary);
-    }
-    
-    .ant-table-tbody > tr:hover > td {
-      background: var(--bg-tertiary);
-    }
-  }
-}
-
-// Responsive adjustments
-@media (max-width: 1200px) {
-  .project-management-page {
-    .ant-row {
-      > .ant-col:first-child {
-        margin-bottom: 16px;
-      }
-    }
-  }
-}
-
-@media (max-width: 768px) {
-  .project-management-page {
-    padding: 16px;
 
     .page-header {
-      flex-direction: column;
-      gap: 12px;
-
-      h1 {
-        font-size: 20px;
-      }
+      border-bottom-color: #303030;
     }
-  }
-}
 
-// Modal styling for project modals
-.ant-modal {
-  .ant-modal-header {
-    border-bottom: 2px solid rgba($synaptica-gold, 0.3);
-  }
+    .project-details {
+      .client-name {
+        color: rgba(255, 255, 255, 0.45);
 
-  .ant-btn-primary {
-    background: linear-gradient(135deg, $synaptica-gold, $synaptica-copper) !important;
-    border: none !important;
-    color: $synaptica-dark !important;
-    font-weight: 600;
+        strong {
+          color: rgba(255, 255, 255, 0.85);
+        }
+      }
 
-    &:hover {
-      background: linear-gradient(135deg, lighten($synaptica-gold, 5%), $synaptica-gold) !important;
+      .description {
+        background: rgba(255, 255, 255, 0.04);
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      .project-stats {
+        background: #1f1f1f;
+        border-color: #303030;
+      }
+
+      .estimations-section {
+        .ant-table-small {
+          border-color: #303030;
+        }
+      }
     }
   }
 }

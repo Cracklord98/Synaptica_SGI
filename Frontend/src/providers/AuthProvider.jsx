@@ -72,7 +72,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     fetchUserProfile();
-  }, [auth?.token]); // Se ejecuta cuando el token cambia (inicio de sesión o recarga)
+  }, [auth?.token, auth?.fullName]); // Se ejecuta cuando el token o el nombre completo cambian
 
   const login = ({ token, role }) => {
     const formattedRole = role.replace(/[[\]]/g, "");

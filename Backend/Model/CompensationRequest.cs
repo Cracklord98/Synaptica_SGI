@@ -1,6 +1,6 @@
 using System;
 
-namespace ExtraHours.API.Model
+namespace Synaptica.API.Model
 {
     public class CompensationRequest
     {

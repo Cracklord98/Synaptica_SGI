@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp, Info, HelpCircle, Sparkles } from "lucide-react";
+import { ChevronUp, Info, HelpCircle, Sparkles } from "lucide-react";
 import EmployeeManagement from "../../../components/features/employee/EmployeeManagement/EmployeeManagement";
 import "./EmployeeManagementPage.scss";
 

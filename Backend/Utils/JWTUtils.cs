@@ -2,10 +2,10 @@
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
-using ExtraHours.API.Model;
+using Synaptica.API.Model;
 using Microsoft.Extensions.Configuration;
 
-namespace ExtraHours.API.Utils
+namespace Synaptica.API.Utils
 {
     public class JWTUtils : IJWTUtils
     {
@@ -22,7 +22,7 @@ namespace ExtraHours.API.Utils
                 throw new Exception("JWT SecretKey is not configured.");
             _key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretString));
 
-            _issuer = configuration["JWT_ISSUER"] ?? configuration["JwtSettings:Issuer"] ?? "ExtraHours.API";
+            _issuer = configuration["JWT_ISSUER"] ?? configuration["JwtSettings:Issuer"] ?? "Synaptica.API";
             _audience = configuration["JWT_AUDIENCE"] ?? configuration["JwtSettings:Audience"] ?? "ExtraHours.Client";
         }
 

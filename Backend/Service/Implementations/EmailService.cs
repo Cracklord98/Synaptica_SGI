@@ -1,11 +1,11 @@
 using System;
 using System.Net.Mail;
 using System.Threading.Tasks;
-using ExtraHours.API.Service.Interface;
+using Synaptica.API.Service.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
  
-namespace ExtraHours.API.Services
+namespace Synaptica.API.Services
 {
     public class EmailService : IEmailService
     {

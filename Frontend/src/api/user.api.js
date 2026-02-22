@@ -1,5 +1,5 @@
 import { API_CONFIG } from "../environments/api.config";
-import { getAuthHeaders } from "../environments/http-headers";
+import { getAuthHeaders } from "../environments/api.config";
 
 export const getUserById = async (id) => {
     try {
@@ -34,28 +34,23 @@ export const updateUser = async (id, userData) => {
 };
 
 export const login = async (email, password) => {
-    try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/auth/login`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ email, password }),
-        });
-        if (!response.ok) {
-            const errorData = await response.json().catch(() => ({}));
-            throw new Error(errorData.message || "Error during login");
-        }
-        return await response.json();
-    } catch (error) {
-        // Rethrow with the response if available, to be handled by the caller
-        throw error;
+    const response = await fetch(`${API_CONFIG.BASE_URL}/api/auth/login`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+    });
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || "Error during login");
     }
+    return await response.json();
 };
 
 export const changePassword = async (currentPassword, newPassword) => {
     try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/auth/change-password`, {
+        const response = await fetch(`${API_CONFIG.BASE_URL}/api/auth/change-password`, {
              method: "PUT",
              headers: {
                  ...getAuthHeaders(),
@@ -77,7 +72,7 @@ export const changePassword = async (currentPassword, newPassword) => {
 
 export const changePasswordAdmin = async (id, newPassword) => {
     try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/auth/change-password-admin`, {
+        const response = await fetch(`${API_CONFIG.BASE_URL}/api/auth/change-password-admin`, {
              method: "PUT",
              headers: {
                  ...getAuthHeaders(),

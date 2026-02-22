@@ -1,9 +1,10 @@
+using Synaptica.API.Dto;
 using Microsoft.EntityFrameworkCore;
-using ExtraHours.API.Data;
-using ExtraHours.API.Model;
-using ExtraHours.API.Repositories.Interfaces;
+using Synaptica.API.Data;
+using Synaptica.API.Model;
+using Synaptica.API.Repositories.Interfaces;
 
-namespace ExtraHours.API.Repositories.Implementations
+namespace Synaptica.API.Repositories.Implementations
 {
     public class VacationRepository : IVacationRepository
     {
@@ -16,7 +17,7 @@ namespace ExtraHours.API.Repositories.Implementations
 
         public async Task<IEnumerable<VacationRequest>> GetAllAsync()
         {
-            return await _context.vacationRequests
+            return await _context.VacationRequests
                 .Include(vr => vr.Employee)
                 .Include(vr => vr.Approver)
                 .OrderByDescending(vr => vr.CreatedAt)
@@ -25,7 +26,7 @@ namespace ExtraHours.API.Repositories.Implementations
 
         public async Task<VacationRequest?> GetByIdAsync(long id)
         {
-            return await _context.vacationRequests
+            return await _context.VacationRequests
                 .Include(vr => vr.Employee)
                 .Include(vr => vr.Approver)
                 .FirstOrDefaultAsync(vr => vr.Id == id);
@@ -33,7 +34,7 @@ namespace ExtraHours.API.Repositories.Implementations
 
         public async Task<IEnumerable<VacationRequest>> GetByEmployeeIdAsync(long employeeId)
         {
-            return await _context.vacationRequests
+            return await _context.VacationRequests
                 .Include(vr => vr.Employee)
                 .Include(vr => vr.Approver)
                 .Where(vr => vr.EmployeeId == employeeId)
@@ -43,7 +44,7 @@ namespace ExtraHours.API.Repositories.Implementations
 
         public async Task<IEnumerable<VacationRequest>> GetByStatusAsync(string status)
         {
-            return await _context.vacationRequests
+            return await _context.VacationRequests
                 .Include(vr => vr.Employee)
                 .Include(vr => vr.Approver)
                 .Where(vr => vr.Status == status)
@@ -53,7 +54,7 @@ namespace ExtraHours.API.Repositories.Implementations
 
         public async Task<IEnumerable<VacationRequest>> GetPendingApprovalsAsync()
         {
-            return await _context.vacationRequests
+            return await _context.VacationRequests
                 .Include(vr => vr.Employee)
                 .Where(vr => vr.Status == "pending")
                 .OrderBy(vr => vr.CreatedAt)
@@ -62,7 +63,7 @@ namespace ExtraHours.API.Repositories.Implementations
 
         public async Task<IEnumerable<VacationRequest>> GetCalendarViewAsync()
         {
-            return await _context.vacationRequests
+            return await _context.VacationRequests
                 .Include(vr => vr.Employee)
                 .Where(vr => vr.Status == "approved" || vr.Status == "pending")
                 .OrderBy(vr => vr.StartDate)
@@ -73,7 +74,7 @@ namespace ExtraHours.API.Repositories.Implementations
         {
             vacationRequest.CreatedAt = DateTime.UtcNow;
             vacationRequest.Status = "pending";
-            _context.vacationRequests.Add(vacationRequest);
+            _context.VacationRequests.Add(vacationRequest);
             await _context.SaveChangesAsync();
             return vacationRequest;
         }
@@ -81,24 +82,24 @@ namespace ExtraHours.API.Repositories.Implementations
         public async Task<VacationRequest> UpdateAsync(VacationRequest vacationRequest)
         {
             vacationRequest.UpdatedAt = DateTime.UtcNow;
-            _context.vacationRequests.Update(vacationRequest);
+            _context.VacationRequests.Update(vacationRequest);
             await _context.SaveChangesAsync();
             return vacationRequest;
         }
 
         public async Task<bool> DeleteAsync(long id)
         {
-            var vacationRequest = await _context.vacationRequests.FindAsync(id);
+            var vacationRequest = await _context.VacationRequests.FindAsync(id);
             if (vacationRequest == null) return false;
 
-            _context.vacationRequests.Remove(vacationRequest);
+            _context.VacationRequests.Remove(vacationRequest);
             await _context.SaveChangesAsync();
             return true;
         }
 
         public async Task<bool> ApproveAsync(long id, long approvedBy)
         {
-            var vacation = await _context.vacationRequests.FindAsync(id);
+            var vacation = await _context.VacationRequests.FindAsync(id);
             if (vacation == null) return false;
 
             vacation.Status = "approved";
@@ -112,7 +113,7 @@ namespace ExtraHours.API.Repositories.Implementations
 
         public async Task<bool> RejectAsync(long id, long rejectedBy, string reason)
         {
-            var vacation = await _context.vacationRequests.FindAsync(id);
+            var vacation = await _context.VacationRequests.FindAsync(id);
             if (vacation == null) return false;
 
             vacation.Status = "rejected";
@@ -127,7 +128,7 @@ namespace ExtraHours.API.Repositories.Implementations
 
         public async Task<bool> HasOverlappingVacation(long employeeId, DateTime startDate, DateTime endDate, long? excludeId = null)
         {
-            var query = _context.vacationRequests
+            var query = _context.VacationRequests
                 .Where(vr => vr.EmployeeId == employeeId &&
                             (vr.Status == "approved" || vr.Status == "pending") &&
                             ((vr.StartDate <= endDate && vr.EndDate >= startDate)));
@@ -146,12 +147,12 @@ namespace ExtraHours.API.Repositories.Implementations
             const int totalAnnualDays = 15;
 
             // Días usados (aprobados)
-            var usedDays = await _context.vacationRequests
+            var usedDays = await _context.VacationRequests
                 .Where(vr => vr.EmployeeId == employeeId && vr.Status == "approved")
                 .SumAsync(vr => (int?)vr.Days) ?? 0;
 
             // Días pendientes de aprobación
-            var pendingDays = await _context.vacationRequests
+            var pendingDays = await _context.VacationRequests
                 .Where(vr => vr.EmployeeId == employeeId && vr.Status == "pending")
                 .SumAsync(vr => (int?)vr.Days) ?? 0;
 

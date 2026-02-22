@@ -1,8 +1,8 @@
-﻿using ExtraHours.API.Repositories.Interfaces;
-using ExtraHours.API.Service.Interface;
-using ExtraHours.API.Utils;
+﻿using Synaptica.API.Repositories.Interfaces;
+using Synaptica.API.Service.Interfaces;
+using Synaptica.API.Utils;
 
-namespace ExtraHours.API.Service.Implementations
+namespace Synaptica.API.Service.Implementations
 {
     public class AuthService : IAuthService
     {
@@ -31,7 +31,7 @@ namespace ExtraHours.API.Service.Implementations
             return (token, refreshToken);
         }
 
-        public async Task ChangePasswordAsync(int userId, string currentPassword, string newPassword)
+        public async Task ChangePasswordAsync(long userId, string currentPassword, string newPassword)
         {
             // Obtener el usuario por ID
             var user = await _userRepository.GetUserByIdAsync(userId);

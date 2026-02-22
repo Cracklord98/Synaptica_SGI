@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ExtraHours.API.Dto
+namespace Synaptica.API.Dto
 {
     public class IngresoAutorizacionDto
     {

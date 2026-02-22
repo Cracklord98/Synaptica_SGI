@@ -1,4 +1,4 @@
-﻿namespace ExtraHours.API.Service.Implementations
+﻿namespace Synaptica.API.Service.Implementations
 {
     public class ColombianHolidayService
     {

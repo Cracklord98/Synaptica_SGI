@@ -1,10 +1,11 @@
 ﻿using System.Security.Claims;
-using ExtraHours.API.Model;
-using ExtraHours.API.Service.Interface;
+using Synaptica.API.Dto;
+using Synaptica.API.Model;
+using Synaptica.API.Service.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace ExtraHours.API.Controller
+namespace Synaptica.API.Controller
 {
     [Route("api/extra-hour")]
     [ApiController]
@@ -13,12 +14,18 @@ namespace ExtraHours.API.Controller
         private readonly IExtraHourService _extraHourService;
         private readonly IEmployeeService _employeeService;
         private readonly IExtraHourCalculationService _calculationService;
+        private readonly IEmailService _emailService;
 
-        public ExtraHourController(IExtraHourService extraHourService, IEmployeeService employeeService, IExtraHourCalculationService calculationService)
+        public ExtraHourController(
+            IExtraHourService extraHourService,
+            IEmployeeService employeeService,
+            IExtraHourCalculationService calculationService,
+            IEmailService emailService)
         {
             _extraHourService = extraHourService;
             _employeeService = employeeService;
             _calculationService = calculationService;
+            _emailService = emailService;
         }
 
         [HttpPost("calculate")]
@@ -67,7 +74,6 @@ namespace ExtraHours.API.Controller
         [Authorize(Roles = "manager")]
         public async Task<IActionResult> GetEmployeesExtraHoursByManager([FromQuery] string? startDate = null, [FromQuery] string? endDate = null)
         {
-
             var managerId = User.Claims.FirstOrDefault(c => c.Type == "id")?.Value;
             if (string.IsNullOrEmpty(managerId))
             {
@@ -82,60 +88,15 @@ namespace ExtraHours.API.Controller
                 return Ok(new List<object>());
             }
 
-            var result = new List<object>();
+            var result = new List<ExtraHourResponse>();
 
             foreach (var employee in employees)
             {
-                IEnumerable<ExtraHour> extraHours;
-
-                // Si se proporcionan fechas, filtrar por rango de fechas
-                if (!string.IsNullOrEmpty(startDate) && !string.IsNullOrEmpty(endDate) &&
-                    DateTime.TryParse(startDate, out var start) && DateTime.TryParse(endDate, out var end))
-                {
-                    // Obtener horas extras dentro del rango de fechas para este empleado
-                    extraHours = await _extraHourService.FindExtraHoursByIdAndDateRangeAsync(employee.id, start, end);
-                }
-                else
-                {
-                    // Si no hay fechas, obtener todas las horas extras de este empleado
-                    extraHours = await _extraHourService.FindExtraHoursByIdAsync(employee.id);
-                }
-
-                if (extraHours != null && extraHours.Any())
-                {
-                    foreach (var extraHour in extraHours)
-                    {
-                        result.Add(new
-                        {
-                            id = employee.id,
-                            name = employee.name,
-                            position = employee.position,
-                            salary = employee.salary,
-                            manager = new { name = employee.manager?.manager_name ?? "Sin asignar" },
-                            registry = extraHour.registry,
-                            diurnal = extraHour.diurnal,
-                            nocturnal = extraHour.nocturnal,
-                            diurnalHoliday = extraHour.diurnalHoliday,
-                            nocturnalHoliday = extraHour.nocturnalHoliday,
-                            extrasHours = extraHour.extraHours, // mantener el nombre esperado por el frontend
-                            diurnalAmount = extraHour.diurnalAmount,
-                            nocturnalAmount = extraHour.nocturnalAmount,
-                            diurnalHolidayAmount = extraHour.diurnalHolidayAmount,
-                            nocturnalHolidayAmount = extraHour.nocturnalHolidayAmount,
-                            totalAmount = extraHour.totalAmount,
-                            date = extraHour.date.ToString("yyyy-MM-dd"),
-                            startTime = extraHour.startTime,
-                            endTime = extraHour.endTime,
-                            approved = extraHour.approved,
-                            approvedByManagerId = extraHour.ApprovedByManagerId,
-                            approvedByManagerName = extraHour.ApprovedByManager?.manager_name ?? "No aprobado",
-                            observations = extraHour.observations
-                        });
-                    }
-                }
+                var extraHours = await GetExtraHoursForEmployee(employee.id, startDate, endDate);
+                result.AddRange(extraHours.Select(eh => MapToResponse(employee, eh)));
             }
-            return Ok(result);
 
+            return Ok(result);
         }
 
         [HttpGet("id/{id}")]
@@ -143,49 +104,16 @@ namespace ExtraHours.API.Controller
         {
             var extraHours = await _extraHourService.FindExtraHoursByIdAsync(id);
             if (extraHours == null || !extraHours.Any())
-                return Ok(new List<ExtraHour>());
+                return Ok(new List<ExtraHourResponse>());
 
             // Obtener la información del empleado
             var employee = await _employeeService.GetByIdAsync(id);
             if (employee == null)
                 return NotFound(new { error = "Empleado no encontrado" });
 
-            var result = new List<object>();
-
-            foreach (var extraHour in extraHours)
-            {
-                result.Add(new
-                {
-                    id = employee.id,
-                    name = employee.name,
-                    position = employee.position,
-                    salary = employee.salary,
-                    manager = new { name = employee.manager?.manager_name ?? "Sin asignar" },
-                    registry = extraHour.registry,
-                    diurnal = extraHour.diurnal,
-                    nocturnal = extraHour.nocturnal,
-                    diurnalHoliday = extraHour.diurnalHoliday,
-                    nocturnalHoliday = extraHour.nocturnalHoliday,
-                    extraHours = extraHour.extraHours,
-                    diurnalAmount = extraHour.diurnalAmount,
-                    nocturnalAmount = extraHour.nocturnalAmount,
-                    diurnalHolidayAmount = extraHour.diurnalHolidayAmount,
-                    nocturnalHolidayAmount = extraHour.nocturnalHolidayAmount,
-                    totalAmount = extraHour.totalAmount,
-                    date = extraHour.date.ToString("yyyy-MM-dd"),
-                    startTime = extraHour.startTime,
-                    endTime = extraHour.endTime,
-                    approved = extraHour.approved,
-                    approvedByManagerId = extraHour.ApprovedByManagerId,
-                    approvedByManagerName = extraHour.ApprovedByManager?.manager_name ?? "No aprobado",
-                    observations = extraHour.observations
-                });
-            }
-
+            var result = extraHours.Select(eh => MapToResponse(employee, eh)).ToList();
             return Ok(result);
-
         }
-
 
         [HttpGet("date-range-with-employee")]
         [Authorize]
@@ -202,12 +130,12 @@ namespace ExtraHours.API.Controller
             try
             {
                 var extraHours = await _extraHourService.FindByDateRangeAsync(start, end);
-                
+
                 // Return empty array instead of 404 when no data found
                 if (extraHours == null || !extraHours.Any())
-                    return Ok(new List<object>());
+                    return Ok(new List<ExtraHourResponse>());
 
-                var result = new List<object>();
+                var result = new List<ExtraHourResponse>();
 
                 foreach (var extraHour in extraHours)
                 {
@@ -215,32 +143,7 @@ namespace ExtraHours.API.Controller
                     if (employee == null)
                         continue;
 
-                    result.Add(new
-                    {
-                        id = employee.id,
-                        name = employee.name,
-                        position = employee.position,
-                        salary = employee.salary,
-                        manager = new { name = employee.manager?.manager_name ?? "Sin asignar" },
-                        registry = extraHour.registry,
-                        diurnal = extraHour.diurnal,
-                        nocturnal = extraHour.nocturnal,
-                        diurnalHoliday = extraHour.diurnalHoliday,
-                        nocturnalHoliday = extraHour.nocturnalHoliday,
-                        extraHours = extraHour.extraHours,
-                        diurnalAmount = extraHour.diurnalAmount,
-                        nocturnalAmount = extraHour.nocturnalAmount,
-                        diurnalHolidayAmount = extraHour.diurnalHolidayAmount,
-                        nocturnalHolidayAmount = extraHour.nocturnalHolidayAmount,
-                        totalAmount = extraHour.totalAmount,
-                        date = extraHour.date.ToString("yyyy-MM-dd"),
-                        startTime = extraHour.startTime,
-                        endTime = extraHour.endTime,
-                        approved = extraHour.approved,
-                        approvedByManagerId = extraHour.ApprovedByManagerId,
-                        approvedByManagerName = extraHour.ApprovedByManager?.manager_name ?? "No aprobado",
-                        observations = extraHour.observations
-                    });
+                    result.Add(MapToResponse(employee, extraHour));
                 }
 
                 return Ok(result);
@@ -254,8 +157,13 @@ namespace ExtraHours.API.Controller
 
         [HttpPost]
         [Authorize]
-        public async Task<IActionResult> CreateExtraHour([FromBody] ExtraHour extraHour, IEmailService emailService)
+        public async Task<IActionResult> CreateExtraHour([FromBody] ExtraHour extraHour)
         {
+            if (extraHour == null)
+            {
+                return BadRequest(new { error = "Datos de horas extra no pueden ser nulos" });
+            }
+
             // Obtener ID del empleado desde el token
             var userId = User.Claims.FirstOrDefault(c => c.Type == "id")?.Value;
             var userRole = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Role)?.Value;
@@ -270,7 +178,6 @@ namespace ExtraHours.API.Controller
 
             if (userRole?.ToLower() == "superusuario")
             {
-
                 var targetEmployeeExists = await _employeeService.EmployeeExistsAsync(extraHour.id);
                 if (!targetEmployeeExists)
                 {
@@ -295,11 +202,6 @@ namespace ExtraHours.API.Controller
                 extraHour.id = employeeId;
             }
 
-            if (extraHour == null)
-            {
-                return BadRequest(new { error = "Datos de horas extra no pueden ser nulos" });
-            }
-
             if (extraHour.startTime == TimeSpan.Zero)
                 return BadRequest(new { error = "Formato de startTime inválido" });
 
@@ -313,18 +215,18 @@ namespace ExtraHours.API.Controller
             try
             {
                 // Obtener el empleado para calcular con salario
-                var employee = await _employeeService.GetByIdAsync(employeeId);
+                var emp = await _employeeService.GetByIdAsync(employeeId);
 
                 ExtraHourCalculation calculation;
 
                 // Si el empleado tiene salario, calcular con montos
-                if (employee != null && employee.salary.HasValue && employee.salary.Value > 0)
+                if (emp != null && emp.salary.HasValue && emp.salary.Value > 0)
                 {
                     calculation = await _calculationService.CalculateExtraHoursWithAmountAsync(
                         extraHour.date,
                         extraHour.startTime,
                         extraHour.endTime,
-                        employee.salary.Value);
+                        emp.salary.Value);
                 }
                 else
                 {
@@ -351,44 +253,7 @@ namespace ExtraHours.API.Controller
                 var savedExtraHour = await _extraHourService.AddExtraHourAsync(extraHour);
 
                 // Enviar correo al manager si existe
-                if (employee != null && employee.manager_id != null)
-                {
-                    var managerEmail = employee.manager?.User?.email;
-
-                    if (!string.IsNullOrEmpty(managerEmail))
-                    {
-                        var emailSubject = $"Nuevo Registro de Horas Extra - {employee.name}";
-                        var emailBody = $@"
-                <html>
-                <body>
-                    <h2>Registro de Horas Extra</h2>
-                    <p><strong>Empleado:</strong> {employee.name}</p>
-                    <p><strong>Fecha:</strong> {extraHour.date:yyyy-MM-dd}</p>
-                    <p><strong>Hora de Inicio:</strong> {extraHour.startTime}</p>
-                    <p><strong>Hora de Fin:</strong> {extraHour.endTime}</p>
-                    <p><strong>Total Horas Extra:</strong> {extraHour.extraHours}</p>
-                    <p><strong>Horas Diurnas:</strong> {extraHour.diurnal}</p>
-                    <p><strong>Horas Nocturnas:</strong> {extraHour.nocturnal}</p>
-                    <p><strong>Horas Diurnas Festivas:</strong> {extraHour.diurnalHoliday}</p>
-                    <p><strong>Horas Nocturnas Festivas:</strong> {extraHour.nocturnalHoliday}</p>
-                    <p><strong>Observaciones:</strong> {extraHour.observations}</p>
-                    <br/>
-                    <p>Por favor, revise y apruebe las horas extra registradas.</p>
-                </body>
-                </html>";
-
-                        try
-                        {
-                            await emailService.SendEmailAsync(managerEmail, emailSubject, emailBody);
-                            Console.WriteLine($"Correo enviado exitosamente a: {managerEmail}");
-                        }
-                        catch (Exception ex)
-                        {
-                            // Registrar el error pero no fallar la operación principal
-                            Console.WriteLine($"Error enviando correo: {ex.Message}");
-                        }
-                    }
-                }
+                await TrySendManagerNotificationEmail(emp, extraHour);
 
                 return Created("", savedExtraHour);
             }
@@ -428,36 +293,33 @@ namespace ExtraHours.API.Controller
 
             await _extraHourService.UpdateExtraHourAsync(extraHour);
 
-            var updatedExtraHour = await _extraHourService.FindByRegistryAsync(registry);
-
-
             return Ok(extraHour);
         }
 
-        [HttpPut("{registry}/update")]
+        [HttpPut("{registry}")]
         [Authorize(Roles = "manager, superusuario")]
-        public async Task<IActionResult> UpdateExtraHour(long registry, [FromBody] ExtraHour extraHourDetails)
+        public async Task<IActionResult> UpdateExtraHour(long registry, [FromBody] UpdateExtraHourRequest request)
         {
             var existingExtraHour = await _extraHourService.FindByRegistryAsync(registry);
             if (existingExtraHour == null)
                 return NotFound(new { error = "Registro de horas extra no encontrado" });
 
-            existingExtraHour.diurnal = extraHourDetails.diurnal;
-            existingExtraHour.nocturnal = extraHourDetails.nocturnal;
-            existingExtraHour.diurnalHoliday = extraHourDetails.diurnalHoliday;
-            existingExtraHour.nocturnalHoliday = extraHourDetails.nocturnalHoliday;
-            existingExtraHour.extraHours = extraHourDetails.diurnal +
-                                           extraHourDetails.nocturnal +
-                                           extraHourDetails.diurnalHoliday +
-                                           extraHourDetails.nocturnalHoliday;
-            existingExtraHour.date = extraHourDetails.date;
-            existingExtraHour.observations = extraHourDetails.observations;
+            existingExtraHour.diurnal = request.Diurnal;
+            existingExtraHour.nocturnal = request.Nocturnal;
+            existingExtraHour.diurnalHoliday = request.DiurnalHoliday;
+            existingExtraHour.nocturnalHoliday = request.NocturnalHoliday;
+            existingExtraHour.extraHours = request.Diurnal +
+                                           request.Nocturnal +
+                                           request.DiurnalHoliday +
+                                           request.NocturnalHoliday;
+            existingExtraHour.date = request.Date;
+            existingExtraHour.observations = request.Observations;
 
             await _extraHourService.UpdateExtraHourAsync(existingExtraHour);
             return Ok(existingExtraHour);
         }
 
-        [HttpDelete("{registry}/delete")]
+        [HttpDelete("{registry}")]
         [Authorize(Roles = "manager, superusuario")]
         public async Task<IActionResult> DeleteExtraHour(long registry)
         {
@@ -472,69 +334,112 @@ namespace ExtraHours.API.Controller
         [Authorize(Roles = "superusuario")]
         public async Task<IActionResult> GetAllEmployeesExtraHours([FromQuery] string? startDate = null, [FromQuery] string? endDate = null)
         {
-            var result = new List<object>();
+            var result = new List<ExtraHourResponse>();
             var allEmployees = await _employeeService.GetAllAsync();
 
             foreach (var employee in allEmployees)
             {
-                IEnumerable<ExtraHour> extraHours;
-
-                if (!string.IsNullOrEmpty(startDate) && !string.IsNullOrEmpty(endDate) &&
-           DateTime.TryParse(startDate, out var start) && DateTime.TryParse(endDate, out var end))
-                {
-                    extraHours = await _extraHourService.FindExtraHoursByIdAndDateRangeAsync(employee.id, start, end);
-                }
-                else
-                {
-                    extraHours = await _extraHourService.FindExtraHoursByIdAsync(employee.id);
-                }
-
-                if (extraHours != null && extraHours.Any())
-                {
-                    foreach (var extraHour in extraHours)
-                    {
-                        result.Add(new
-                        {
-                            id = employee.id,
-                            name = employee.name,
-                            position = employee.position,
-                            salary = employee.salary,
-                            manager = new { name = employee.manager?.manager_name ?? "Sin asignar" },
-                            registry = extraHour.registry,
-                            diurnal = extraHour.diurnal,
-                            nocturnal = extraHour.nocturnal,
-                            diurnalHoliday = extraHour.diurnalHoliday,
-                            nocturnalHoliday = extraHour.nocturnalHoliday,
-                            extrasHours = extraHour.extraHours,
-                            diurnalAmount = extraHour.diurnalAmount,
-                            nocturnalAmount = extraHour.nocturnalAmount,
-                            diurnalHolidayAmount = extraHour.diurnalHolidayAmount,
-                            nocturnalHolidayAmount = extraHour.nocturnalHolidayAmount,
-                            totalAmount = extraHour.totalAmount,
-                            date = extraHour.date.ToString("yyyy-MM-dd"),
-                            startTime = extraHour.startTime,
-                            endTime = extraHour.endTime,
-                            approved = extraHour.approved,
-                            approvedByManagerId = extraHour.ApprovedByManagerId,
-                            approvedByManagerName = extraHour.ApprovedByManager?.manager_name ?? "No aprobado",
-                            observations = extraHour.observations
-                        });
-                    }
-                }
+                var extraHours = await GetExtraHoursForEmployee(employee.id, startDate, endDate);
+                result.AddRange(extraHours.Select(eh => MapToResponse(employee, eh)));
             }
 
             return Ok(result);
-
         }
 
+        // ========================
+        // Private Helper Methods
+        // ========================
 
-    }
+        /// <summary>
+        /// Maps an Employee and ExtraHour to an ExtraHourResponse DTO.
+        /// Eliminates the 4x duplicated inline anonymous object mapping.
+        /// </summary>
+        private static ExtraHourResponse MapToResponse(Employee employee, ExtraHour extraHour)
+        {
+            return new ExtraHourResponse
+            {
+                Id = employee.id,
+                Name = employee.name,
+                Position = employee.position,
+                Salary = employee.salary,
+                Manager = new ManagerInfo { Name = employee.manager?.manager_name ?? "Sin asignar" },
+                Registry = extraHour.registry,
+                Diurnal = extraHour.diurnal,
+                Nocturnal = extraHour.nocturnal,
+                DiurnalHoliday = extraHour.diurnalHoliday,
+                NocturnalHoliday = extraHour.nocturnalHoliday,
+                ExtraHours = extraHour.extraHours,
+                DiurnalAmount = extraHour.diurnalAmount,
+                NocturnalAmount = extraHour.nocturnalAmount,
+                DiurnalHolidayAmount = extraHour.diurnalHolidayAmount,
+                NocturnalHolidayAmount = extraHour.nocturnalHolidayAmount,
+                TotalAmount = extraHour.totalAmount,
+                Date = extraHour.date.ToString("yyyy-MM-dd"),
+                StartTime = extraHour.startTime,
+                EndTime = extraHour.endTime,
+                Approved = extraHour.approved,
+                ApprovedByManagerId = extraHour.ApprovedByManagerId,
+                ApprovedByManagerName = extraHour.ApprovedByManager?.manager_name ?? "No aprobado",
+                Observations = extraHour.observations
+            };
+        }
 
-    public class ExtraHourCalculationRequest
-    {
-        public DateTime Date { get; set; }
-        public TimeSpan StartTime { get; set; }
-        public TimeSpan EndTime { get; set; }
-        public long? EmployeeId { get; set; }
+        /// <summary>
+        /// Gets extra hours for an employee with optional date range filtering.
+        /// </summary>
+        private async Task<IEnumerable<ExtraHour>> GetExtraHoursForEmployee(long employeeId, string? startDate, string? endDate)
+        {
+            if (!string.IsNullOrEmpty(startDate) && !string.IsNullOrEmpty(endDate) &&
+                DateTime.TryParse(startDate, out var start) && DateTime.TryParse(endDate, out var end))
+            {
+                return await _extraHourService.FindExtraHoursByIdAndDateRangeAsync(employeeId, start, end);
+            }
+
+            return await _extraHourService.FindExtraHoursByIdAsync(employeeId);
+        }
+
+        /// <summary>
+        /// Attempts to send a notification email to the manager when extra hours are registered.
+        /// Fails silently to not block the main operation.
+        /// </summary>
+        private async Task TrySendManagerNotificationEmail(Employee? employee, ExtraHour extraHour)
+        {
+            if (employee == null || employee.manager_id == null)
+                return;
+
+            var managerEmail = employee.manager?.User?.email;
+            if (string.IsNullOrEmpty(managerEmail))
+                return;
+
+            var emailSubject = $"Nuevo Registro de Horas Extra - {employee.name}";
+            var emailBody = $@"
+                <html>
+                <body>
+                    <h2>Registro de Horas Extra</h2>
+                    <p><strong>Empleado:</strong> {employee.name}</p>
+                    <p><strong>Fecha:</strong> {extraHour.date:yyyy-MM-dd}</p>
+                    <p><strong>Hora de Inicio:</strong> {extraHour.startTime}</p>
+                    <p><strong>Hora de Fin:</strong> {extraHour.endTime}</p>
+                    <p><strong>Total Horas Extra:</strong> {extraHour.extraHours}</p>
+                    <p><strong>Horas Diurnas:</strong> {extraHour.diurnal}</p>
+                    <p><strong>Horas Nocturnas:</strong> {extraHour.nocturnal}</p>
+                    <p><strong>Horas Diurnas Festivas:</strong> {extraHour.diurnalHoliday}</p>
+                    <p><strong>Horas Nocturnas Festivas:</strong> {extraHour.nocturnalHoliday}</p>
+                    <p><strong>Observaciones:</strong> {extraHour.observations}</p>
+                    <br/>
+                    <p>Por favor, revise y apruebe las horas extra registradas.</p>
+                </body>
+                </html>";
+
+            try
+            {
+                await _emailService.SendEmailAsync(managerEmail, emailSubject, emailBody);
+            }
+            catch (Exception ex)
+            {
+                // Log but don't fail the main operation
+                Console.WriteLine($"Error enviando correo: {ex.Message}");
+            }
+        }
     }
 }

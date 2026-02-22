@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { getAllVacancies, getAllCandidates, createVacancy, createCandidate } from "../../../api/hr.api";
-import { getAllEmployees } from "../../../api/employee.api";
+import { getAllVacancies, getAllCandidates, createVacancy, createCandidate, updateCandidate, updateVacancy, deleteVacancy, deleteCandidate } from "../../../api/hr.api";
+import { getAllEmployees, updateEmployee } from "../../../api/employee.api";
+import { message } from "antd";
 import "./HRDashboard.scss";
 import {
   Users,
@@ -23,6 +24,7 @@ import {
   Pencil,
   Trash2,
   Info,
+  Save,
 } from "lucide-react";
 
 // Funciones de utilidad fuera del componente para evitar re-creación
@@ -79,6 +81,7 @@ const HRDashboard = () => {
     priority: "medium",
   });
   const [editingVacancyId, setEditingVacancyId] = useState(null);
+  const [showMatrixPickerModal, setShowMatrixPickerModal] = useState(false);
   const [vacancies, setVacancies] = useState([]);
   const [candidatesList, setCandidatesList] = useState([]);
   const [employees, setEmployees] = useState([]);
@@ -112,12 +115,23 @@ const HRDashboard = () => {
       department: vacancy.department,
       location: vacancy.location,
       type: vacancy.type,
-      salaryMin: vacancy.salary.min,
-      salaryMax: vacancy.salary.max,
-      priority: vacancy.priority
+      salaryMin: vacancy.salaryMin ?? vacancy.salary?.min ?? "",
+      salaryMax: vacancy.salaryMax ?? vacancy.salary?.max ?? "",
+      priority: vacancy.priority,
+      status: vacancy.status,
     });
     setEditingVacancyId(vacancy.id);
     setShowVacancyModal(true);
+  };
+
+  const handleDeleteVacancy = async (vacancyId) => {
+    if (!window.confirm("¿Eliminar esta vacante?")) return;
+    try {
+      await deleteVacancy(vacancyId);
+      setVacancies(vacancies.filter(v => v.id !== vacancyId));
+    } catch (error) {
+      alert("Error al eliminar vacante: " + error.message);
+    }
   };
 
   // Estado para Candidatos
@@ -139,21 +153,66 @@ const HRDashboard = () => {
   const handleSaveCandidate = async (e) => {
     e.preventDefault();
     try {
+      const payload = {
+        ...candidateForm,
+        rating: parseFloat(candidateForm.rating) || 0,
+      };
       if (candidateForm.id) {
-        // Edit logic would go here (PUT /api/hr/candidates/{id})
-        // For now, let's just focus on Create to verify flow
+        await updateCandidate(candidateForm.id, payload);
       } else {
-        const newCandidate = {
-          ...candidateForm,
-          rating: parseFloat(candidateForm.rating) || 0,
-        };
-        await createCandidate(newCandidate);
+        await createCandidate(payload);
       }
       setShowCandidateModal(false);
       fetchHRData();
-      setCandidateForm({ id: null, name: "", position: "", stage: "Postulación", rating: 0, source: "" });
+      setCandidateForm({ id: null, name: "", position: "", stage: "Postulación", rating: 0, source: "", vacancyId: null });
     } catch (error) {
       alert("Error al guardar candidato: " + error.message);
+    }
+  };
+
+  const handleDeleteCandidate = async (candidateId) => {
+    if (!window.confirm("¿Eliminar candidato?")) return;
+    try {
+      await deleteCandidate(candidateId);
+      setCandidatesList(candidatesList.filter(c => c.id !== candidateId));
+    } catch (error) {
+      alert("Error al eliminar candidato: " + error.message);
+    }
+  };
+
+  // Estado para Edición de Empleados (Matriz 9-Box)
+  const [showEmployeeModal, setShowEmployeeModal] = useState(false);
+  const [employeeForm, setEmployeeForm] = useState({
+    id: null,
+    name: "",
+    performance: "medium",
+    potential: "medium",
+  });
+
+  const handleEditEmployee = (employee) => {
+    setEmployeeForm({
+      id: employee.id,
+      name: employee.name,
+      performance: employee.performance || "medium",
+      potential: employee.potential || "medium",
+    });
+    setShowEmployeeModal(true);
+  };
+
+  const handleSaveEmployeeEvaluation = async (e) => {
+    e.preventDefault();
+    try {
+      if (!employeeForm.id) return;
+      
+      await updateEmployee(employeeForm.id, {
+        performance: employeeForm.performance,
+        potential: employeeForm.potential,
+      });
+      
+      setShowEmployeeModal(false);
+      fetchHRData(); // Refrescar datos para actualizar la matriz
+    } catch (error) {
+      alert("Error al actualizar evaluación: " + error.message);
     }
   };
 
@@ -180,15 +239,31 @@ const HRDashboard = () => {
     e.currentTarget.classList.remove("drag-over");
   };
 
-  const handleDrop = (e, targetStage) => {
+  const handleDrop = async (e, targetStage) => {
     e.preventDefault();
     e.currentTarget.classList.remove("drag-over");
     if (draggedCandidate && draggedCandidate.stage !== targetStage) {
+      // Actualización optimista en UI
       setCandidatesList(
         candidatesList.map((c) =>
           c.id === draggedCandidate.id ? { ...c, stage: targetStage } : c,
         ),
       );
+
+      // Persistencia en Backend
+      try {
+        await updateCandidate(draggedCandidate.id, {
+          ...draggedCandidate,
+          stage: targetStage,
+          // Asegurar que enviamos los campos requeridos
+          vacancyId: draggedCandidate.vacancyId || draggedCandidate.VacancyId, 
+        });
+        // Opcional: fetchHRData() si queremos estar 100% seguros
+      } catch (error) {
+        console.error("Failed to update candidate stage", error);
+        alert("Error al mover candidato: " + error.message);
+        fetchHRData(); // Revertir cambios en UI si falla
+      }
     }
     setDraggedCandidate(null);
   };
@@ -205,20 +280,21 @@ const HRDashboard = () => {
     }
 
     try {
+      const vacancyPayload = {
+        title: vacancyForm.title,
+        department: vacancyForm.department,
+        location: vacancyForm.location,
+        type: vacancyForm.type,
+        salaryMin: min,
+        salaryMax: max,
+        priority: vacancyForm.priority,
+        status: vacancyForm.status || "open",
+      };
+
       if (editingVacancyId) {
-        // Edit logic would go here
+        await updateVacancy(editingVacancyId, vacancyPayload);
       } else {
-        const newVacancy = {
-          title: vacancyForm.title,
-          department: vacancyForm.department,
-          location: vacancyForm.location,
-          type: vacancyForm.type,
-          salaryMin: min,
-          salaryMax: max,
-          priority: vacancyForm.priority,
-          status: "open"
-        };
-        await createVacancy(newVacancy);
+        await createVacancy(vacancyPayload);
       }
       setShowVacancyModal(false);
       fetchHRData();
@@ -230,10 +306,11 @@ const HRDashboard = () => {
         salaryMin: "",
         salaryMax: "",
         priority: "medium",
+        status: "open",
       });
       setEditingVacancyId(null);
     } catch (error) {
-      alert("Error al guardar vacante: " + error.message);
+      message.error("Error al guardar vacante: " + error.message);
     }
   };
 
@@ -255,6 +332,8 @@ const HRDashboard = () => {
     id: emp.id,
     name: emp.name,
     position: emp.position,
+    performance: emp.performance,
+    potential: emp.potential,
     box: getBoxId(emp.performance, emp.potential)
   }));
 
@@ -337,8 +416,13 @@ const HRDashboard = () => {
     return (
       <div className="talent-matrix-container">
         <div className="matrix-header">
-          <h2>Matriz de Talento 9-Box</h2>
-          <p>Evaluación de desempeño vs. potencial del equipo</p>
+          <div>
+            <h2>Matriz de Talento 9-Box</h2>
+            <p>Evaluación de desempeño vs. potencial del equipo</p>
+          </div>
+          <button className="btn-primary" onClick={() => setShowMatrixPickerModal(true)}>
+            <UserPlus size={16} /> Agregar Empleados
+          </button>
         </div>
 
         <div className="matrix-wrapper">
@@ -369,7 +453,16 @@ const HRDashboard = () => {
                       <div className="box-employees">
                         {employees.slice(0, 3).map((emp) => (
                           <div key={emp.id} className="employee-chip">
-                            <span className="emp-name">{emp.name}</span>
+                            <div className="chip-header">
+                              <span className="emp-name">{emp.name}</span>
+                              <button 
+                                className="edit-eval-btn"
+                                onClick={() => handleEditEmployee(emp)}
+                                title="Editar Evaluación"
+                              >
+                                <Pencil size={10} />
+                              </button>
+                            </div>
                             <span className="emp-position">{emp.position}</span>
                           </div>
                         ))}
@@ -605,7 +698,7 @@ const HRDashboard = () => {
                         className="btn-outline btn-sm"
                         onClick={() => handleEditVacancy(vacancy)}
                       >
-                        Ver Detalle
+                        <Pencil size={14} /> Editar
                       </button>
                       <button 
                         className="btn-outline btn-sm"
@@ -615,6 +708,12 @@ const HRDashboard = () => {
                         }}
                       >
                         Ver Candidatos
+                      </button>
+                      <button
+                        className="btn-outline btn-sm btn-danger"
+                        onClick={() => handleDeleteVacancy(vacancy.id)}
+                      >
+                        <Trash2 size={14} /> Eliminar
                       </button>
                     </div>
                   </div>
@@ -705,9 +804,7 @@ const HRDashboard = () => {
                                 </button>
                                 <button title="Eliminar" className="action-btn delete" onClick={(e) => {
                                     e.stopPropagation();
-                                    if(window.confirm("¿Eliminar candidato?")) {
-                                        setCandidatesList(candidatesList.filter(c => c.id !== candidate.id));
-                                    }
+                                    handleDeleteCandidate(candidate.id);
                                 }}>
                                     <Trash2 size={14} />
                                 </button>
@@ -731,12 +828,71 @@ const HRDashboard = () => {
         {activeTab === "matrix" && renderTalentMatrix()}
       </div>
 
+      {showEmployeeModal && (
+        <div className="modal-overlay" onClick={() => setShowEmployeeModal(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Evaluar Empleado</h2>
+              <button className="close-button" onClick={() => setShowEmployeeModal(false)}>
+                <X size={18} />
+              </button>
+            </div>
+            <div className="modal-body">
+              <form onSubmit={handleSaveEmployeeEvaluation}>
+                <div className="form-group">
+                  <label>Empleado</label>
+                  <input
+                    type="text"
+                    value={employeeForm.name}
+                    disabled
+                    className="disabled-input"
+                  />
+                </div>
+                <div className="form-row-2">
+                  <div className="form-group">
+                    <label>Desempeño (Eje X)</label>
+                    <select
+                      value={employeeForm.performance}
+                      onChange={(e) => setEmployeeForm({ ...employeeForm, performance: e.target.value })}
+                    >
+                      <option value="low">Bajo</option>
+                      <option value="medium">Medio</option>
+                      <option value="high">Alto</option>
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label>Potencial (Eje Y)</label>
+                    <select
+                      value={employeeForm.potential}
+                      onChange={(e) => setEmployeeForm({ ...employeeForm, potential: e.target.value })}
+                    >
+                      <option value="low">Bajo</option>
+                      <option value="medium">Medio</option>
+                      <option value="high">Alto</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="modal-actions">
+                  <button type="button" className="btn-secondary" onClick={() => setShowEmployeeModal(false)}>
+                    Cancelar
+                  </button>
+                  <button type="submit" className="btn-primary">
+                    <Save size={18} />
+                    Guardar Evaluación
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showVacancyModal && (
-        <div className="modal-overlay" onClick={() => setShowVacancyModal(false)}>
+        <div className="modal-overlay" onClick={() => { setShowVacancyModal(false); setEditingVacancyId(null); }}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>{editingVacancyId ? "Editar Vacante" : "Nueva Vacante"}</h2>
-              <button className="close-button" onClick={() => setShowVacancyModal(false)}>
+              <button className="close-button" onClick={() => { setShowVacancyModal(false); setEditingVacancyId(null); }}>
                 <X size={18} />
               </button>
             </div>
@@ -826,12 +982,25 @@ const HRDashboard = () => {
                     </select>
                   </div>
                 </div>
+                {editingVacancyId && (
+                  <div className="form-group">
+                    <label>Estado</label>
+                    <select
+                      value={vacancyForm.status || "open"}
+                      onChange={(e) => setVacancyForm({ ...vacancyForm, status: e.target.value })}
+                    >
+                      <option value="open">Abierta</option>
+                      <option value="in-process">En Proceso</option>
+                      <option value="closed">Cerrada</option>
+                    </select>
+                  </div>
+                )}
                 <div className="form-actions">
-                  <button type="button" className="btn-cancel" onClick={() => setShowVacancyModal(false)}>
+                  <button type="button" className="btn-cancel" onClick={() => { setShowVacancyModal(false); setEditingVacancyId(null); }}>
                     Cancelar
                   </button>
                   <button type="submit" className="btn-submit">
-                    Crear Vacante
+                    {editingVacancyId ? "Guardar Cambios" : "Crear Vacante"}
                   </button>
                 </div>
               </form>
@@ -914,6 +1083,129 @@ const HRDashboard = () => {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Modal Evaluación de Empleado */}
+      {showEmployeeModal && (
+        <div className="modal-overlay" onClick={() => setShowEmployeeModal(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '480px' }}>
+            <div className="modal-header">
+              <h2>Evaluar Empleado</h2>
+              <button className="close-button" onClick={() => setShowEmployeeModal(false)}>
+                <X size={18} />
+              </button>
+            </div>
+            <div className="modal-body">
+              <form onSubmit={handleSaveEmployeeEvaluation}>
+                <div className="form-group">
+                  <label>Empleado</label>
+                  <input type="text" value={employeeForm.name} readOnly style={{ background: '#f1f5f9', cursor: 'default' }} />
+                </div>
+                <div className="form-row-2">
+                  <div className="form-group">
+                    <label>Desempeño</label>
+                    <select
+                      value={employeeForm.performance}
+                      onChange={(e) => setEmployeeForm({ ...employeeForm, performance: e.target.value })}
+                    >
+                      <option value="high">Alto — Supera objetivos</option>
+                      <option value="medium">Medio — Cumple objetivos</option>
+                      <option value="low">Bajo — Por debajo de objetivos</option>
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label>Potencial</label>
+                    <select
+                      value={employeeForm.potential}
+                      onChange={(e) => setEmployeeForm({ ...employeeForm, potential: e.target.value })}
+                    >
+                      <option value="high">Alto — Gran proyección</option>
+                      <option value="medium">Medio — Crecimiento moderado</option>
+                      <option value="low">Bajo — Rol actual estable</option>
+                    </select>
+                  </div>
+                </div>
+                <div style={{ marginTop: '1rem', padding: '0.75rem', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0', fontSize: '0.85rem', color: '#64748b' }}>
+                  <strong>Ubicación en Matriz:</strong>{' '}
+                  {(() => {
+                    const box = getBoxId(employeeForm.performance, employeeForm.potential);
+                    const labels = {
+                      'star': '⭐ Estrella', 'growth-potential': '🚀 Alto Potencial', 'future-star': '🔮 Futuro Estrella',
+                      'key-player': '🎯 Alto Desempeño', 'core-player': '💎 Jugador Clave', 'inconsistent': '⚡ Inconsistente',
+                      'solid-performer': '✅ Sólido Contribuidor', 'average-performer': '📊 Efectivo', 'underperformer': '⚠️ Bajo Rendimiento',
+                    };
+                    return labels[box] || box;
+                  })()}
+                </div>
+                <div className="form-actions" style={{ marginTop: '1.5rem' }}>
+                  <button type="button" className="btn-cancel" onClick={() => setShowEmployeeModal(false)}>
+                    Cancelar
+                  </button>
+                  <button type="submit" className="btn-submit">
+                    <Save size={16} /> Guardar Evaluación
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Asignar Empleados a Matriz */}
+      {showMatrixPickerModal && (
+        <div className="modal-overlay" onClick={() => setShowMatrixPickerModal(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '520px' }}>
+            <div className="modal-header">
+              <h2>Agregar a Matriz de Talento</h2>
+              <button className="close-button" onClick={() => setShowMatrixPickerModal(false)}>
+                <X size={18} />
+              </button>
+            </div>
+            <div className="modal-body">
+              <p style={{ fontSize: '0.85rem', color: '#64748b', marginBottom: '1rem' }}>
+                Selecciona empleados sin evaluación para agregarlos a la matriz con valores predeterminados (Desempeño: Medio, Potencial: Medio).
+              </p>
+              <div style={{ maxHeight: '350px', overflowY: 'auto' }}>
+                {employees
+                  .filter(emp => !emp.performance && !emp.potential)
+                  .map(emp => (
+                    <div key={emp.id} style={{
+                      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                      padding: '0.75rem 1rem', borderBottom: '1px solid #f1f5f9',
+                      transition: 'background 0.2s',
+                    }}
+                    onMouseEnter={(e) => e.currentTarget.style.background = '#f8fafc'}
+                    onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                    >
+                      <div>
+                        <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{emp.name}</div>
+                        <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>{emp.position || 'Sin cargo'}</div>
+                      </div>
+                      <button
+                        className="btn-primary"
+                        style={{ padding: '0.4rem 1rem', fontSize: '0.8rem' }}
+                        onClick={async () => {
+                          try {
+                            await updateEmployee(emp.id, { performance: 'medium', potential: 'medium' });
+                            fetchHRData();
+                          } catch (error) {
+                            alert('Error al asignar empleado: ' + error.message);
+                          }
+                        }}
+                      >
+                        <Plus size={14} /> Agregar
+                      </button>
+                    </div>
+                  ))}
+                {employees.filter(emp => !emp.performance && !emp.potential).length === 0 && (
+                  <div style={{ padding: '2rem', textAlign: 'center', color: '#94a3b8' }}>
+                    <Users size={32} />
+                    <p>Todos los empleados ya están en la matriz</p>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

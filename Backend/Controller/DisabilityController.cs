@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ExtraHours.API.Model;
-using ExtraHours.API.Service.Interface;
+using Synaptica.API.Model;
+using Synaptica.API.Service.Interfaces;
 
-namespace ExtraHours.API.Controller
+namespace Synaptica.API.Controller
 {
     [ApiController]
     [Route("api/disabilities")]

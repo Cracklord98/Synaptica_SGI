@@ -21,7 +21,7 @@ const VacationPage = () => {
   const [showModal, setShowModal] = useState(false);
   const [editingRequest, setEditingRequest] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterStatus, setFilterStatus] = useState("all");
+  const [filterStatus] = useState("all");
   const [vacationRequests, setVacationRequests] = useState([]);
   const [vacationBalance, setVacationBalance] = useState({
     available: 0,

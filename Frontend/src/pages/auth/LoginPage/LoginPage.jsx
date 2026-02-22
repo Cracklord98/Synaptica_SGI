@@ -14,7 +14,6 @@ import {
   Zap,
   Shield,
   BarChart3,
-  Clock,
   Users,
   AlertCircle,
   LayoutGrid,
@@ -33,7 +32,7 @@ const Login = () => {
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
   const [registerForm] = Form.useForm();
 
-  const handleRegisterSubmit = async (values) => {
+  const handleRegisterSubmit = async () => {
     // Simulación de envío de solicitud
     setLoading(true);
     setTimeout(() => {
@@ -85,12 +84,6 @@ const Login = () => {
     }
   };
 
-  const highlights = [
-    { icon: Clock, text: "Gestión de Tiempo" },
-    { icon: BarChart3, text: "Analítica Avanzada" },
-    { icon: Shield, text: "Seguridad Empresarial" },
-    { icon: Users, text: "Gestión de Talento" },
-  ];
 
   return (
     <div className="login-page">

@@ -1,7 +1,7 @@
-﻿using ExtraHours.API.Service.Interface;
+﻿using Synaptica.API.Service.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
-namespace ExtraHours.API.Controller
+namespace Synaptica.API.Controller
 {
     [Route("api/logout")]
     [ApiController]

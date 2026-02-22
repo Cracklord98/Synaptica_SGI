@@ -43,7 +43,7 @@ import {
   BarChart3,
 } from "lucide-react";
 import { createEstimation, getAllEstimations } from "../../../api/estimation.api";
-import { getAllProjects } from "../../../api/project.api";
+import ProjectService from "../../../api/project.api";
 import "./EstimationCalculatorPage.scss";
 
 const { Option } = Select;
@@ -191,8 +191,7 @@ const EstimationCalculatorPage = () => {
 
   const fetchEstimations = useCallback(async () => {
     try {
-      const data = await getAllEstimations();
-      // setRecentEstimations(data); // Removed unused
+      await getAllEstimations();
     } catch (error) {
       console.error("Error fetching estimations:", error);
     }
@@ -200,7 +199,7 @@ const EstimationCalculatorPage = () => {
 
   const fetchProjects = useCallback(async () => {
     try {
-      const data = await getAllProjects();
+      const data = await ProjectService.getAllProjects();
       setProjects(data);
     } catch (error) {
       console.error("Error fetching projects:", error);

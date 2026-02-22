@@ -1,16 +1,14 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using ExtraHours.API.Service.Interface;
+using Synaptica.API.Service.Interfaces;
 using Microsoft.AspNetCore.Authorization;
-using System.Security.Claims;
-using ExtraHours.API.Dto;
-using ExtraHours.API.Model;
-using ExtraHours.API.Service.Implementations;
+using Synaptica.API.Dto;
+using Synaptica.API.Model;
 
 
-namespace ExtraHours.API.Controllers
+namespace Synaptica.API.Controller
 {
     [ApiController]
-    [Route("auth")]
+    [Route("api/auth")]
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
@@ -21,7 +19,7 @@ namespace ExtraHours.API.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] UserLoginRequest request)
+        public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
             try
             {
@@ -51,7 +49,7 @@ namespace ExtraHours.API.Controllers
                     return BadRequest(new { message = "No se pudo identificar al usuario" });
                 }
 
-                int userId = int.Parse(userIdClaim);
+                long userId = long.Parse(userIdClaim);
 
                 await _authService.ChangePasswordAsync(userId, request.CurrentPassword, request.NewPassword);
                 return Ok("Contraseña actualizada correctamente");
@@ -66,11 +64,6 @@ namespace ExtraHours.API.Controllers
             }
         }
 
-        public class UserLoginRequest
-        {
-            public required string Email { get; set; }
-            public required string Password { get; set; }
-        }
 
 
         [HttpPut("change-password-admin")]

@@ -1,9 +1,9 @@
-﻿using ExtraHours.API.Model;
+﻿using Synaptica.API.Model;
 using Microsoft.AspNetCore.Mvc;
-using ExtraHours.API.Service.Interface;
+using Synaptica.API.Service.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 
-namespace ExtraHours.API.Controller
+namespace Synaptica.API.Controller
 {
     [Route("api/config")]
     [ApiController]

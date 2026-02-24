@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { getAllVacancies, getAllCandidates, createVacancy, createCandidate, updateCandidate, updateVacancy, deleteVacancy, deleteCandidate } from "../../../api/hr.api";
 import { getAllEmployees, updateEmployee } from "../../../api/employee.api";
-import { message } from "antd";
+import { message, Modal } from "antd";
 import "./HRDashboard.scss";
 import {
   Users,
@@ -125,13 +125,21 @@ const HRDashboard = () => {
   };
 
   const handleDeleteVacancy = async (vacancyId) => {
-    if (!window.confirm("¿Eliminar esta vacante?")) return;
-    try {
-      await deleteVacancy(vacancyId);
-      setVacancies(vacancies.filter(v => v.id !== vacancyId));
-    } catch (error) {
-      alert("Error al eliminar vacante: " + error.message);
-    }
+    Modal.confirm({
+      title: '¿Eliminar esta vacante?',
+      content: 'Esta acción no se puede deshacer.',
+      okText: 'Sí, eliminar',
+      cancelText: 'Cancelar',
+      okType: 'danger',
+      onOk: async () => {
+        try {
+          await deleteVacancy(vacancyId);
+          setVacancies(vacancies.filter(v => v.id !== vacancyId));
+        } catch (error) {
+          message.error("Error al eliminar vacante: " + error.message);
+        }
+      }
+    });
   };
 
   // Estado para Candidatos
@@ -171,13 +179,21 @@ const HRDashboard = () => {
   };
 
   const handleDeleteCandidate = async (candidateId) => {
-    if (!window.confirm("¿Eliminar candidato?")) return;
-    try {
-      await deleteCandidate(candidateId);
-      setCandidatesList(candidatesList.filter(c => c.id !== candidateId));
-    } catch (error) {
-      alert("Error al eliminar candidato: " + error.message);
-    }
+    Modal.confirm({
+      title: '¿Eliminar candidato?',
+      content: 'Los datos del candidato se perderán permanentemente.',
+      okText: 'Sí, eliminar',
+      cancelText: 'Cancelar',
+      okType: 'danger',
+      onOk: async () => {
+        try {
+          await deleteCandidate(candidateId);
+          setCandidatesList(candidatesList.filter(c => c.id !== candidateId));
+        } catch (error) {
+          message.error("Error al eliminar candidato: " + error.message);
+        }
+      }
+    });
   };
 
   // Estado para Edición de Empleados (Matriz 9-Box)

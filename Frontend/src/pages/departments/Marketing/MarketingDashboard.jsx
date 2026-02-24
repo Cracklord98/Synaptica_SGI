@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { message } from "antd";
+import { message, Modal } from "antd";
 import {
   getAllProspects, createProspect, updateProspect, deleteProspect,
   getAllChannels,
@@ -213,13 +213,21 @@ const MarketingDashboard = () => {
   };
 
   const handleDeleteProspect = async (id) => {
-    if (!window.confirm("¿Estás seguro de eliminar este prospecto?")) return;
-    try {
-      await deleteProspect(id);
-      fetchMarketingData();
-    } catch (error) {
-      message.error("Error al eliminar prospecto: " + error.message);
-    }
+    Modal.confirm({
+      title: '¿Estás seguro de eliminar este prospecto?',
+      content: 'Esta acción no se puede deshacer.',
+      okText: 'Sí, eliminar',
+      cancelText: 'Cancelar',
+      okType: 'danger',
+      onOk: async () => {
+        try {
+          await deleteProspect(id);
+          fetchMarketingData();
+        } catch (error) {
+          message.error("Error al eliminar prospecto: " + error.message);
+        }
+      }
+    });
   };
 
   const handleCaseSubmit = async (e) => {
@@ -283,13 +291,21 @@ const MarketingDashboard = () => {
   };
 
   const handleDeleteCase = async (id) => {
-    if (!window.confirm("¿Estás seguro de eliminar este caso de éxito?")) return;
-    try {
-      await deleteCase(id);
-      fetchMarketingData();
-    } catch (error) {
-      message.error("Error al eliminar caso: " + error.message);
-    }
+    Modal.confirm({
+      title: '¿Estás seguro de eliminar este caso de éxito?',
+      content: 'Esta acción de borrado es permanente.',
+      okText: 'Sí, eliminar',
+      cancelText: 'Cancelar',
+      okType: 'danger',
+      onOk: async () => {
+        try {
+          await deleteCase(id);
+          fetchMarketingData();
+        } catch (error) {
+          message.error("Error al eliminar caso: " + error.message);
+        }
+      }
+    });
   };
 
   return (

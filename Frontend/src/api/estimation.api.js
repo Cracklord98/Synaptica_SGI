@@ -1,14 +1,13 @@
 import { API_CONFIG } from "../environments/api.config";
 import { getAuthHeaders } from "../environments/api.config";
+import axios from "axios";
 
 export const getAllEstimations = async () => {
     try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/api/estimation`, {
-            method: "GET",
+        const response = await axios.get(`${API_CONFIG.BASE_URL}/api/estimation`, {
             headers: getAuthHeaders(),
         });
-        if (!response.ok) throw new Error("Error fetching estimations");
-        return await response.json();
+        return response.data;
     } catch (error) {
         console.error("Error in getAllEstimations:", error);
         throw error;
@@ -17,12 +16,10 @@ export const getAllEstimations = async () => {
 
 export const getEstimationsByProject = async (projectId) => {
     try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/api/estimation/project/${projectId}`, {
-            method: "GET",
+        const response = await axios.get(`${API_CONFIG.BASE_URL}/api/estimation/project/${projectId}`, {
             headers: getAuthHeaders(),
         });
-        if (!response.ok) throw new Error("Error fetching project estimations");
-        return await response.json();
+        return response.data;
     } catch (error) {
         console.error("Error in getEstimationsByProject:", error);
         throw error;
@@ -31,13 +28,10 @@ export const getEstimationsByProject = async (projectId) => {
 
 export const createEstimation = async (estimation) => {
     try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/api/estimation`, {
-            method: "POST",
+        const response = await axios.post(`${API_CONFIG.BASE_URL}/api/estimation`, estimation, {
             headers: getAuthHeaders(),
-            body: JSON.stringify(estimation),
         });
-        if (!response.ok) throw new Error("Error creating estimation");
-        return await response.json();
+        return response.data;
     } catch (error) {
         console.error("Error in createEstimation:", error);
         throw error;
@@ -46,11 +40,9 @@ export const createEstimation = async (estimation) => {
 
 export const deleteEstimation = async (id) => {
     try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/api/estimation/${id}`, {
-            method: "DELETE",
+        await axios.delete(`${API_CONFIG.BASE_URL}/api/estimation/${id}`, {
             headers: getAuthHeaders(),
         });
-        if (!response.ok) throw new Error("Error deleting estimation");
         return true;
     } catch (error) {
         console.error("Error in deleteEstimation:", error);

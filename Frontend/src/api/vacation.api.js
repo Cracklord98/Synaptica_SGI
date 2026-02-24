@@ -1,141 +1,119 @@
-import { API_CONFIG, getAuthHeaders } from "./config";
+import { API_CONFIG, getAuthHeaders } from "../environments/api.config";
+import axios from "axios";
 
 export const vacationAPI = {
   // Get all vacations
   getAll: async () => {
-    const response = await fetch(`${API_CONFIG.baseURL}/api/vacations`, {
+    const response = await axios.get(`${API_CONFIG.BASE_URL}/api/vacations`, {
       headers: getAuthHeaders(),
     });
-    if (!response.ok) throw new Error("Error fetching vacations");
-    return response.json();
+    return response.data;
   },
 
   // Get vacation by ID
   getById: async (id) => {
-    const response = await fetch(`${API_CONFIG.baseURL}/api/vacations/${id}`, {
+    const response = await axios.get(`${API_CONFIG.BASE_URL}/api/vacations/${id}`, {
       headers: getAuthHeaders(),
     });
-    if (!response.ok) throw new Error("Error fetching vacation");
-    return response.json();
+    return response.data;
   },
 
   // Get vacations by employee
   getByEmployee: async (employeeId) => {
-    const response = await fetch(
-      `${API_CONFIG.baseURL}/api/vacations/employee/${employeeId}`,
-      {
-        headers: getAuthHeaders(),
-      }
+    const response = await axios.get(
+      `${API_CONFIG.BASE_URL}/api/vacations/employee/${employeeId}`,
+      { headers: getAuthHeaders() }
     );
-    if (!response.ok) throw new Error("Error fetching employee vacations");
-    return response.json();
+    return response.data;
   },
 
   // Get vacation balance
   getBalance: async (employeeId) => {
-    const response = await fetch(
-      `${API_CONFIG.baseURL}/api/vacations/balance/${employeeId}`,
-      {
-        headers: getAuthHeaders(),
-      }
+    const response = await axios.get(
+      `${API_CONFIG.BASE_URL}/api/vacations/balance/${employeeId}`,
+      { headers: getAuthHeaders() }
     );
-    if (!response.ok) throw new Error("Error fetching vacation balance");
-    return response.json();
+    return response.data;
   },
 
   // Get pending approvals
   getPendingApprovals: async () => {
-    const response = await fetch(
-      `${API_CONFIG.baseURL}/api/vacations/pending-approvals`,
-      {
-        headers: getAuthHeaders(),
-      }
+    const response = await axios.get(
+      `${API_CONFIG.BASE_URL}/api/vacations/pending-approvals`,
+      { headers: getAuthHeaders() }
     );
-    if (!response.ok) throw new Error("Error fetching pending approvals");
-    return response.json();
+    return response.data;
   },
 
   // Get calendar view
   getCalendar: async () => {
-    const response = await fetch(`${API_CONFIG.baseURL}/api/vacations/calendar`, {
+    const response = await axios.get(`${API_CONFIG.BASE_URL}/api/vacations/calendar`, {
       headers: getAuthHeaders(),
     });
-    if (!response.ok) throw new Error("Error fetching vacation calendar");
-    return response.json();
+    return response.data;
   },
 
   // Create vacation request
   create: async (vacationRequest) => {
-    const response = await fetch(`${API_CONFIG.baseURL}/api/vacations`, {
-      method: "POST",
-      headers: getAuthHeaders(),
-      body: JSON.stringify(vacationRequest),
-    });
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || "Error creating vacation request");
+    try {
+      const response = await axios.post(`${API_CONFIG.BASE_URL}/api/vacations`, vacationRequest, {
+        headers: getAuthHeaders(),
+      });
+      return response.data;
+    } catch (error) {
+      throw error.response?.data?.message ? new Error(error.response.data.message) : error;
     }
-    return response.json();
   },
 
   // Update vacation request
   update: async (id, vacationRequest) => {
-    const response = await fetch(`${API_CONFIG.baseURL}/api/vacations/${id}`, {
-      method: "PUT",
-      headers: getAuthHeaders(),
-      body: JSON.stringify(vacationRequest),
-    });
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || "Error updating vacation request");
+    try {
+      const response = await axios.put(`${API_CONFIG.BASE_URL}/api/vacations/${id}`, vacationRequest, {
+        headers: getAuthHeaders(),
+      });
+      return response.data;
+    } catch (error) {
+      throw error.response?.data?.message ? new Error(error.response.data.message) : error;
     }
-    return response.json();
   },
 
   // Approve vacation
   approve: async (id, approvedBy) => {
-    const response = await fetch(
-      `${API_CONFIG.baseURL}/api/vacations/${id}/approve`,
-      {
-        method: "POST",
-        headers: getAuthHeaders(),
-        body: JSON.stringify({ approvedBy }),
-      }
-    );
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || "Error approving vacation");
+    try {
+      const response = await axios.post(
+        `${API_CONFIG.BASE_URL}/api/vacations/${id}/approve`,
+        { approvedBy },
+        { headers: getAuthHeaders() }
+      );
+      return response.data;
+    } catch (error) {
+      throw error.response?.data?.message ? new Error(error.response.data.message) : error;
     }
-    return response.json();
   },
 
   // Reject vacation
   reject: async (id, rejectedBy, reason) => {
-    const response = await fetch(
-      `${API_CONFIG.baseURL}/api/vacations/${id}/reject`,
-      {
-        method: "POST",
-        headers: getAuthHeaders(),
-        body: JSON.stringify({ rejectedBy, reason }),
-      }
-    );
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || "Error rejecting vacation");
+    try {
+      const response = await axios.post(
+        `${API_CONFIG.BASE_URL}/api/vacations/${id}/reject`,
+        { rejectedBy, reason },
+        { headers: getAuthHeaders() }
+      );
+      return response.data;
+    } catch (error) {
+      throw error.response?.data?.message ? new Error(error.response.data.message) : error;
     }
-    return response.json();
   },
 
   // Delete vacation request
   delete: async (id) => {
-    const response = await fetch(`${API_CONFIG.baseURL}/api/vacations/${id}`, {
-      method: "DELETE",
-      headers: getAuthHeaders(),
-    });
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || "Error deleting vacation request");
+    try {
+      const response = await axios.delete(`${API_CONFIG.BASE_URL}/api/vacations/${id}`, {
+        headers: getAuthHeaders(),
+      });
+      return response.data;
+    } catch (error) {
+      throw error.response?.data?.message ? new Error(error.response.data.message) : error;
     }
-    return response.json();
   },
 };

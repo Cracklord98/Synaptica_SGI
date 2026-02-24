@@ -1,14 +1,13 @@
 import { API_CONFIG } from "../environments/api.config";
 import { getAuthHeaders } from "../environments/api.config";
+import axios from "axios";
 
 export const getAllVacancies = async () => {
     try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/api/hr/vacancies`, {
-            method: "GET",
+        const response = await axios.get(`${API_CONFIG.BASE_URL}/api/hr/vacancies`, {
             headers: getAuthHeaders(),
         });
-        if (!response.ok) throw new Error("Error fetching vacancies");
-        return await response.json();
+        return response.data;
     } catch (error) {
         console.error("Error in getAllVacancies:", error);
         throw error;
@@ -17,12 +16,10 @@ export const getAllVacancies = async () => {
 
 export const getAllCandidates = async () => {
     try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/api/hr/candidates`, {
-            method: "GET",
+        const response = await axios.get(`${API_CONFIG.BASE_URL}/api/hr/candidates`, {
             headers: getAuthHeaders(),
         });
-        if (!response.ok) throw new Error("Error fetching candidates");
-        return await response.json();
+        return response.data;
     } catch (error) {
         console.error("Error in getAllCandidates:", error);
         throw error;
@@ -31,36 +28,21 @@ export const getAllCandidates = async () => {
 
 export const createVacancy = async (vacancyData) => {
     try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/api/hr/vacancies`, {
-            method: "POST",
-            headers: { ...getAuthHeaders(), "Content-Type": "application/json" },
-            body: JSON.stringify(vacancyData),
+        const response = await axios.post(`${API_CONFIG.BASE_URL}/api/hr/vacancies`, vacancyData, {
+            headers: getAuthHeaders(),
         });
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(errorText || "Error creating vacancy");
-        }
-        return await response.json();
+        return response.data;
     } catch (error) {
         console.error("Error in createVacancy:", error);
-        throw error;
+        throw error.response?.data ? new Error(typeof error.response.data === 'string' ? error.response.data : error.message) : error;
     }
 };
 
 export const updateVacancy = async (id, vacancyData) => {
     try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/api/hr/vacancies/${id}`, {
-            method: "PUT",
-            headers: {
-                ...getAuthHeaders(),
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ ...vacancyData, id }),
+        await axios.put(`${API_CONFIG.BASE_URL}/api/hr/vacancies/${id}`, { ...vacancyData, id }, {
+            headers: getAuthHeaders(),
         });
-        if (!response.ok) {
-            const errorText = await response.text().catch(() => "");
-            throw new Error(`Error ${response.status}: ${errorText || response.statusText}`);
-        }
         return true;
     } catch (error) {
         console.error("Error in updateVacancy:", error);
@@ -70,11 +52,9 @@ export const updateVacancy = async (id, vacancyData) => {
 
 export const deleteVacancy = async (id) => {
     try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/api/hr/vacancies/${id}`, {
-            method: "DELETE",
+        await axios.delete(`${API_CONFIG.BASE_URL}/api/hr/vacancies/${id}`, {
             headers: getAuthHeaders(),
         });
-        if (!response.ok) throw new Error("Error deleting vacancy");
         return true;
     } catch (error) {
         console.error("Error in deleteVacancy:", error);
@@ -84,13 +64,10 @@ export const deleteVacancy = async (id) => {
 
 export const createCandidate = async (candidateData) => {
     try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/api/hr/candidates`, {
-            method: "POST",
-            headers: { ...getAuthHeaders(), "Content-Type": "application/json" },
-            body: JSON.stringify(candidateData),
+        const response = await axios.post(`${API_CONFIG.BASE_URL}/api/hr/candidates`, candidateData, {
+            headers: getAuthHeaders(),
         });
-        if (!response.ok) throw new Error("Error creating candidate");
-        return await response.json();
+        return response.data;
     } catch (error) {
         console.error("Error in createCandidate:", error);
         throw error;
@@ -99,18 +76,9 @@ export const createCandidate = async (candidateData) => {
 
 export const updateCandidate = async (id, candidateData) => {
     try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/api/hr/candidates/${id}`, {
-            method: "PUT",
-            headers: {
-                ...getAuthHeaders(),
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ ...candidateData, id }),
+        await axios.put(`${API_CONFIG.BASE_URL}/api/hr/candidates/${id}`, { ...candidateData, id }, {
+            headers: getAuthHeaders(),
         });
-        if (!response.ok) {
-            const errorText = await response.text().catch(() => "");
-            throw new Error(`Error ${response.status}: ${errorText || response.statusText}`);
-        }
         return true;
     } catch (error) {
         console.error("Error in updateCandidate:", error);
@@ -120,11 +88,9 @@ export const updateCandidate = async (id, candidateData) => {
 
 export const deleteCandidate = async (id) => {
     try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/api/hr/candidates/${id}`, {
-            method: "DELETE",
+        await axios.delete(`${API_CONFIG.BASE_URL}/api/hr/candidates/${id}`, {
             headers: getAuthHeaders(),
         });
-        if (!response.ok) throw new Error("Error deleting candidate");
         return true;
     } catch (error) {
         console.error("Error in deleteCandidate:", error);

@@ -1,19 +1,13 @@
 import { API_CONFIG } from "../environments/api.config";
 import { getAuthHeaders } from "../environments/api.config";
+import axios from "axios";
 
 export const getAllEmployees = async () => {
   try {
-    const response = await fetch(`${API_CONFIG.BASE_URL}/api/employee`, {
-      method: "GET",
+    const response = await axios.get(`${API_CONFIG.BASE_URL}/api/employee`, {
       headers: getAuthHeaders(),
     });
-
-    if (!response.ok) {
-      const errorMessage = `Error ${response.status}: ${response.statusText}`;
-      throw new Error(errorMessage);
-    }
-
-    return await response.json();
+    return response.data;
   } catch (error) {
     console.error("Error al obtener empleados:", error.message);
     throw error;
@@ -31,38 +25,22 @@ export const addEmployee = async (employeeData) => {
       Role: employeeData.role,
     };
 
-    const response = await fetch(`${API_CONFIG.BASE_URL}/api/employee`, {
-      method: "POST",
+    const response = await axios.post(`${API_CONFIG.BASE_URL}/api/employee`, formattedData, {
       headers: getAuthHeaders(),
-      body: JSON.stringify(formattedData),
     });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.error || "Error en la solicitud");
-    }
-
-    const data = await response.json();
-    return data;
+    return response.data;
   } catch (error) {
     console.error("Error al agregar empleado:", error);
-    throw error;
+    throw error.response?.data?.error ? new Error(error.response.data.error) : error;
   }
 };
 
 export const findEmployee = async (id) => {
   try {
-    const response = await fetch(`${API_CONFIG.BASE_URL}/api/employee/${id}`, {
-      method: "GET",
+    const response = await axios.get(`${API_CONFIG.BASE_URL}/api/employee/${id}`, {
       headers: getAuthHeaders(),
     });
-
-    if (!response.ok) {
-      const errorMessage = `Error ${response.status}: ${response.statusText}`;
-      throw new Error(errorMessage);
-    }
-
-    return await response.json();
+    return response.data;
   } catch (error) {
     console.error("Error al buscar empleado:", error.message);
     throw error;
@@ -81,24 +59,13 @@ export const updateEmployee = async (employeeId, employeeData) => {
       Potential: employeeData.potential,
     };
 
-    const response = await fetch(
-      `${API_CONFIG.BASE_URL}/api/employee/${employeeId}`,
-      {
-        method: "PUT",
-        headers: getAuthHeaders(),
-        body: JSON.stringify(transformedData),
-      }
-    );
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.error || "Error en la solicitud");
-    }
-
-    return await response.json();
+    const response = await axios.put(`${API_CONFIG.BASE_URL}/api/employee/${employeeId}`, transformedData, {
+      headers: getAuthHeaders(),
+    });
+    return response.data;
   } catch (error) {
     console.error("Error al actualizar empleado:", error);
-    throw error;
+    throw error.response?.data?.error ? new Error(error.response.data.error) : error;
   }
 };
 
@@ -107,21 +74,12 @@ export const deleteEmployee = async (employeeId) => {
     throw new Error("El id del empleado es incorrecto");
   }
   try {
-    const response = await fetch(
-      `${API_CONFIG.BASE_URL}/api/employee/${employeeId}`,
-      {
-        method: "DELETE",
-        headers: getAuthHeaders(),
-      }
-    );
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.message || "Error al eliminar el empleado");
-    }
+    await axios.delete(`${API_CONFIG.BASE_URL}/api/employee/${employeeId}`, {
+      headers: getAuthHeaders(),
+    });
     return true;
   } catch (error) {
     console.error("Error al eliminar empleado:", error);
-    throw error;
+    throw error.response?.data?.message ? new Error(error.response.data.message) : error;
   }
 };

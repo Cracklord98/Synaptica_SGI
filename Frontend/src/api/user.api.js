@@ -1,14 +1,13 @@
 import { API_CONFIG } from "../environments/api.config";
 import { getAuthHeaders } from "../environments/api.config";
+import axios from "axios";
 
 export const getUserById = async (id) => {
     try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/api/users/${id}`, {
-            method: "GET",
+        const response = await axios.get(`${API_CONFIG.BASE_URL}/api/users/${id}`, {
             headers: getAuthHeaders(),
         });
-        if (!response.ok) throw new Error("Error fetching user");
-        return await response.json();
+        return response.data;
     } catch (error) {
         console.error("Error in getUserById:", error);
         throw error;
@@ -17,16 +16,10 @@ export const getUserById = async (id) => {
 
 export const updateUser = async (id, userData) => {
     try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/api/users/${id}`, {
-            method: "PUT",
-            headers: {
-                ...getAuthHeaders(),
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(userData),
+        const response = await axios.put(`${API_CONFIG.BASE_URL}/api/users/${id}`, userData, {
+            headers: getAuthHeaders(),
         });
-        if (!response.ok) throw new Error("Error updating user");
-        return await response.json();
+        return response.data;
     } catch (error) {
         console.error("Error in updateUser:", error);
         throw error;
@@ -34,60 +27,34 @@ export const updateUser = async (id, userData) => {
 };
 
 export const login = async (email, password) => {
-    const response = await fetch(`${API_CONFIG.BASE_URL}/api/auth/login`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-    });
-    if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || "Error during login");
+    try {
+        const response = await axios.post(`${API_CONFIG.BASE_URL}/api/auth/login`, { email, password });
+        return response.data;
+    } catch (error) {
+        throw error.response?.data?.message ? new Error(error.response.data.message) : error;
     }
-    return await response.json();
 };
 
 export const changePassword = async (currentPassword, newPassword) => {
     try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/api/auth/change-password`, {
-             method: "PUT",
-             headers: {
-                 ...getAuthHeaders(),
-                 "Content-Type": "application/json",
-             },
-             body: JSON.stringify({ currentPassword, newPassword }),
+        const response = await axios.put(`${API_CONFIG.BASE_URL}/api/auth/change-password`, { currentPassword, newPassword }, {
+             headers: getAuthHeaders(),
          });
-
-        if (!response.ok) {
-            const errorData = await response.json().catch(() => ({}));
-            throw new Error(errorData.message || "Error changing password");
-        }
-        return await response.json(); // Usually returns explicit message string or object
+        return response.data;
     } catch (error) {
         console.error("Error in changePassword:", error);
-        throw error;
+        throw error.response?.data?.message ? new Error(error.response.data.message) : error;
     }
 };
 
 export const changePasswordAdmin = async (id, newPassword) => {
     try {
-        const response = await fetch(`${API_CONFIG.BASE_URL}/api/auth/change-password-admin`, {
-             method: "PUT",
-             headers: {
-                 ...getAuthHeaders(),
-                 "Content-Type": "application/json",
-             },
-             body: JSON.stringify({ id, newPassword }),
+        const response = await axios.put(`${API_CONFIG.BASE_URL}/api/auth/change-password-admin`, { id, newPassword }, {
+             headers: getAuthHeaders(),
          });
-
-        if (!response.ok) {
-            const errorData = await response.json().catch(() => ({}));
-            throw new Error(errorData.message || "Error changing password (Admin)");
-        }
-        return await response.json();
+        return response.data;
     } catch (error) {
         console.error("Error in changePasswordAdmin:", error);
-        throw error;
+        throw error.response?.data?.message ? new Error(error.response.data.message) : error;
     }
 };

@@ -1,41 +1,27 @@
 import { API_CONFIG } from "../environments/api.config";
 import { getAuthHeaders } from "../environments/api.config";
+import axios from "axios";
 
 export const addExtraHour = async (extraHour) => {
   try {
-    const response = await fetch(`${API_CONFIG.BASE_URL}/api/extra-hour`, {
-      method: "POST",
+    const response = await axios.post(`${API_CONFIG.BASE_URL}/api/extra-hour`, extraHour, {
       headers: getAuthHeaders(),
-      body: JSON.stringify(extraHour),
     });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.error || "Error al agregar horas extra");
-    }
-
-    return await response.json();
+    return response.data;
   } catch (error) {
     console.error("Error al agregar horas extra:", error.message);
-    throw error;
+    throw error.response?.data?.error ? new Error(error.response.data.error) : error;
   }
 };
 
 export const approveExtraHour = async (registry) => {
   try {
-    const response = await fetch(
+    const response = await axios.patch(
       `${API_CONFIG.BASE_URL}/api/extra-hour/${registry}/approve`,
-      {
-        method: "PATCH",
-        headers: getAuthHeaders(),
-      }
+      {},
+      { headers: getAuthHeaders() }
     );
-
-    if (!response.ok) {
-      throw new Error(`Error al aprobar el registro: ${response.statusText}`);
-    }
-
-    return await response.json();
+    return response.data;
   } catch (error) {
     console.error("Error al aprobar el registro:", error);
     throw error;
@@ -44,44 +30,27 @@ export const approveExtraHour = async (registry) => {
 
 export const calculateExtraHour = async (extraHourData) => {
   try {
-    const response = await fetch(
+    const response = await axios.post(
       `${API_CONFIG.BASE_URL}/api/extra-hour/calculate`,
       {
-        method: "POST",
-        headers: getAuthHeaders(),
-        body: JSON.stringify({
-          Date: extraHourData.date,
-          StartTime: extraHourData.startTime,
-          EndTime: extraHourData.endTime,
-        }),
-      }
+        Date: extraHourData.date,
+        StartTime: extraHourData.startTime,
+        EndTime: extraHourData.endTime,
+      },
+      { headers: getAuthHeaders() }
     );
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error || "Error al calcular horas extras");
-    }
-
-    return await response.json();
+    return response.data;
   } catch (error) {
     console.error("Error al calcular horas extras:", error);
-    throw error;
+    throw error.response?.data?.error ? new Error(error.response.data.error) : error;
   }
 };
 
 export const deleteExtraHour = async (registry) => {
   try {
-    const response = await fetch(
-      `${API_CONFIG.BASE_URL}/api/extra-hour/${registry}`,
-      {
-        method: "DELETE",
-        headers: getAuthHeaders(),
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`Error al eliminar el registro: ${response.statusText}`);
-    }
+    await axios.delete(`${API_CONFIG.BASE_URL}/api/extra-hour/${registry}`, {
+      headers: getAuthHeaders(),
+    });
   } catch (error) {
     console.error("Error al eliminar el registro:", error);
     throw error;
@@ -102,20 +71,11 @@ export const findAllExtraHours = async (startDate = null, endDate = null) => {
       url += `?startDate=${startDate}&endDate=${endDate}`;
     }
 
-    const response = await fetch(url, {
-      method: "GET",
+    const response = await axios.get(url, {
       headers: getAuthHeaders(),
     });
 
-    if (!response.ok) {
-      throw new Error(
-        `Error al obtener todas las horas extras: ${response.status}`
-      );
-    }
-
-    const data = await response.json();
-
-    return data.map((record) => {
+    return response.data.map((record) => {
       if (record.extraHour && record.employee) {
         return {
           ...record.extraHour,
@@ -137,16 +97,11 @@ export const findExtraHour = async (identifier, type = "id") => {
         ? `${API_CONFIG.BASE_URL}/api/extra-hour/id/${identifier}`
         : `${API_CONFIG.BASE_URL}/api/extra-hour/registry/${identifier}`;
 
-    const response = await fetch(url, {
-      method: "GET",
+    const response = await axios.get(url, {
       headers: getAuthHeaders(),
     });
 
-    if (!response.ok) {
-      throw new Error(`Error HTTP! Status: ${response.status}`);
-    }
-
-    return await response.json();
+    return response.data;
   } catch (error) {
     console.error("Error en findExtraHour:", error);
     throw error;
@@ -155,21 +110,12 @@ export const findExtraHour = async (identifier, type = "id") => {
 
 export const findExtraHourByDateRange = async (startDate, endDate) => {
   try {
-    const response = await fetch(
+    const response = await axios.get(
       `${API_CONFIG.BASE_URL}/api/extra-hour/date-range-with-employee?startDate=${startDate}&endDate=${endDate}`,
-      {
-        method: "GET",
-        headers: getAuthHeaders(),
-      }
+      { headers: getAuthHeaders() }
     );
 
-    if (!response.ok) {
-      throw new Error("Error al obtener la información de rango de fechas");
-    }
-
-    const data = await response.json();
-
-    return data.map((record) => {
+    return response.data.map((record) => {
       if (record.extraHour && record.employee) {
         return {
           ...record.extraHour,
@@ -195,20 +141,11 @@ export const findExtraHoursByManager = async (
       url += `?startDate=${startDate}&endDate=${endDate}`;
     }
 
-    const response = await fetch(url, {
-      method: "GET",
+    const response = await axios.get(url, {
       headers: getAuthHeaders(),
     });
 
-    if (!response.ok) {
-      throw new Error(
-        `Error al obtener horas extras de empleados: ${response.status}`
-      );
-    }
-
-    const data = await response.json();
-
-    return data.map((record) => {
+    return response.data.map((record) => {
       if (record.extraHour && record.employee) {
         return {
           ...record.extraHour,
@@ -241,49 +178,29 @@ export const findManagerEmployeesExtraHours = async (
       endpoint.searchParams.append("endDate", endDate);
     }
 
-    const response = await fetch(endpoint.toString(), {
-      method: "GET",
-      headers: getAuthHeaders(), // Headers centralizados
+    const response = await axios.get(endpoint.toString(), {
+      headers: getAuthHeaders(),
     });
 
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(
-        errorData.message || "Error al obtener horas extra del equipo"
-      );
-    }
-
-    const data = await response.json();
-
-    // Solución: retornar los datos tal cual los envía el backend
-    return data;
+    return response.data;
   } catch (error) {
     console.error(
       "[ExtraHourService] Error en findManagerEmployeesExtraHours:",
       error
     );
-    throw error;
+    throw error.response?.data?.message ? new Error(error.response.data.message) : error;
   }
 };
 
 export const updateExtraHour = async (registry, updatedValues) => {
   try {
-    const response = await fetch(
+    const response = await axios.put(
       `${API_CONFIG.BASE_URL}/api/extra-hour/${registry}`,
-      {
-        method: "PUT",
-        headers: getAuthHeaders(),
-        body: JSON.stringify(updatedValues),
-      }
+      updatedValues,
+      { headers: getAuthHeaders() }
     );
 
-    if (!response.ok) {
-      throw new Error(
-        `Error al actualizar la hora extra: ${response.statusText}`
-      );
-    }
-
-    return await response.json();
+    return response.data;
   } catch (error) {
     console.error("Error al actualizar las horas extra:", error);
     throw error;

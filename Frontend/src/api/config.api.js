@@ -1,24 +1,15 @@
 import { API_CONFIG } from "../environments/api.config";
 import { getAuthHeaders } from "../environments/api.config";
+import axios from "axios";
 
 export const updateConfig = async (configData) => {
   try {
-    const response = await fetch(`${API_CONFIG.BASE_URL}/api/config`, {
-      method: "PUT",
+    const response = await axios.put(`${API_CONFIG.BASE_URL}/api/config`, configData, {
       headers: getAuthHeaders(),
-      body: JSON.stringify(configData),
     });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(
-        errorData.message || "Error actualizando la configuración"
-      );
-    }
-
-    return await response.json();
+    return response.data;
   } catch (error) {
     console.error("Error en updateConfig:", error);
-    throw error;
+    throw error.response?.data?.message ? new Error(error.response.data.message) : error;
   }
 };

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../../../../hooks/useAuth";
 import { API_CONFIG } from "../../../../environments/api.config";
 import { getAuthHeaders } from "../../../../environments/api.config";
+import axios from "axios";
+import { Modal } from "antd";
 import dayjs from "dayjs";
 import { CheckCircle, XCircle, Clock, Trash2, Eye } from "lucide-react";
 import "./GestionSolicitudesCompensacion.scss";
@@ -19,16 +21,11 @@ export default function GestionSolicitudesCompensacion() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(`${API_CONFIG.BASE_URL}/api/compensation-requests`, {
-        method: "GET",
+      const response = await axios.get(`${API_CONFIG.BASE_URL}/api/compensation-requests`, {
         headers: getAuthHeaders(),
       });
 
-      if (!response.ok) {
-        throw new Error("Error al cargar solicitudes");
-      }
-
-      const data = await response.json();
+      const data = response.data;
       const solicitudesArray = Array.isArray(data) ? data : [];
       setSolicitudes(solicitudesArray);
     } catch (err) {
@@ -54,18 +51,12 @@ export default function GestionSolicitudesCompensacion() {
     }
 
     try {
-      const response = await fetch(`${API_CONFIG.BASE_URL}/api/compensation-requests/${id}/status`, {
-        method: "PUT",
+      await axios.put(`${API_CONFIG.BASE_URL}/api/compensation-requests/${id}/status`, {
+        status,
+        justification,
+      }, {
         headers: getAuthHeaders(),
-        body: JSON.stringify({
-          status,
-          justification,
-        }),
       });
-
-      if (!response.ok) {
-        throw new Error("Error al actualizar solicitud");
-      }
 
       setSuccess(
         `Solicitud ${status === "Approved" ? "aprobada" : "rechazada"} correctamente.`
@@ -78,24 +69,26 @@ export default function GestionSolicitudesCompensacion() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm("¿Está seguro de eliminar esta solicitud?")) return;
+    Modal.confirm({
+      title: '¿Está seguro de eliminar esta solicitud?',
+      content: 'Esta acción no se puede deshacer.',
+      okText: 'Sí, eliminar',
+      cancelText: 'Cancelar',
+      okType: 'danger',
+      onOk: async () => {
+        try {
+          await axios.delete(`${API_CONFIG.BASE_URL}/api/compensation-requests/${id}`, {
+            headers: getAuthHeaders(),
+          });
 
-    try {
-      const response = await fetch(`${API_CONFIG.BASE_URL}/api/compensation-requests/${id}`, {
-        method: "DELETE",
-        headers: getAuthHeaders(),
-      });
-
-      if (!response.ok) {
-        throw new Error("Error al eliminar solicitud");
+          setSuccess("Solicitud eliminada correctamente.");
+          fetchSolicitudes();
+        } catch (err) {
+          console.error("Error al eliminar solicitud:", err);
+          setError("Error al eliminar la solicitud.");
+        }
       }
-
-      setSuccess("Solicitud eliminada correctamente.");
-      fetchSolicitudes();
-    } catch (err) {
-      console.error("Error al eliminar solicitud:", err);
-      setError("Error al eliminar la solicitud.");
-    }
+    });
   };
 
   const getStatusIndicator = (status) => {

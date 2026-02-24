@@ -1,5 +1,6 @@
 import { API_CONFIG } from "../environments/api.config";
 import { getAuthHeaders } from "../environments/api.config";
+import axios from "axios";
 
 export const findManager = async (managerId) => {
   try {
@@ -7,17 +8,11 @@ export const findManager = async (managerId) => {
       ? `${API_CONFIG.BASE_URL}/api/Manager`
       : `${API_CONFIG.BASE_URL}/api/Manager/${managerId}`;
       
-    const response = await fetch(url, {
-      method: "GET",
+    const response = await axios.get(url, {
       headers: getAuthHeaders(),
     });
 
-    if (!response.ok) {
-      const errorMessage = `Error ${response.status}: ${response.statusText}`;
-      throw new Error(errorMessage);
-    }
-
-    return await response.json();
+    return response.data;
   } catch (error) {
     console.error("Error fetching managers:", error.message);
     throw error;

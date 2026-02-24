@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "../../../hooks/useAuth";
 import { API_CONFIG } from "../../../environments/api.config";
 import { getAuthHeaders } from "../../../environments/api.config";
+import axios from "axios";
 import "./SolicitudCompensacionForm.scss";
 
 const initialState = {
@@ -35,29 +36,22 @@ export default function SolicitudCompensacionForm() {
         return;
       }
 
-      const response = await fetch(`${API_CONFIG.BASE_URL}/api/CompensationRequest`, {
-        method: "POST",
+      await axios.post(`${API_CONFIG.BASE_URL}/api/CompensationRequest`, {
+        employeeId: parseInt(employeeId),
+        workDate: form.workDate,
+        requestedCompensationDate: form.requestedCompensationDate,
+        justification: form.justification || null,
+        status: "Pendiente"
+      }, {
         headers: getAuthHeaders(),
-        body: JSON.stringify({
-          employeeId: parseInt(employeeId),
-          workDate: form.workDate,
-          requestedCompensationDate: form.requestedCompensationDate,
-          justification: form.justification || null,
-          status: "Pendiente"
-        }),
       });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || "Error al enviar la solicitud");
-      }
 
       setSuccess("Solicitud enviada correctamente.");
       setForm(initialState);
     } catch (err) {
       console.error("Error submitting compensation request:", err);
       setError(
-        err.message || "Error al enviar la solicitud. Verifique los datos e intente nuevamente.",
+        err.response?.data?.message || err.message || "Error al enviar la solicitud. Verifique los datos e intente nuevamente.",
       );
     } finally {
       setLoading(false);

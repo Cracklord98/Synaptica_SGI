@@ -53,6 +53,7 @@ try
     builder.Services.AddScoped<IProjectAssignmentRepository, ProjectAssignmentRepository>();
     builder.Services.AddScoped<IDisabilityRepository, DisabilityRepository>();
     builder.Services.AddScoped<IVacationRepository, VacationRepository>();
+    builder.Services.AddScoped<IPerformanceEvaluationRepository, PerformanceEvaluationRepository>();
 
     // Registrar servicios
     builder.Services.AddScoped<IAuthService, AuthService>();
@@ -72,6 +73,7 @@ try
     builder.Services.AddScoped<IProjectAssignmentService, ProjectAssignmentService>();
     builder.Services.AddScoped<IDisabilityService, DisabilityService>();
     builder.Services.AddScoped<IVacationService, VacationService>();
+    builder.Services.AddScoped<IPerformanceEvaluationService, PerformanceEvaluationService>();
 
     // Configurar EmailService
     builder.Services.AddScoped<IEmailService, EmailService>();
@@ -233,6 +235,7 @@ try
         options.RoutePrefix = "swagger";
     });
 
+    app.UseStaticFiles();
     app.UseHttpsRedirection();
     app.UseCors(MyAllowSpecificOrigins);
     app.UseAuthentication();
@@ -254,10 +257,13 @@ try
             migrationLogger.LogInformation("Aplicando migraciones de base de datos...");
             await context.Database.MigrateAsync();
             migrationLogger.LogInformation("Migraciones aplicadas exitosamente");
+
+            // Sembrar datos dummy adicionales
+            await DbSeeder.SeedDataAsync(context, migrationLogger);
         }
         catch (Exception ex)
         {
-            migrationLogger.LogError(ex, "Error aplicando migraciones: {Message}", ex.Message);
+            migrationLogger.LogError(ex, "Error aplicando migraciones o sembrando datos: {Message}", ex.Message);
             // No lanzar excepción aquí para que la app siga funcionando
         }
     }

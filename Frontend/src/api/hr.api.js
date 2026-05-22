@@ -26,6 +26,30 @@ export const getAllCandidates = async () => {
     }
 };
 
+export const getVacancyById = async (id) => {
+    try {
+        const response = await axios.get(`${API_CONFIG.BASE_URL}/api/hr/vacancies/${id}`, {
+            headers: getAuthHeaders(),
+        });
+        return response.data;
+    } catch (error) {
+        console.error("Error in getVacancyById:", error);
+        throw error;
+    }
+};
+
+export const getCandidatesByVacancy = async (vacancyId) => {
+    try {
+        const response = await axios.get(`${API_CONFIG.BASE_URL}/api/hr/vacancies/${vacancyId}/candidates`, {
+            headers: getAuthHeaders(),
+        });
+        return response.data;
+    } catch (error) {
+        console.error("Error in getCandidatesByVacancy:", error);
+        throw error;
+    }
+};
+
 export const createVacancy = async (vacancyData) => {
     try {
         const response = await axios.post(`${API_CONFIG.BASE_URL}/api/hr/vacancies`, vacancyData, {

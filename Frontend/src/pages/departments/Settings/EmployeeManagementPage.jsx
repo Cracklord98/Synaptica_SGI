@@ -1,13 +1,20 @@
 import { useState } from "react";
-import { ChevronUp, Info, HelpCircle, Sparkles } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ChevronUp, Info, HelpCircle, Sparkles, ArrowLeft } from "lucide-react";
 import EmployeeManagement from "../../../components/features/employee/EmployeeManagement/EmployeeManagement";
 import "./EmployeeManagementPage.scss";
 
 const EmployeeManagementPage = () => {
+  const navigate = useNavigate();
   const [showInstructions, setShowInstructions] = useState(false);
 
   return (
     <div className="employee-management-page">
+      <button className="btn-back" onClick={() => navigate("/settings")}>
+        <ArrowLeft size={18} />
+        <span>Volver a Configuración</span>
+      </button>
+
       <header className="page-header">
         <div className="header-badge">
           <Sparkles size={14} />

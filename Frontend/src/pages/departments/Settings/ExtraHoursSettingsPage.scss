@@ -10,124 +10,362 @@ $background-color: var(--card-bg);
 $text-color: var(--text-primary);
 $info-bg-color: var(--bg-tertiary);
 $danger-color: #ff4d4f;
-$shadow-color: rgba(0, 0, 0, 0.1);
+$shadow-color: rgba(0, 0, 0, 0.25);
 
 .settingsMenu {
   min-height: calc(100vh - 60px);
-  padding: 1rem;
-  background: var(--bg-secondary);
-  background-size: cover;
-  background-position: center;
+  padding: 2rem;
+  background: radial-gradient(circle at 10% 20%, #1a1a2e 0%, #111222 90%);
+  color: var(--text-primary);
+  transition: background 0.5s ease;
+
+  [data-theme="light"] & {
+    background: radial-gradient(at 0% 0%, rgba(241, 163, 35, 0.08) 0, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(59, 130, 246, 0.08) 0, transparent 50%),
+                #f8fafd;
+  }
 
   h2 {
-    font-size: 24px;
-    font-weight: 600;
+    font-size: 26px;
+    font-weight: 700;
     color: $synaptica-gold;
-    margin-bottom: 24px;
-    border-bottom: 2px solid $synaptica-gold;
-    padding-bottom: 12px;
+    margin-bottom: 30px;
+    border-bottom: 2px solid rgba($synaptica-gold, 0.3);
+    padding-bottom: 16px;
+    letter-spacing: 0.5px;
+    transition: color 0.3s ease, border-bottom-color 0.3s ease;
+
+    [data-theme="light"] & {
+      color: $synaptica-copper;
+      border-bottom-color: rgba($synaptica-copper, 0.2);
+    }
   }
 }
 
 .page__header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-  padding: 1rem;
+  margin-bottom: 24px;
+}
+
+// Contenedor del Toggle de Reforma
+.reform-toggle-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px 24px;
+  border-radius: 50px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  gap: 20px;
+  transition: all 0.5s ease;
+
+  [data-theme="light"] & {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.06);
+  }
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+    border-radius: 20px;
+    width: 100%;
+  }
+
+  .toggle-label-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .sparkles-icon {
+      color: $synaptica-gold;
+      animation: pulse-gold 2s infinite alternate;
+
+      [data-theme="light"] & {
+        color: $synaptica-copper;
+      }
+    }
+
+    .toggle-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+      transition: color 0.3s ease;
+
+      [data-theme="light"] & {
+        color: #0f172a;
+      }
+    }
+
+    .info-icon {
+      color: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: color 0.3s;
+
+      [data-theme="light"] & {
+        color: rgba(15, 23, 42, 0.4);
+      }
+
+      &:hover {
+        color: $synaptica-gold;
+
+        [data-theme="light"] & {
+          color: $synaptica-copper;
+        }
+      }
+    }
+  }
+
+  .toggle-switch-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .switch-state-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.4);
+      transition: all 0.3s;
+
+      [data-theme="light"] & {
+        color: rgba(15, 23, 42, 0.4);
+      }
+
+      &.active {
+        color: #ffffff;
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+
+        [data-theme="light"] & {
+          color: #0f172a;
+          text-shadow: none;
+        }
+      }
+    }
+
+    .custom-reform-switch {
+      background-color: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+
+      [data-theme="light"] & {
+        background-color: rgba(15, 23, 42, 0.08);
+        border-color: rgba(15, 23, 42, 0.15);
+      }
+
+      &.ant-switch-checked {
+        background-color: $synaptica-gold;
+        border-color: $synaptica-gold-light;
+        box-shadow: 0 0 12px rgba($synaptica-gold, 0.6);
+
+        [data-theme="light"] & {
+          background-color: $synaptica-copper;
+          border-color: $synaptica-gold;
+          box-shadow: 0 0 12px rgba($synaptica-copper, 0.3);
+        }
+      }
+    }
+  }
 }
 
 .settings__container {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 30px;
 
   @media (min-width: 992px) {
     flex-direction: row;
     justify-content: space-between;
+    align-items: flex-start;
   }
 }
 
-.settings__article {
+// Sección de Legislación con Tarjetas Glassmorphism
+.settings__article-redesign {
   flex: 1;
   max-width: 100%;
-
-  background-color: var(--bg-tertiary);
-  padding: 32px;
-  border-radius: 12px;
-  border-left: 4px solid $synaptica-gold;
-  box-shadow: 0 2px 8px $shadow-color;
-  overflow: auto;
-  max-height: none;
-  min-height: 400px;
   color: var(--text-primary);
 
   h3 {
-    font-size: 18px;
-    font-weight: 600;
+    font-size: 20px;
+    font-weight: 700;
     color: $synaptica-gold;
-    margin-bottom: 16px;
-  }
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+    transition: color 0.3s ease;
 
-  article {
-    color: var(--text-secondary);
-    font-family: Arial, Helvetica, sans-serif;
-    margin-bottom: 16px;
-    line-height: 1.6;
-  }
-
-  ol {
-    margin-left: 20px;
-    margin-bottom: 16px;
-
-    li {
-      margin-bottom: 8px;
-      line-height: 1.5;
+    [data-theme="light"] & {
+      color: $synaptica-copper;
     }
   }
 
-  strong {
-    color: var(--text-primary);
-    font-family: Arial, Helvetica, sans-serif;
-    font-weight: 600;
-  }
-
   @media (min-width: 992px) {
-    flex: 0 0 32%;
-    max-width: 32%;
+    flex: 0 0 45%;
+    max-width: 45%;
   }
 }
 
-.settings__form {
-  flex: 2;
-  max-width: 100%;
-  padding: 1.5rem;
-  background-color: var(--card-bg);
-  border-radius: 12px;
-  box-shadow: 0 2px 8px $shadow-color;
-  border: 1px solid var(--border-color, transparent);
-  color: var(--text-primary);
+.glass-cards-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 
-  div {
-    margin-bottom: 0.5rem;
+// Tarjetas con Glassmorphism premium
+.glass-card {
+  backdrop-filter: blur(12px) saturate(180%);
+  background-color: rgba(255, 255, 255, 0.05); // Modo oscuro semitransparente
+  border: 1px solid rgba(255, 255, 255, 0.09); // Borde blanco suave
+  border-radius: 20px; // Border radius 20px solicitado
+  padding: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+
+  [data-theme="light"] & {
+    background-color: rgba(255, 255, 255, 0.7); // Modo claro semitransparente
+    border-color: rgba(15, 23, 42, 0.08); // Borde oscuro suave
+    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.04);
   }
 
-  button {
-    background-color: $synaptica-gold;
-    color: $synaptica-dark;
-    border: none;
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-    font-weight: 600;
+  &:hover {
+    transform: translateY(-4px);
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba($synaptica-gold, 0.4);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3), 0 0 15px rgba($synaptica-gold, 0.1);
 
-    &:hover {
-      background-color: $synaptica-gold-light;
+    [data-theme="light"] & {
+      background-color: rgba(255, 255, 255, 0.9);
+      border-color: rgba($synaptica-copper, 0.4);
+      box-shadow: 0 12px 40px rgba(15, 23, 42, 0.08), 0 0 15px rgba($synaptica-copper, 0.05);
     }
   }
 
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    transition: border-bottom-color 0.3s ease;
+
+    [data-theme="light"] & {
+      border-bottom-color: rgba(15, 23, 42, 0.06);
+    }
+
+    .card-icon {
+      color: $synaptica-gold;
+      filter: drop-shadow(0 0 4px rgba($synaptica-gold, 0.4));
+      transition: color 0.3s ease, filter 0.3s ease;
+
+      [data-theme="light"] & {
+        color: $synaptica-copper;
+        filter: none;
+      }
+    }
+
+    h4 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+      transition: color 0.3s ease;
+
+      [data-theme="light"] & {
+        color: #0f172a;
+      }
+    }
+  }
+
+  p {
+    margin: 0 0 12px 0;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.5;
+    transition: color 0.3s ease;
+
+    [data-theme="light"] & {
+      color: #334155; // Slate-700 para excelente contraste (7:1)
+    }
+
+    strong {
+      color: #ffffff;
+      font-weight: 600;
+      transition: color 0.3s ease;
+
+      [data-theme="light"] & {
+        color: #0f172a; // Slate-900
+      }
+    }
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 20px;
+
+    li {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 6px;
+      line-height: 1.4;
+      transition: color 0.3s ease;
+
+      [data-theme="light"] & {
+        color: #475569; // Slate-600 (contraste óptimo)
+      }
+
+      strong {
+        color: $synaptica-gold-light;
+        font-weight: 600;
+        transition: color 0.3s ease;
+
+        [data-theme="light"] & {
+          color: $synaptica-copper;
+        }
+      }
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+
+// Sección de Formulario
+.settings__form {
+  flex: 2;
+  max-width: 100%;
+  padding: 24px;
+  backdrop-filter: blur(12px) saturate(180%);
+  background-color: rgba(26, 27, 46, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  color: var(--text-primary);
+  transition: all 0.5s ease;
+
+  [data-theme="light"] & {
+    background-color: rgba(255, 255, 255, 0.7);
+    border-color: rgba(15, 23, 42, 0.08);
+    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.04);
+  }
+
   @media (min-width: 992px) {
-    flex: 0 0 65%;
-    max-width: 65%;
+    flex: 0 0 52%;
+    max-width: 52%;
+  }
+}
+
+@keyframes pulse-gold {
+  0% {
+    filter: drop-shadow(0 0 2px rgba($synaptica-gold, 0.3));
+  }
+  100% {
+    filter: drop-shadow(0 0 8px rgba($synaptica-gold, 0.8));
   }
 }

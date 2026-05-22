@@ -386,3 +386,51 @@
     }
   }
 }
+
+.compliance-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+
+  &.daily-alert, &.weekly-alert {
+    background-color: rgba(255, 30, 60, 0.15) !important;
+    color: #ff3355 !important;
+    border: 1px solid rgba(255, 48, 80, 0.6) !important;
+    box-shadow: 0 0 10px rgba(255, 30, 60, 0.35);
+  }
+  
+  &.compliant {
+    background-color: rgba(0, 220, 120, 0.12) !important;
+    color: #00dc78 !important;
+    border: 1px solid rgba(0, 220, 120, 0.4) !important;
+    box-shadow: 0 0 6px rgba(0, 220, 120, 0.15);
+  }
+}
+
+// Pulse animation for compliance alerts
+@keyframes pulse-heartbeat {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 10px rgba(255, 30, 60, 0.35);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 0 18px rgba(255, 30, 60, 0.7);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 10px rgba(255, 30, 60, 0.35);
+  }
+}
+
+.animated-heartbeat {
+  animation: pulse-heartbeat 1.8s infinite ease-in-out;
+}
+

@@ -1,4 +1,4 @@
-﻿using Synaptica.API.Model;
+using Synaptica.API.Model;
 using Synaptica.API.Service.Interfaces;
 
 namespace Synaptica.API.Service.Implementations
@@ -145,24 +145,22 @@ namespace Synaptica.API.Service.Implementations
         /// - Hora extra diurna festivo: 100% adicional (2.0x)
         /// - Hora extra nocturna festivo: 150% adicional (2.5x)
         /// </summary>
-        public async Task<ExtraHourCalculation> CalculateExtraHoursWithAmountAsync(DateTime date, TimeSpan startTime, TimeSpan endTime, double employeeSalary)
+                public async Task<ExtraHourCalculation> CalculateExtraHoursWithAmountAsync(DateTime date, TimeSpan startTime, TimeSpan endTime, double employeeSalary)
         {
+            var config = await _configService.GetConfigAsync();
+            if (config == null) throw new InvalidOperationException("La configuración no está disponible.");
+
             var calculation = await DetermineExtraHourTypeAsync(date, startTime, endTime);
 
-            // Calcular valor de hora base (salario mensual / 240 horas laborales mensuales)
-            double hourlyRate = employeeSalary / 240;
+            // Divisor dinámico por Ley 2101 de 2021 (Transición de 44h a 42h en Julio 2026)
+            double divisor = (date >= new DateTime(2026, 7, 15)) ? 210 : 220;
+            double hourlyRate = employeeSalary / divisor;
 
-            // Multiplicadores según legislación colombiana
-            const double DIURNAL_MULTIPLIER = 1.25;      // 25% adicional
-            const double NOCTURNAL_MULTIPLIER = 1.75;    // 75% adicional  
-            const double DIURNAL_HOLIDAY_MULTIPLIER = 2.0;    // 100% adicional
-            const double NOCTURNAL_HOLIDAY_MULTIPLIER = 2.5;  // 150% adicional
-
-            // Calcular montos por tipo de hora extra
-            calculation.diurnalAmount = Math.Round(calculation.diurnal * hourlyRate * DIURNAL_MULTIPLIER, 2);
-            calculation.nocturnalAmount = Math.Round(calculation.nocturnal * hourlyRate * NOCTURNAL_MULTIPLIER, 2);
-            calculation.diurnalHolidayAmount = Math.Round(calculation.diurnalHoliday * hourlyRate * DIURNAL_HOLIDAY_MULTIPLIER, 2);
-            calculation.nocturnalHolidayAmount = Math.Round(calculation.nocturnalHoliday * hourlyRate * NOCTURNAL_HOLIDAY_MULTIPLIER, 2);
+            // Calcular montos por tipo de hora extra usando multiplicadores de la configuración
+            calculation.diurnalAmount = Math.Round(calculation.diurnal * hourlyRate * config.diurnalMultiplier, 2);
+            calculation.nocturnalAmount = Math.Round(calculation.nocturnal * hourlyRate * config.nocturnalMultiplier, 2);
+            calculation.diurnalHolidayAmount = Math.Round(calculation.diurnalHoliday * hourlyRate * config.diurnalHolidayMultiplier, 2);
+            calculation.nocturnalHolidayAmount = Math.Round(calculation.nocturnalHoliday * hourlyRate * config.nocturnalHolidayMultiplier, 2);
 
             calculation.totalAmount = Math.Round(
                 calculation.diurnalAmount +

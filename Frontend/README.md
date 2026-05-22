@@ -1,23 +1,45 @@
 # 💻 Synaptica One - Operations Portal
 
-El **Operations Portal** es la interfaz inteligente de **Synaptica One**, diseñada para ofrecer una experiencia de usuario (UX) fluida y analítica a los consultores y niveles directivos de Synaptica.
+El **Operations Portal** es la interfaz inteligente de **Synaptica One**, diseñada para ofrecer una experiencia de usuario (UX) fluida, profesional y altamente analítica. Centraliza la gestión de consultoría, talento y crecimiento en una SPA unificada.
+
+---
 
 ## 🛠 Stack Tecnológico
 
-- **Framework**: [React 18](https://reactjs.org/) con [Vite](https://vitejs.dev/) para un desarrollo ultra-rápido.
-- **Library UI**: [Ant Design (AntD)](https://ant.design/) para una interfaz corporativa coherente y profesional.
-- **Dashboarding**: [Recharts](https://recharts.org/) para visualización de datos operacionales en tiempo real.
-- **Íconos**: [Lucide React](https://lucide.dev/) para una iconografía limpia y consistente.
-- **Gestión de Fechas**: [DayJS](https://day.js.org/) para el manejo preciso de zonas horarias y calendarios.
+- **Framework**: [React 18](https://reactjs.org/) + [Vite](https://vitejs.dev/)
+- **UI System**: [Ant Design](https://ant.design/) (Corporativo & Profesional)
+- **Charts**: [Recharts](https://recharts.org/) (Data Visualization)
+- **State Management**: Context API & Custom Hooks
+- **Styling**: SCSS con arquitectura modular
+- **Icons**: [Lucide React](https://lucide.dev/)
 
-## 🌟 Características Principales
+---
 
-- **Dashboard 360**: Visualización inmediata de KPI's de proyectos y utilización de talento.
-- **Smart Timesheets**: Registro intuitivo de actividades vinculado directamente a proyectos asignados.
-- **Compliance Portal**: Flujo visual para la reporte y aprobación de horas extra y compensatorios.
-- **Responsive Design**: Adaptado para facilitar el registro de actividades desde múltiples dispositivos.
+## 🚀 Módulos del Portal
 
-## 🚀 Despliegue y Ejecución
+- 📊 **Dashboard Estratégico**: Visualización de KPI's operativos en tiempo real.
+- ⏱️ **Activity Tracking**: Registro intuitivo de Timesheets vinculados a proyectos.
+- 💰 **Compliance & Payroll**: Gestión de horas extra, compensatarios y pre-nómina.
+- 📢 **Marketing Hub**: Control de campañas, inversiones y casos de éxito.
+- 👥 **Talent & HR**: Pipeline de selección, gestión de vacantes y perfil del empleado.
+
+---
+
+## 🏗 Arquitectura del Proyecto
+
+El proyecto sigue una estructura modular para garantizar la escalabilidad:
+
+- `/src/api`: Capa de servicios y comunicación con el Backend.
+- `/src/components`: Componentes reutilizables divididos en `common`, `forms` y `features`.
+- `/src/pages`: Vistas segmentadas por módulos funcionales del negocio.
+- `/src/providers`: Envoltorios de contexto para Auth, Configuración y Temas.
+- `/src/styles`: Sistema de diseño basado en variables y mixins de SCSS.
+
+Para más detalle, ver: [📁 Guía de Estructura](./ESTRUCTURA.md)
+
+---
+
+## 🔧 Ejecución Local
 
 1. **Instalación**:
    ```bash
@@ -32,10 +54,6 @@ El **Operations Portal** es la interfaz inteligente de **Synaptica One**, diseñ
    npm run build
    ```
 
-## 🏗 Arquitectura de UI
-
-- `/src/components`: Componentes reutilizables (Botones, Inputs, Layouts).
-- `/src/pages`: Vistas segmentadas por módulos (Dashboard, Projects, Compliance).
-- `/src/api`: Capa de servicios para comunicación con el Backend.
-- `/src/hooks`: Lógica de UI extraída para reutilización y limpieza.
+---
+*Ultima actualización: Marzo 2026*
 

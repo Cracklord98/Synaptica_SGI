@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Synaptica.API.Dto;
 using Synaptica.API.Model;
 using Synaptica.API.Service.Interfaces;
@@ -15,17 +15,20 @@ namespace Synaptica.API.Controller
         private readonly IEmployeeService _employeeService;
         private readonly IExtraHourCalculationService _calculationService;
         private readonly IEmailService _emailService;
+        private readonly IExtraHoursConfigService _configService;
 
         public ExtraHourController(
             IExtraHourService extraHourService,
             IEmployeeService employeeService,
             IExtraHourCalculationService calculationService,
-            IEmailService emailService)
+            IEmailService emailService,
+            IExtraHoursConfigService configService)
         {
             _extraHourService = extraHourService;
             _employeeService = employeeService;
             _calculationService = calculationService;
             _emailService = emailService;
+            _configService = configService;
         }
 
         [HttpPost("calculate")]
@@ -314,6 +317,46 @@ namespace Synaptica.API.Controller
                                            request.NocturnalHoliday;
             existingExtraHour.date = request.Date;
             existingExtraHour.observations = request.Observations;
+
+            // Recalcular montos monetarios en base al salario del empleado y el divisor legal dinámico de 2026
+            try
+            {
+                var employee = await _employeeService.GetByIdAsync(existingExtraHour.id);
+                if (employee != null && employee.salary.HasValue && employee.salary.Value > 0)
+                {
+                    var config = await _configService.GetConfigAsync();
+                    if (config != null)
+                    {
+                        // Divisor dinámico por Ley 2101 de 2021 (Transición de 44h a 42h en Julio 15, 2026)
+                        double divisor = (request.Date >= new DateTime(2026, 7, 15)) ? 210 : 220;
+                        double hourlyRate = employee.salary.Value / divisor;
+
+                        existingExtraHour.diurnalAmount = Math.Round(request.Diurnal * hourlyRate * config.diurnalMultiplier, 2);
+                        existingExtraHour.nocturnalAmount = Math.Round(request.Nocturnal * hourlyRate * config.nocturnalMultiplier, 2);
+                        existingExtraHour.diurnalHolidayAmount = Math.Round(request.DiurnalHoliday * hourlyRate * config.diurnalHolidayMultiplier, 2);
+                        existingExtraHour.nocturnalHolidayAmount = Math.Round(request.NocturnalHoliday * hourlyRate * config.nocturnalHolidayMultiplier, 2);
+
+                        existingExtraHour.totalAmount = Math.Round(
+                            existingExtraHour.diurnalAmount +
+                            existingExtraHour.nocturnalAmount +
+                            existingExtraHour.diurnalHolidayAmount +
+                            existingExtraHour.nocturnalHolidayAmount, 2);
+                    }
+                }
+                else
+                {
+                    existingExtraHour.diurnalAmount = 0;
+                    existingExtraHour.nocturnalAmount = 0;
+                    existingExtraHour.diurnalHolidayAmount = 0;
+                    existingExtraHour.nocturnalHolidayAmount = 0;
+                    existingExtraHour.totalAmount = 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error al recalcular montos de horas extra en la edición: {ex.Message}");
+                // Continuamos para guardar el registro de horas físicas aunque falle el recálculo
+            }
 
             await _extraHourService.UpdateExtraHourAsync(existingExtraHour);
             return Ok(existingExtraHour);

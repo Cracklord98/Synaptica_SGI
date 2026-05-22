@@ -24,7 +24,26 @@ namespace Synaptica.API.Controller
             var vacancies = await _context.Vacancies
                 .OrderByDescending(v => v.CreatedAt)
                 .ToListAsync();
-            return Ok(vacancies);
+
+            // Enrich with candidate count per vacancy
+            var candidateCounts = await _context.JobApplications
+                .Where(a => a.VacancyId != 0)
+                .GroupBy(a => a.VacancyId)
+                .Select(g => new { VacancyId = g.Key, Count = g.Count() })
+                .ToListAsync();
+
+            var countDict = candidateCounts.ToDictionary(x => x.VacancyId, x => x.Count);
+
+            var result = vacancies.Select(v => new
+            {
+                v.Id, v.Title, v.Department, v.Location, v.Type,
+                v.SalaryMin, v.SalaryMax, v.Status, v.Priority, v.CreatedAt,
+                v.Description, v.Requirements, v.Responsibilities, v.Benefits,
+                v.Skills, v.ExperienceYears, v.EducationLevel,
+                Applicants = countDict.ContainsKey(v.Id) ? countDict[v.Id] : 0
+            });
+
+            return Ok(result);
         }
 
         [HttpGet("{id}")]
@@ -32,7 +51,59 @@ namespace Synaptica.API.Controller
         {
             var vacancy = await _context.Vacancies.FindAsync(id);
             if (vacancy == null) return NotFound();
-            return Ok(vacancy);
+
+            var applications = await _context.JobApplications
+                .Include(a => a.Candidate)
+                .Where(a => a.VacancyId == id)
+                .OrderByDescending(a => a.AppliedAt)
+                .ToListAsync();
+            
+            var candidates = applications.Select(a => new {
+                id = a.CandidateId,
+                name = a.Candidate!.Name,
+                email = a.Candidate.Email,
+                position = a.Candidate.Position,
+                stage = a.Stage,
+                rating = a.Rating,
+                source = a.Source,
+                appliedAt = a.AppliedAt
+            });
+
+            return Ok(new
+            {
+                vacancy.Id, vacancy.Title, vacancy.Department, vacancy.Location,
+                vacancy.Type, vacancy.SalaryMin, vacancy.SalaryMax, vacancy.Status,
+                vacancy.Priority, vacancy.CreatedAt, vacancy.Description,
+                vacancy.Requirements, vacancy.Responsibilities, vacancy.Benefits,
+                vacancy.Skills, vacancy.ExperienceYears, vacancy.EducationLevel,
+                Candidates = candidates
+            });
+        }
+
+        [HttpGet("{id}/candidates")]
+        public async Task<IActionResult> GetCandidatesByVacancy(long id)
+        {
+            var vacancy = await _context.Vacancies.FindAsync(id);
+            if (vacancy == null) return NotFound();
+
+            var applications = await _context.JobApplications
+                .Include(a => a.Candidate)
+                .Where(a => a.VacancyId == id)
+                .OrderByDescending(a => a.AppliedAt)
+                .ToListAsync();
+
+            var candidates = applications.Select(a => new {
+                id = a.CandidateId,
+                name = a.Candidate!.Name,
+                email = a.Candidate.Email,
+                position = a.Candidate.Position,
+                stage = a.Stage,
+                rating = a.Rating,
+                source = a.Source,
+                appliedAt = a.AppliedAt
+            });
+
+            return Ok(candidates);
         }
 
         [HttpPost]
@@ -61,6 +132,12 @@ namespace Synaptica.API.Controller
             existing.Status = vacancy.Status;
             existing.Priority = vacancy.Priority;
             existing.Description = vacancy.Description;
+            existing.Requirements = vacancy.Requirements;
+            existing.Responsibilities = vacancy.Responsibilities;
+            existing.Benefits = vacancy.Benefits;
+            existing.Skills = vacancy.Skills;
+            existing.ExperienceYears = vacancy.ExperienceYears;
+            existing.EducationLevel = vacancy.EducationLevel;
 
             await _context.SaveChangesAsync();
             return Ok(existing);
@@ -78,3 +155,4 @@ namespace Synaptica.API.Controller
         }
     }
 }
+

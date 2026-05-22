@@ -8,53 +8,148 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: var(--bg-primary, #f5f6fa);
+  background: var(--bg-primary, #1a1b2e);
+  transition: background-color 0.3s ease;
 
-  &__spinner {
-    width: 40px;
-    height: 40px;
-    border: 3px solid rgba(241, 163, 35, 0.15);
-    border-top-color: #f1a323;
+  &__container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__goggles {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__ring {
+    position: absolute;
     border-radius: 50%;
-    animation: pageLoaderSpin 0.7s linear infinite;
+    border: 3px solid transparent;
+
+    &--outer {
+      width: 80px;
+      height: 80px;
+      border-top-color: var(--synaptica-gold, #f1a323);
+      border-bottom-color: var(--synaptica-gold, #f1a323);
+      animation: spinClockwise 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+    }
+
+    &--inner {
+      width: 54px;
+      height: 54px;
+      border-left-color: var(--synaptica-copper, #af6f2a);
+      border-right-color: var(--synaptica-copper, #af6f2a);
+      animation: spinCounterClockwise 0.8s linear infinite;
+    }
+  }
+
+  &__center {
+    width: 16px;
+    height: 16px;
+    background-color: var(--synaptica-gold, #f1a323);
+    border-radius: 50%;
+    box-shadow: 0 0 15px var(--synaptica-gold, #f1a323);
+    animation: loaderPulse 1.5s ease-in-out infinite;
+  }
+
+  &__text {
+    font-family: 'Roboto', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    color: var(--text-primary);
+    margin-top: 0.5rem;
+    animation: textShimmer 2s ease-in-out infinite;
+  }
+
+  &__sub {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.05em;
+    margin-top: 0.25rem;
+    opacity: 0.8;
   }
 }
 
-@keyframes pageLoaderSpin {
+@keyframes spinClockwise {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes spinCounterClockwise {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes loaderPulse {
+  0%, 100% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+    box-shadow: 0 0 25px var(--synaptica-gold, #f1a323);
+  }
+}
+
+@keyframes textShimmer {
+  0%, 100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
   }
 }
 
 // Mejoras globales para Ant Design en ambos temas
 .ant-card {
   border-radius: 12px;
-  transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  transition: box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 
   &:hover {
-    box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.12), 0 0 15px rgba(241, 163, 35, 0.08);
+    transform: translateY(-4px);
+    border-color: rgba(241, 163, 35, 0.3) !important;
   }
 }
 
 .ant-btn {
   border-radius: 8px;
   font-weight: 500;
-  transition: all 0.2s ease;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   display: inline-flex;
   align-items: center;
   gap: 6px;
 
   &.ant-btn-primary {
-    box-shadow: 0 2px 8px rgba(241, 163, 35, 0.3);
+    box-shadow: 0 4px 12px rgba(241, 163, 35, 0.25);
+    background-color: var(--synaptica-gold, #f1a323);
+    border-color: var(--synaptica-gold, #f1a323);
+    color: #1a1b2e !important;
 
     &:hover {
-      box-shadow: 0 4px 16px rgba(241, 163, 35, 0.4);
-      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(241, 163, 35, 0.45);
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.05);
     }
 
     &:active {
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
     }
+  }
+  
+  &:hover {
+    transform: translateY(-1px);
   }
 }
 

@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Synaptica.API.Service.Interfaces;
 using Synaptica.API.Dto;
 using System.Threading.Tasks;
+using System.IO;
+using Microsoft.AspNetCore.Http;
 
 namespace Synaptica.API.Controllers
 {
@@ -49,7 +51,10 @@ namespace Synaptica.API.Controllers
                     Email = user.email,
                     Name = user.name,
                     Username = user.username,
-                    Role = user.role
+                    Role = user.role,
+                    PhotoUrl = user.PhotoUrl,
+                    Bio = user.Bio,
+                    Phrase = user.Phrase
                 });
             }
             catch (InvalidOperationException ex)
@@ -73,7 +78,10 @@ namespace Synaptica.API.Controllers
                     Email = user.email,
                     Name = user.name,
                     Username = user.username,
-                    Role = user.role
+                    Role = user.role,
+                    PhotoUrl = user.PhotoUrl,
+                    Bio = user.Bio,
+                    Phrase = user.Phrase
                 });
             }
             catch (InvalidOperationException ex)
@@ -170,6 +178,42 @@ namespace Synaptica.API.Controllers
             {
                 return NotFound(new { error = ex.Message });
             }
+        }
+
+        [HttpPost("{id}/upload-photo")]
+        public async Task<IActionResult> UploadPhoto(long id, IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest(new { error = "No se ha seleccionado ningún archivo" });
+
+            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
+            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            
+            if (!allowedExtensions.Contains(extension))
+                return BadRequest(new { error = "Tipo de archivo no permitido. Use JPG, PNG, WEBP o GIF." });
+
+            var user = await _userService.GetUserByIdAsync(id);
+            if (user == null)
+                return NotFound(new { error = "Usuario no encontrado" });
+
+            var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "profiles");
+            if (!Directory.Exists(uploadsFolder))
+                Directory.CreateDirectory(uploadsFolder);
+
+            var uniqueFileName = $"{id}_{Guid.NewGuid()}{extension}";
+            var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            // Actualizar URL en el usuario. Usa la base URL local o relativa dependiendo del frontend
+            var photoUrl = $"https://localhost:7086/uploads/profiles/{uniqueFileName}";
+            user.PhotoUrl = photoUrl;
+            await _userService.UpdateUserAsync(user);
+
+            return Ok(new { photoUrl });
         }
 
         [HttpDelete("{id}")]

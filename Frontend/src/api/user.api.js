@@ -26,6 +26,24 @@ export const updateUser = async (id, userData) => {
     }
 };
 
+export const uploadProfilePhoto = async (id, file) => {
+    try {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const response = await axios.post(`${API_CONFIG.BASE_URL}/api/users/${id}/upload-photo`, formData, {
+            headers: {
+                ...getAuthHeaders(),
+                "Content-Type": "multipart/form-data",
+            },
+        });
+        return response.data;
+    } catch (error) {
+        console.error("Error in uploadProfilePhoto:", error);
+        throw error;
+    }
+};
+
 export const login = async (email, password) => {
     try {
         const response = await axios.post(`${API_CONFIG.BASE_URL}/api/auth/login`, { email, password });

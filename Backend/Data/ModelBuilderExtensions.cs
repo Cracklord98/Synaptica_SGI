@@ -121,8 +121,14 @@ namespace Synaptica.API.Data
 
             // Seed Candidates
             modelBuilder.Entity<Candidate>().HasData(
-                new Candidate { Id = 1, Name = "Carlos Rodríguez", Email = "carlos.rod@example.com", Phone = "3001234567", Position = "Senior Full Stack Developer", Stage = "Entrevista técnica", Rating = 4.5, Source = "LinkedIn", AppliedAt = fixedDate, VacancyId = 1 },
-                new Candidate { Id = 2, Name = "Andrea Martínez", Email = "andrea.mtz@example.com", Phone = "3109876543", Position = "Senior Full Stack Developer", Stage = "Entrevista RRHH", Rating = 4.2, Source = "Referido", AppliedAt = fixedDate, VacancyId = 1 }
+                new Candidate { Id = 1, Name = "Carlos Rodríguez", Email = "carlos.rod@example.com", Phone = "3001234567", Position = "Senior Full Stack Developer" },
+                new Candidate { Id = 2, Name = "Andrea Martínez", Email = "andrea.mtz@example.com", Phone = "3109876543", Position = "Senior Full Stack Developer" }
+            );
+
+            // Seed Job Applications
+            modelBuilder.Entity<JobApplication>().HasData(
+                new JobApplication { Id = 1, CandidateId = 1, VacancyId = 1, Stage = "Entrevista técnica", Rating = 4.5, Source = "LinkedIn", AppliedAt = fixedDate },
+                new JobApplication { Id = 2, CandidateId = 2, VacancyId = 1, Stage = "Entrevista RRHH", Rating = 4.2, Source = "Referido", AppliedAt = fixedDate }
             );
 
             // Seed Prospects
@@ -227,12 +233,197 @@ namespace Synaptica.API.Data
                 }
             );
 
-            // Seed Payroll Concepts
+            // Seed Payroll Concepts - Actualizado a valores base o proyectados para 2026
             modelBuilder.Entity<PayrollConcept>().HasData(
                 new PayrollConcept { Id = 1, Name = "Salario Base", Code = "SAL_BASE", Type = "Devengo", IsFixed = true },
-                new PayrollConcept { Id = 2, Name = "Auxilio de Transporte", Code = "AUX_TRANS", Type = "Devengo", IsFixed = true, DefaultValue = 162000 },
+                // Auxilio de Transporte proyectado para 2026 (aprox. 185.000, antes 162.000 de 2024)
+                new PayrollConcept { Id = 2, Name = "Auxilio de Transporte", Code = "AUX_TRANS", Type = "Devengo", IsFixed = true, DefaultValue = 185000 },
                 new PayrollConcept { Id = 3, Name = "Salud (Empleado)", Code = "SS_SALUD", Type = "Deducción", IsFixed = false, DefaultValue = 0.04 },
                 new PayrollConcept { Id = 4, Name = "Pensión (Empleado)", Code = "SS_PENSION", Type = "Deducción", IsFixed = false, DefaultValue = 0.04 }
+            );
+
+            // Seed Performance Evaluations for all 10 employees for 2026
+            modelBuilder.Entity<PerformanceEvaluation>().HasData(
+                new PerformanceEvaluation 
+                { 
+                    Id = 1, 
+                    EmployeeId = 123473, // Diego López Ramírez
+                    EvaluatorId = 1, // Carlos Pérez (Manager)
+                    EvaluationDate = DateTime.UtcNow, 
+                    Period = "Annual 2026", 
+                    Performance = "high", 
+                    Potential = "high", 
+                    TechnicalSkillScore = 90, 
+                    SoftSkillScore = 85, 
+                    LeadershipScore = 80, 
+                    EngagementScore = 95, 
+                    Strengths = "Excelente capacidad técnica y de desarrollo Full Stack, gran proactividad y magnífico trabajo en equipo.", 
+                    Opportunities = "Mejorar la delegación de tareas complejas en otros compañeros.", 
+                    RiskLevel = "low", 
+                    Comments = "Diego ha superado todas las expectativas en el rediseño de Banca Móvil. Es un referente técnico clave." 
+                },
+                new PerformanceEvaluation 
+                { 
+                    Id = 2, 
+                    EmployeeId = 123541, // Isabel Pineda Salcedo
+                    EvaluatorId = 2, // Laura Gómez
+                    EvaluationDate = DateTime.UtcNow, 
+                    Period = "Annual 2026", 
+                    Performance = "high", 
+                    Potential = "medium", 
+                    TechnicalSkillScore = 85, 
+                    SoftSkillScore = 90, 
+                    LeadershipScore = 75, 
+                    EngagementScore = 88, 
+                    Strengths = "Excelente atención al detalle, diseño riguroso de planes de prueba y comunicación asertiva.", 
+                    Opportunities = "Capacitarse en automatización avanzada de pruebas de rendimiento (Performance Testing).", 
+                    RiskLevel = "low", 
+                    Comments = "Isabel garantiza que cada entrega cumpla con los estándares más altos. Gran aporte en comunicación de equipo." 
+                },
+                new PerformanceEvaluation 
+                { 
+                    Id = 3, 
+                    EmployeeId = 123495, // Antonio Salcedo López
+                    EvaluatorId = 2, // Laura Gómez
+                    EvaluationDate = DateTime.UtcNow, 
+                    Period = "Annual 2026", 
+                    Performance = "medium", 
+                    Potential = "high", 
+                    TechnicalSkillScore = 92, 
+                    SoftSkillScore = 70, 
+                    LeadershipScore = 80, 
+                    EngagementScore = 85, 
+                    Strengths = "Sólidos conocimientos en pipelines de CI/CD, IaC (Terraform) y administración de Kubernetes en Azure.", 
+                    Opportunities = "Desarrollar habilidades blandas y metodologías de comunicación interpersonal.", 
+                    RiskLevel = "medium", 
+                    Comments = "Antonio es un genio técnico. Si logra mejorar su interacción y habilidades blandas con el resto de la empresa, su potencial es ilimitado." 
+                },
+                new PerformanceEvaluation 
+                { 
+                    Id = 4, 
+                    EmployeeId = 123525, // Ana Paula Montoya Estrada
+                    EvaluatorId = 2, // Laura Gómez
+                    EvaluationDate = DateTime.UtcNow, 
+                    Period = "Annual 2026", 
+                    Performance = "high", 
+                    Potential = "high", 
+                    TechnicalSkillScore = 80, 
+                    SoftSkillScore = 95, 
+                    LeadershipScore = 88, 
+                    EngagementScore = 92, 
+                    Strengths = "Habilidades excepcionales de comunicación, análisis estructurado de requerimientos y mediación con clientes.", 
+                    Opportunities = "Familiarizarse con herramientas analíticas cuantitativas avanzadas (SQL, Python para datos).", 
+                    RiskLevel = "low", 
+                    Comments = "Ana Paula ha sido fundamental para destrabar requerimientos del proyecto de Detección de Fraude. Excelente relacionamiento." 
+                },
+                new PerformanceEvaluation 
+                { 
+                    Id = 5, 
+                    EmployeeId = 123456, // Ana María García López
+                    EvaluatorId = 1, // Carlos Pérez
+                    EvaluationDate = DateTime.UtcNow, 
+                    Period = "Annual 2026", 
+                    Performance = "high", 
+                    Potential = "high", 
+                    TechnicalSkillScore = 96, 
+                    SoftSkillScore = 80, 
+                    LeadershipScore = 85, 
+                    EngagementScore = 90, 
+                    Strengths = "Liderazgo técnico intachable, diseño de arquitecturas altamente escalables y resiliencia en situaciones críticas.", 
+                    Opportunities = "Simplificar la explicación de arquitecturas para perfiles administrativos y de negocio.", 
+                    RiskLevel = "low", 
+                    Comments = "Ana María es la columna vertebral del proyecto de Core Bancario. Su visión arquitectónica ha evitado fallos severos." 
+                },
+                new PerformanceEvaluation 
+                { 
+                    Id = 6, 
+                    EmployeeId = 123643, // Lina Morales Díaz
+                    EvaluatorId = 4, // Luis Fernández
+                    EvaluationDate = DateTime.UtcNow, 
+                    Period = "Annual 2026", 
+                    Performance = "medium", 
+                    Potential = "medium", 
+                    TechnicalSkillScore = 75, 
+                    SoftSkillScore = 85, 
+                    LeadershipScore = 90, 
+                    EngagementScore = 80, 
+                    Strengths = "Gran manejo del tiempo, planeación de proyectos complejos y resolución efectiva de conflictos internos.", 
+                    Opportunities = "Profundizar en conceptos técnicos y terminología ágil de ingeniería de software.", 
+                    RiskLevel = "low", 
+                    Comments = "Lina mantiene los sprints en orden y al equipo enfocado. Ha mejorado significativamente la comunicación del equipo." 
+                },
+                new PerformanceEvaluation 
+                { 
+                    Id = 7, 
+                    EmployeeId = 123529, // Julio Calderón Pineda
+                    EvaluatorId = 4, // Luis Fernández
+                    EvaluationDate = DateTime.UtcNow, 
+                    Period = "Annual 2026", 
+                    Performance = "low", 
+                    Potential = "medium", 
+                    TechnicalSkillScore = 70, 
+                    SoftSkillScore = 72, 
+                    LeadershipScore = 60, 
+                    EngagementScore = 65, 
+                    Strengths = "Conocimientos específicos de módulos financieros de SAP y puntualidad en el cumplimiento de tareas.", 
+                    Opportunities = "Aumentar sustancialmente la proactividad y adaptabilidad a entornos fuera del ecosistema SAP.", 
+                    RiskLevel = "high", 
+                    Comments = "Se nota cierta resistencia al cambio en las nuevas tecnologías del proyecto. Necesitamos apoyarlo con mentoring y capacitación." 
+                },
+                new PerformanceEvaluation 
+                { 
+                    Id = 8, 
+                    EmployeeId = 654321, // Juan Peréz
+                    EvaluatorId = 2, // Laura Gómez
+                    EvaluationDate = DateTime.UtcNow, 
+                    Period = "Annual 2026", 
+                    Performance = "high", 
+                    Potential = "high", 
+                    TechnicalSkillScore = 88, 
+                    SoftSkillScore = 82, 
+                    LeadershipScore = 78, 
+                    EngagementScore = 90, 
+                    Strengths = "Excelente rendimiento en desarrollo mobile Android/iOS y rápida adaptación a nuevas APIs.", 
+                    Opportunities = "Consolidar las pruebas unitarias y cobertura de tests en el código móvil.", 
+                    RiskLevel = "low", 
+                    Comments = "Juan ha sido vital para el éxito de la interfaz móvil. Siempre dispuesto a colaborar y con una curva de aprendizaje veloz." 
+                },
+                new PerformanceEvaluation 
+                { 
+                    Id = 9, 
+                    EmployeeId = 123462, // Miguel Ángel Torres Jiménez
+                    EvaluatorId = 5, // Paula Ramírez
+                    EvaluationDate = DateTime.UtcNow, 
+                    Period = "Annual 2026", 
+                    Performance = "high", 
+                    Potential = "high", 
+                    TechnicalSkillScore = 90, 
+                    SoftSkillScore = 92, 
+                    LeadershipScore = 95, 
+                    EngagementScore = 94, 
+                    Strengths = "Visión estratégica sobresaliente, liderazgo inspirador y excelente administración del talento de IT.", 
+                    Opportunities = "Fomentar mayor delegación en los líderes técnicos para centrarse en decisiones de alto nivel corporativo.", 
+                    RiskLevel = "low", 
+                    Comments = "Miguel es un pilar fundamental en la planeación y éxito de los proyectos tecnológicos de la compañía. Liderazgo de excelencia." 
+                },
+                new PerformanceEvaluation 
+                { 
+                    Id = 10, 
+                    EmployeeId = 12349, // Jose Miguel Ospina
+                    EvaluatorId = 2, // Laura Gómez
+                    EvaluationDate = DateTime.UtcNow, 
+                    Period = "Annual 2026", 
+                    Performance = "high", 
+                    Potential = "high", 
+                    TechnicalSkillScore = 94, 
+                    SoftSkillScore = 88, 
+                    LeadershipScore = 92, 
+                    EngagementScore = 91, 
+                    Strengths = "Mentoría ejemplar de ingenieros junior y resolución impecable de problemas complejos en ambientes de producción.", 
+                    Opportunities = "Desarrollar habilidades de presentación ejecutiva ante el comité directivo.", 
+                    RiskLevel = "low", 
+                    Comments = "José Miguel combina solidez técnica sobresaliente con una empatía innata para guiar y hacer crecer a su equipo." 
+                }
             );
         }
     }

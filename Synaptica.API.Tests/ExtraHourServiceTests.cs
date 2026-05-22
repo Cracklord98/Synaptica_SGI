@@ -124,7 +124,7 @@ namespace Synaptica.API.Tests
         [Fact]
         public async Task GetExtraHourWithApproverDetailsAsync_ReturnsNull_WhenNotFound()
         {
-            _extraHourRepository.FindByRegistryAsync(9).Returns((ExtraHour)null);
+            _extraHourRepository.FindByRegistryAsync(9).Returns((ExtraHour?)null);
             var result = await _extraHourService.GetExtraHourWithApproverDetailsAsync(9);
             Assert.Null(result);
         }
@@ -140,6 +140,7 @@ namespace Synaptica.API.Tests
             _extraHourRepository.FindByRegistryAsync(10).Returns(extraHour);
             _managerRepository.GetByIdAsync(1).Returns(manager);
             var result = await _extraHourService.GetExtraHourWithApproverDetailsAsync(10);
+            Assert.NotNull(result);
             Assert.Equal(manager, result.ApprovedByManager);
         }
     }

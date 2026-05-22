@@ -16,14 +16,14 @@ namespace Synaptica.API.Repositories.Implementations
 
         public async Task<IEnumerable<Project>> GetAllAsync()
         {
-            return await _context.Projects
+            return await _context.Projects.AsNoTracking()
                 .OrderByDescending(p => p.CreatedAt)
                 .ToListAsync();
         }
 
         public async Task<Project?> GetByIdAsync(long id)
         {
-            return await _context.Projects.FindAsync(id);
+            return await _context.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
         }
 
         public async Task<Project> CreateAsync(Project project)
@@ -55,7 +55,7 @@ namespace Synaptica.API.Repositories.Implementations
 
         public async Task<IEnumerable<Project>> GetByStatusAsync(string status)
         {
-            return await _context.Projects
+            return await _context.Projects.AsNoTracking()
                 .Where(p => p.Status == status)
                 .OrderByDescending(p => p.CreatedAt)
                 .ToListAsync();
@@ -63,7 +63,7 @@ namespace Synaptica.API.Repositories.Implementations
 
         public async Task<IEnumerable<Project>> GetProjectsWithAssignmentsAsync()
         {
-            return await _context.Projects
+            return await _context.Projects.AsNoTracking()
                 .Include(p => p.Assignments!)
                     .ThenInclude(a => a.Employee)
                 .Include(p => p.Activities)
@@ -73,7 +73,7 @@ namespace Synaptica.API.Repositories.Implementations
 
         public async Task<Project?> GetProjectWithDetailsAsync(long id)
         {
-            return await _context.Projects
+            return await _context.Projects.AsNoTracking()
                 .Include(p => p.Assignments!)
                     .ThenInclude(a => a.Employee)
                 .Include(p => p.Activities!)

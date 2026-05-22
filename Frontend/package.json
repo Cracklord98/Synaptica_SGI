@@ -18,14 +18,16 @@
     "axios": "^1.7.4",
     "date-holidays": "^3.23.12",
     "dayjs": "^1.11.19",
-    "exceljs": "^4.4.0",
+    "exceljs": "^3.4.0",
+    "gsap": "^3.15.0",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^0.487.0",
     "prop-types": "^15.8.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "react-organizational-chart": "^2.2.1",
     "react-router-dom": "^6.26.0",
-    "recharts": "^2.15.1"
+    "recharts": "^2.15.4"
   },
   "devDependencies": {
     "@babel/preset-env": "^7.26.9",

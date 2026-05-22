@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Input,
   Table,
@@ -8,6 +8,7 @@ import {
   Select,
   Space,
   Tabs,
+  Tooltip,
 } from "antd";
 import {
   DownloadOutlined,
@@ -29,6 +30,10 @@ import { columns } from "@utils/tableColumns.jsx";
 import { generateXLSReport } from "@utils/generateXLSReport.js";
 // import PowerBIDashboard from "./PowerBIDashboard";
 import ExtraHoursDashboard from "../../extraHours/ExtraHoursDashboard/ExtraHoursDashboard";
+import { useConfig } from "../../../../hooks/useConfig";
+import { calculateHoursAndAmount } from "@utils/calculations";
+import { AlertTriangle } from "lucide-react";
+import dayjs from "dayjs";
 import "./ReportInfo.scss";
 
 const { RangePicker } = DatePicker;
@@ -37,6 +42,7 @@ const { Option } = Select;
 const { TabPane } = Tabs;
 
 export const ReportInfo = () => {
+  const { isReforma2026 } = useConfig();
   const [employeeData, setEmployeeData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -51,6 +57,106 @@ export const ReportInfo = () => {
   // const [currentUserId, setCurrentUserId] = useState(null);
   const [activeTab, setActiveTab] = useState("1");
   const navigate = useNavigate();
+
+  const displayData = useMemo(() => {
+    return filteredData.map((item) => {
+      const recalc = calculateHoursAndAmount(item, isReforma2026);
+      return {
+        ...item,
+        diurnal: recalc.diurnal,
+        nocturnal: recalc.nocturnal,
+        diurnalHoliday: recalc.diurnalHoliday,
+        nocturnalHoliday: recalc.nocturnalHoliday,
+        extrasHours: recalc.extraHours,
+        totalAmount: recalc.totalAmount,
+        diurnalAmount: recalc.diurnalAmount,
+        nocturnalAmount: recalc.nocturnalAmount,
+        diurnalHolidayAmount: recalc.diurnalHolidayAmount,
+        nocturnalHolidayAmount: recalc.nocturnalHolidayAmount,
+      };
+    });
+  }, [filteredData, isReforma2026]);
+
+  const columnsWithCompliance = useMemo(() => {
+    const result = [...columns];
+    const totalHoursIndex = result.findIndex((col) => col.key === "extrasHours");
+
+    const complianceCol = {
+      title: "Cumplimiento Legal",
+      key: "compliance",
+      width: 250,
+      align: "center",
+      render: (_, record) => {
+        const recordDate = dayjs(record.date);
+
+        // Calculate daily total for this employee on this date
+        const sameDayRecords = displayData.filter(
+          (item) =>
+            item.id === record.id &&
+            dayjs(item.date).isSame(recordDate, "day")
+        );
+        const dailyTotal = sameDayRecords.reduce(
+          (sum, item) => sum + (parseFloat(item.extrasHours) || 0),
+          0
+        );
+
+        // Calculate weekly total for this employee in the same week
+        const sameWeekRecords = displayData.filter(
+          (item) =>
+            item.id === record.id &&
+            dayjs(item.date).isSame(recordDate, "week")
+        );
+        const weeklyTotal = sameWeekRecords.reduce(
+          (sum, item) => sum + (parseFloat(item.extrasHours) || 0),
+          0
+        );
+
+        const dailyExceeded = dailyTotal > 2;
+        const weeklyExceeded = weeklyTotal > 12;
+
+        return (
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "6px",
+              alignItems: "center",
+            }}
+          >
+            {dailyExceeded && (
+              <Tooltip title={`La legislación laboral colombiana limita el trabajo suplementario a un máximo de 2 horas extras diarias. Este consultor acumuló ${dailyTotal.toFixed(1)}h hoy.`}>
+                <span className="compliance-badge daily-alert animated-heartbeat">
+                  <AlertTriangle size={12} style={{ marginRight: 4 }} />
+                  Excede límite diario (2h)
+                </span>
+              </Tooltip>
+            )}
+            {weeklyExceeded && (
+              <Tooltip title={`La legislación laboral colombiana limita el trabajo suplementario a un máximo de 12 horas extras semanales. Este consultor acumuló ${weeklyTotal.toFixed(1)}h esta semana.`}>
+                <span className="compliance-badge weekly-alert animated-heartbeat">
+                  <AlertTriangle size={12} style={{ marginRight: 4 }} />
+                  Excede límite semanal (12h)
+                </span>
+              </Tooltip>
+            )}
+            {!dailyExceeded && !weeklyExceeded && (
+              <span className="compliance-badge compliant">
+                Cumple norma
+              </span>
+            )}
+          </div>
+        );
+      },
+    };
+
+    if (totalHoursIndex !== -1) {
+      result.splice(totalHoursIndex + 1, 0, complianceCol);
+    } else {
+      result.push(complianceCol);
+    }
+
+    return result;
+  }, [displayData]);
 
   useEffect(() => {
     const userRole = localStorage.getItem("role");
@@ -400,8 +506,8 @@ export const ReportInfo = () => {
                 </Text>
               </Title>
               <Table
-                columns={columns}
-                dataSource={filteredData}
+                columns={columnsWithCompliance}
+                dataSource={displayData}
                 rowKey="registry"
                 pagination={{
                   pageSize: 10,
@@ -492,7 +598,7 @@ export const ReportInfo = () => {
           key="2"
         >
           {/* <PowerBIDashboard userId={currentUserId} /> */}
-          <ExtraHoursDashboard data={filteredData} />
+          <ExtraHoursDashboard data={displayData} />
         </TabPane>
       </Tabs>
     </div>

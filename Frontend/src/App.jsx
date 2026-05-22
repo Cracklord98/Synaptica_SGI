@@ -5,7 +5,6 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import { ROLE_GROUPS } from "./config/roles";
 import PropTypes from "prop-types";
 
-
 // Providers
 import { AuthProvider } from "./providers/AuthProvider";
 import { ConfigProvider } from "./providers/ConfigProvider";
@@ -25,110 +24,112 @@ const ProfilePage = lazy(() => import("./pages/profile/ProfilePage"));
 const HomePage = lazy(() => import("./pages/home/HomePage/HomePage"));
 
 // Extra Hours
-const ExtraHoursMenu = lazy(() =>
-  import("./components/features/extraHours/ExtraHoursMenu/ExtraHoursMenu")
+const ExtraHoursMenu = lazy(
+  () =>
+    import("./components/features/extraHours/ExtraHoursMenu/ExtraHoursMenu"),
 );
-const AddExtrahour = lazy(() =>
-  import("./pages/extraHours/AddExtrahourPage/AddExtrahourPage")
+const AddExtrahour = lazy(
+  () => import("./pages/extraHours/AddExtrahourPage/AddExtrahourPage"),
 );
-const UpdateDeleteApprovePage = lazy(() =>
-  import("./pages/extraHours/UpdateDeleteApprovePage/UpdateDeleteApprovePage")
+const UpdateDeleteApprovePage = lazy(
+  () =>
+    import("./pages/extraHours/UpdateDeleteApprovePage/UpdateDeleteApprovePage"),
 );
-const ReportsPage = lazy(() =>
-  import("./pages/extraHours/ReportsPage/ReportsPage")
+const ReportsPage = lazy(
+  () => import("./pages/extraHours/ReportsPage/ReportsPage"),
 );
 
 // Settings
-const SettingsPage = lazy(() =>
-  import("./pages/departments/Settings/SettingsPage")
+const SettingsPage = lazy(
+  () => import("./pages/departments/Settings/SettingsPage"),
 );
-const ExtraHoursSettingsPage = lazy(() =>
-  import("./pages/departments/Settings/ExtraHoursSettingsPage")
+const ExtraHoursSettingsPage = lazy(
+  () => import("./pages/departments/Settings/ExtraHoursSettingsPage"),
 );
-const EmployeeManagementPage = lazy(() =>
-  import("./pages/departments/Settings/EmployeeManagementPage")
+const EmployeeManagementPage = lazy(
+  () => import("./pages/departments/Settings/EmployeeManagementPage"),
 );
 
 // Compensation & Authorization
-const SolicitudCompensacionPage = lazy(() =>
-  import(
-    "./pages/compensation/SolicitudCompensacionPage/SolicitudCompensacionPage"
-  )
+const SolicitudCompensacionPage = lazy(
+  () =>
+    import("./pages/compensation/SolicitudCompensacionPage/SolicitudCompensacionPage"),
 );
-const CompensationHubPage = lazy(() =>
-  import(
-    "./pages/compensation/CompensationHubPage/CompensationHubPage"
-  )
+const CompensationHubPage = lazy(
+  () => import("./pages/compensation/CompensationHubPage/CompensationHubPage"),
 );
-const IngresoAutorizacionPage = lazy(() =>
-  import(
-    "./pages/authorization/IngresoAutorizacionPage/IngresoAutorizacionPage"
-  )
+const IngresoAutorizacionPage = lazy(
+  () =>
+    import("./pages/authorization/IngresoAutorizacionPage/IngresoAutorizacionPage"),
 );
-const GestionSolicitudesCompensacionPage = lazy(() =>
-  import(
-    "./pages/authorization/GestionSolicitudesCompensacionPage/GestionSolicitudesCompensacionPage"
-  )
+const GestionSolicitudesCompensacionPage = lazy(
+  () =>
+    import("./pages/authorization/GestionSolicitudesCompensacionPage/GestionSolicitudesCompensacionPage"),
 );
 
 // Activity & Projects
-const ActivityTrackingPage = lazy(() =>
-  import("./pages/activityTracking/ActivityTrackingPage/ActivityTrackingPage")
+const ActivityTrackingPage = lazy(
+  () =>
+    import("./pages/activityTracking/ActivityTrackingPage/ActivityTrackingPage"),
 );
-const ProjectManagementPage = lazy(() =>
-  import(
-    "./pages/projectManagement/ProjectManagementPage/ProjectManagementPage"
-  )
+const ProjectManagementPage = lazy(
+  () =>
+    import("./pages/projectManagement/ProjectManagementPage/ProjectManagementPage"),
 );
-const EstimationCalculatorPage = lazy(() =>
-  import(
-    "./pages/projectManagement/EstimationCalculatorPage/EstimationCalculatorPage"
-  )
+const EstimationCalculatorPage = lazy(
+  () =>
+    import("./pages/projectManagement/EstimationCalculatorPage/EstimationCalculatorPage"),
 );
 
 // Payroll
-const PayrollDashboard = lazy(() =>
-  import("./pages/departments/Payroll/PayrollDashboard")
+const PayrollDashboard = lazy(
+  () => import("./pages/departments/Payroll/PayrollDashboard"),
 );
-const VacationPage = lazy(() =>
-  import("./pages/departments/Payroll/VacationPage")
+const VacationPage = lazy(
+  () => import("./pages/departments/Payroll/VacationPage"),
 );
-const DisabilityPage = lazy(() =>
-  import("./pages/departments/Payroll/DisabilityPage")
+const DisabilityPage = lazy(
+  () => import("./pages/departments/Payroll/DisabilityPage"),
 );
-const PayrollCalendarPage = lazy(() =>
-  import("./pages/departments/Payroll/PayrollCalendarPage")
+const PayrollCalendarPage = lazy(
+  () => import("./pages/departments/Payroll/PayrollCalendarPage"),
 );
-const SeverancePage = lazy(() =>
-  import("./pages/departments/Payroll/SeverancePage")
+const SeverancePage = lazy(
+  () => import("./pages/departments/Payroll/SeverancePage"),
 );
-const PaidLeavePage = lazy(() =>
-  import("./pages/departments/Payroll/PaidLeavePage")
+const PaidLeavePage = lazy(
+  () => import("./pages/departments/Payroll/PaidLeavePage"),
 );
-const CertificationsPage = lazy(() =>
-  import("./pages/departments/Payroll/CertificationsPage")
+const CertificationsPage = lazy(
+  () => import("./pages/departments/Payroll/CertificationsPage"),
 );
-const SocialSecurityPage = lazy(() =>
-  import("./pages/departments/Payroll/SocialSecurityPage")
+const SocialSecurityPage = lazy(
+  () => import("./pages/departments/Payroll/SocialSecurityPage"),
 );
 
 // Departments
-const MarketingDashboard = lazy(() =>
-  import("./pages/departments/Marketing/MarketingDashboard")
+const MarketingDashboard = lazy(
+  () => import("./pages/departments/Marketing/MarketingDashboard"),
 );
-const HRDashboard = lazy(() =>
-  import("./pages/departments/HumanResources/HRDashboard")
+const HRDashboard = lazy(
+  () => import("./pages/departments/HumanResources/HRDashboard"),
 );
 
 // 404
-const NotFoundPage = lazy(() =>
-  import("./pages/NotFoundPage/NotFoundPage")
-);
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage/NotFoundPage"));
 
 // ─── Loading Fallback ─────────────────────────────────────────────────
 const PageLoader = () => (
   <div className="page-loader">
-    <div className="page-loader__spinner" />
+    <div className="page-loader__container">
+      <div className="page-loader__goggles">
+        <div className="page-loader__ring page-loader__ring--outer" />
+        <div className="page-loader__ring page-loader__ring--inner" />
+        <div className="page-loader__center" />
+      </div>
+      <div className="page-loader__text">SYNAPTICA</div>
+      <div className="page-loader__sub">Cargando sistema integral...</div>
+    </div>
   </div>
 );
 
@@ -151,7 +152,7 @@ Protected.propTypes = {
 
 function App() {
   return (
-    <Router>
+    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <ThemeProvider>
         <AuthProvider>
           <ConfigProvider>

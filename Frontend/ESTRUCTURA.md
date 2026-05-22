@@ -224,5 +224,5 @@ import { AuthProvider, ConfigProvider } from './providers';
 
 ---
 
-**Última actualización:** Enero 2026
-**Reorganización completada por:** GitHub Copilot
+**Última actualización:** Marzo 2026
+**Documentación mantenida por:** Antigravity AI

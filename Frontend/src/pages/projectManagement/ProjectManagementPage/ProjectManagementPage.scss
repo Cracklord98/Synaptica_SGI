@@ -301,3 +301,491 @@ $synaptica-secondary: #001529;
     }
   }
 }
+
+// Modals styled at global scope (outside of page scope)
+.project-management-modal {
+  .ant-modal-content {
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.85) !important;
+    padding: 28px 36px !important;
+    overflow: hidden;
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, $synaptica-gold, $synaptica-copper);
+    }
+  }
+
+  .ant-modal-header {
+    background: transparent !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+
+    .ant-modal-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: $synaptica-secondary;
+      font-family: 'Inter', sans-serif;
+    }
+  }
+
+  .ant-modal-close {
+    top: 20px;
+    right: 24px;
+    color: rgba(0, 0, 0, 0.45);
+    transition: all 0.2s;
+
+    &:hover {
+      color: $synaptica-gold;
+      transform: rotate(90deg);
+    }
+  }
+
+  // Modernized form controls inside light mode modals
+  .ant-form-item-label > label {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .ant-input, .ant-input-number, .ant-select-selector, .ant-picker, .ant-input-affix-wrapper {
+    border-radius: 8px !important;
+    border-color: rgba(0, 0, 0, 0.15) !important;
+    transition: all 0.2s ease !important;
+
+    &:hover {
+      border-color: $synaptica-gold !important;
+    }
+
+    &:focus, &-focused {
+      border-color: $synaptica-gold !important;
+      box-shadow: 0 0 0 2px rgba($synaptica-gold, 0.15) !important;
+    }
+  }
+
+  // Project Details inside modal in light mode
+  .project-details {
+    .details-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+
+      h2 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+        color: $synaptica-secondary;
+      }
+
+      .ant-btn {
+        border-radius: 8px;
+        height: 36px;
+        font-weight: 600;
+        border-color: rgba(0, 0, 0, 0.15);
+        color: var(--text-primary);
+
+        &:hover {
+          border-color: $synaptica-gold;
+          color: $synaptica-gold;
+        }
+      }
+    }
+
+    .client-name {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      display: block;
+
+      strong {
+        color: var(--text-primary);
+      }
+    }
+
+    .description {
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.02);
+      border-radius: 8px;
+      color: var(--text-primary);
+      line-height: 1.6;
+      margin-bottom: 24px;
+      border-left: 4px solid $synaptica-gold;
+      font-size: 14px;
+    }
+
+    .project-stats {
+      background: rgba(255, 255, 255, 0.6);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+
+      .ant-statistic {
+        width: 100%;
+
+        .ant-statistic-title {
+          font-size: 12px;
+          color: var(--text-secondary);
+          margin-bottom: 4px;
+        }
+
+        .ant-statistic-content {
+          font-size: 24px;
+          font-weight: 700;
+          color: var(--text-primary);
+        }
+      }
+    }
+
+    .ant-descriptions {
+      margin-bottom: 24px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+
+      .ant-descriptions-item-label {
+        background-color: rgba(0, 0, 0, 0.01);
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .ant-descriptions-item-content {
+        color: var(--text-primary);
+      }
+    }
+
+    .team-section {
+      margin-top: 24px;
+
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+
+        h3 {
+          margin: 0;
+          font-size: 16px;
+          font-weight: 700;
+          color: $synaptica-secondary;
+        }
+      }
+
+      .ant-list-item {
+        padding: 12px 16px;
+        border-radius: 10px;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        margin-bottom: 8px;
+        background: rgba(255, 255, 255, 0.4);
+        transition: all 0.2s ease;
+
+        &:hover {
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+          border-color: rgba($synaptica-gold, 0.3);
+          transform: translateY(-1px);
+        }
+
+        .ant-list-item-meta-title {
+          font-weight: 600;
+          color: var(--text-primary);
+        }
+
+        .ant-list-item-meta-description {
+          font-size: 11px;
+          color: var(--text-secondary);
+        }
+
+        .ant-tag {
+          background-color: rgba($synaptica-gold, 0.1);
+          color: $synaptica-copper;
+          border: none;
+          font-weight: 600;
+        }
+      }
+    }
+
+    .estimations-section {
+      margin-top: 24px;
+
+      h3 {
+        font-size: 16px;
+        font-weight: 700;
+        color: $synaptica-secondary;
+        margin-bottom: 12px;
+      }
+
+      .ant-table {
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 8px;
+        overflow: hidden;
+
+        .ant-table-cell {
+          padding: 8px 12px;
+        }
+      }
+    }
+  }
+}
+
+// Dark mode overrides for modal and nested details
+[data-theme='dark'] {
+  .project-management-modal {
+    .ant-modal-content {
+      background: rgba(30, 30, 46, 0.85) !important; // Premium dark glassmorphism
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      color: rgba(255, 255, 255, 0.85) !important;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+
+      &::before {
+        background: linear-gradient(90deg, #f1a323, #ffc058); // Lighter gold accent top bar
+      }
+    }
+
+    .ant-modal-header {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      
+      .ant-modal-title {
+        color: #ffffff !important;
+      }
+    }
+
+    .ant-modal-close {
+      color: rgba(255, 255, 255, 0.45) !important;
+      &:hover {
+        color: #f1a323 !important;
+      }
+    }
+    
+    // Form fields in dark mode modal
+    .ant-form-item-label > label {
+      color: rgba(255, 255, 255, 0.85) !important;
+    }
+    
+    .ant-input, .ant-input-number, .ant-input-number-input, .ant-select-selector, .ant-picker, .ant-input-affix-wrapper {
+      background-color: rgba(20, 20, 30, 0.6) !important;
+      border: 1px solid rgba(255, 255, 255, 0.15) !important;
+      color: #ffffff !important;
+      border-radius: 8px !important;
+      
+      &::placeholder {
+        color: rgba(255, 255, 255, 0.25) !important;
+      }
+
+      &:hover {
+        border-color: #f1a323 !important;
+      }
+
+      &:focus, &-focused {
+        border-color: #f1a323 !important;
+        box-shadow: 0 0 0 2px rgba(241, 163, 35, 0.25) !important;
+        background-color: rgba(20, 20, 30, 0.8) !important;
+      }
+    }
+
+    .ant-input-number-handler-wrap {
+      background-color: rgba(30, 30, 46, 0.8) !important;
+      border-left: 1px solid rgba(255, 255, 255, 0.15) !important;
+    }
+    
+    .ant-input-number-handler {
+      border-color: rgba(255, 255, 255, 0.1) !important;
+      .anticon {
+        color: rgba(255, 255, 255, 0.45) !important;
+      }
+      &:hover {
+        .anticon {
+          color: #f1a323 !important;
+        }
+      }
+    }
+
+    .ant-select-arrow, .ant-picker-suffix, .ant-picker-clear {
+      color: rgba(255, 255, 255, 0.45) !important;
+    }
+
+    .ant-select-dropdown {
+      background-color: #1e1e2e !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      
+      .ant-select-item {
+        color: rgba(255, 255, 255, 0.85) !important;
+        border-radius: 4px;
+        margin: 2px 4px;
+        
+        &-option-selected {
+          background-color: rgba(241, 163, 35, 0.2) !important;
+          color: #f1a323 !important;
+          font-weight: 600;
+        }
+        &-option-active {
+          background-color: rgba(255, 255, 255, 0.08) !important;
+        }
+      }
+    }
+
+    // Modal buttons dark mode
+    .ant-btn {
+      background-color: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+
+      &:hover {
+        border-color: #f1a323;
+        color: #f1a323;
+      }
+
+      &-primary {
+        background: linear-gradient(135deg, #f1a323, #af6f2a) !important;
+        border: none !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(241, 163, 35, 0.2);
+
+        &:hover {
+          background: linear-gradient(135deg, #ffb547, #c68337) !important;
+          transform: translateY(-1px);
+          box-shadow: 0 6px 16px rgba(241, 163, 35, 0.35);
+        }
+      }
+    }
+  }
+
+  // Project details inside modal in dark mode
+  .project-details {
+    .details-header {
+      border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+      
+      h2 {
+        color: #ffffff !important;
+        background: linear-gradient(90deg, #ffffff, #f1a323);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+      }
+      
+      .ant-btn {
+        background-color: rgba(255, 255, 255, 0.05) !important;
+        border-color: rgba(255, 255, 255, 0.15) !important;
+        color: #ffffff !important;
+
+        &:hover {
+          border-color: #f1a323 !important;
+          color: #f1a323 !important;
+        }
+      }
+    }
+
+    .client-name {
+      color: rgba(255, 255, 255, 0.45) !important;
+      
+      strong {
+        color: #ffffff !important;
+      }
+    }
+
+    .description {
+      background-color: rgba(20, 20, 30, 0.5) !important;
+      border-left: 4px solid #f1a323 !important;
+      color: rgba(255, 255, 255, 0.85) !important;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .project-stats {
+      background-color: rgba(255, 255, 255, 0.02) !important;
+      border: 1px solid rgba(255, 255, 255, 0.06) !important;
+      border-radius: 12px;
+
+      .ant-statistic-title {
+        color: rgba(255, 255, 255, 0.45) !important;
+      }
+
+      .ant-statistic-content-value {
+        color: #ffffff !important;
+      }
+    }
+
+    .ant-descriptions {
+      background-color: transparent !important;
+      border: 1px solid rgba(255, 255, 255, 0.06) !important;
+      
+      .ant-descriptions-item-label {
+        background-color: rgba(255, 255, 255, 0.02) !important;
+        color: rgba(255, 255, 255, 0.45) !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+      }
+      .ant-descriptions-item-content {
+        color: #ffffff !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+      }
+    }
+
+    .team-section {
+      .section-header h3 {
+        color: #ffffff !important;
+      }
+
+      .ant-list-item {
+        border-color: rgba(255, 255, 255, 0.06) !important;
+        background-color: rgba(255, 255, 255, 0.01) !important;
+        color: rgba(255, 255, 255, 0.85) !important;
+        
+        &:hover {
+          border-color: rgba(241, 163, 35, 0.4) !important;
+          background-color: rgba(255, 255, 255, 0.03) !important;
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+        }
+
+        .ant-list-item-meta-title {
+          color: #ffffff !important;
+          font-weight: 600;
+        }
+
+        .ant-list-item-meta-description {
+          color: rgba(255, 255, 255, 0.45) !important;
+        }
+
+        .ant-tag {
+          background-color: rgba(241, 163, 35, 0.15) !important;
+          color: #f1a323 !important;
+        }
+      }
+    }
+
+    .estimations-section {
+      h3 {
+        color: #ffffff !important;
+      }
+
+      .ant-table {
+        background-color: transparent !important;
+        border: 1px solid rgba(255, 255, 255, 0.06) !important;
+        border-radius: 8px;
+        overflow: hidden;
+        color: #ffffff !important;
+        
+        .ant-table-cell {
+          background-color: rgba(255, 255, 255, 0.01) !important;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+          color: #ffffff !important;
+        }
+      }
+    }
+  }
+}

@@ -24,23 +24,6 @@ namespace Synaptica.API.Model
         [MaxLength(100)]
         public string? Position { get; set; }
 
-        [MaxLength(50)]
-        public string Stage { get; set; } = "Postulación"; // Postulación, Entrevista RRHH, Prueba técnica, Entrevista técnica, Oferta, Contratado, Rechazado
-
-        public double Rating { get; set; } = 0;
-
-        [MaxLength(100)]
-        public string? Source { get; set; } // LinkedIn, Referido, etc.
-
-        public DateTime AppliedAt { get; set; } = DateTime.UtcNow;
-
-        [MaxLength(1000)]
-        public string? Notes { get; set; }
-
-        [Column("vacancy_id")]
-        public long? VacancyId { get; set; }
-
-        [ForeignKey("VacancyId")]
-        public Vacancy? Vacancy { get; set; }
+        // La información del proceso (Stage, Scores, etc) ahora vive en JobApplication
     }
 }

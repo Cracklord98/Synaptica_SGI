@@ -83,15 +83,22 @@ $synaptica-dark: #1a1b2e;
     }
 
     .week-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 12px;
+      width: 100%;
+
       .day-column {
         background: var(--bg-tertiary);
         border-radius: 8px;
         padding: 12px;
         min-height: 400px;
+        transition: all 0.3s ease;
 
         &.today {
           background: var(--bg-accent-subtle);
-          border: 1px solid var(--synaptica-gold);
+          border: 1px solid $synaptica-gold;
+          box-shadow: 0 0 10px rgba($synaptica-gold, 0.1);
         }
 
         .day-header {
@@ -113,19 +120,23 @@ $synaptica-dark: #1a1b2e;
         }
 
         .day-activities {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+
           .activity-card {
             background: var(--card-bg);
             border-radius: 6px;
             padding: 8px;
-            margin-bottom: 8px;
             cursor: pointer;
-            border-left: 3px solid var(--synaptica-gold);
-            transition: all 0.2s;
+            border-left: 3px solid $synaptica-gold;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
             box-shadow: var(--shadow-sm);
 
             &:hover {
               box-shadow: var(--shadow-md);
-              transform: translateY(-1px);
+              transform: translateY(-2px);
+              border-left-width: 5px;
             }
 
             &.pending {
@@ -133,12 +144,12 @@ $synaptica-dark: #1a1b2e;
             }
 
             &.in_progress {
-              border-left-color: var(--synaptica-gold);
+              border-left-color: $synaptica-gold;
             }
 
             &.completed {
               border-left-color: #52c41a;
-              opacity: 0.8;
+              opacity: 0.85;
             }
 
             &.blocked {
@@ -250,14 +261,324 @@ $synaptica-dark: #1a1b2e;
   }
 }
 
-// Responsive adjustments
+// Dark Mode Overrides (Glassmorphism & High Contrast)
+[data-theme='dark'] {
+  .activity-tracking-page {
+    background: #0f101d;
+
+    .ant-card, .main-card {
+      background: rgba(30, 30, 46, 0.65) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    .statistics-section {
+      .ant-card {
+        background: rgba(30, 30, 46, 0.45) !important;
+        border: 1px solid rgba(255, 255, 255, 0.06) !important;
+        
+        .ant-statistic-title {
+          color: rgba(255, 255, 255, 0.6) !important;
+        }
+        .ant-statistic-content {
+          color: #ffffff !important;
+        }
+      }
+    }
+
+    .weekly-view {
+      .week-days {
+        .day-column {
+          background: rgba(20, 20, 35, 0.6) !important;
+          border: 1px solid rgba(255, 255, 255, 0.04);
+
+          &.today {
+            background: rgba($synaptica-gold, 0.08) !important;
+            border: 1px solid $synaptica-gold !important;
+            box-shadow: 0 0 15px rgba($synaptica-gold, 0.15);
+          }
+
+          .day-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            strong {
+              color: #ffffff !important;
+            }
+            span {
+              color: rgba(255, 255, 255, 0.5) !important;
+            }
+          }
+        }
+      }
+    }
+
+    .ant-picker-calendar {
+      background: transparent !important;
+      border: none !important;
+
+      .ant-picker-calendar-header {
+        background: transparent !important;
+        padding: 12px 0 !important;
+        
+        .ant-select-selector {
+          background: rgba(255, 255, 255, 0.05) !important;
+          border-color: rgba(255, 255, 255, 0.15) !important;
+          color: #ffffff !important;
+        }
+      }
+
+      .ant-picker-cell {
+        color: rgba(255, 255, 255, 0.6) !important;
+
+        &:hover .ant-picker-cell-inner {
+          background: rgba(255, 255, 255, 0.04) !important;
+        }
+
+        &.ant-picker-cell-in-view {
+          color: #ffffff !important;
+          
+          .ant-picker-calendar-date {
+            border-top-color: rgba(255, 255, 255, 0.08) !important;
+          }
+        }
+
+        &.ant-picker-cell-selected .ant-picker-cell-inner {
+          background: rgba($synaptica-gold, 0.15) !important;
+          border: 1px solid $synaptica-gold !important;
+          
+          .ant-picker-calendar-date-value {
+            color: $synaptica-gold !important;
+            font-weight: bold;
+          }
+        }
+
+        &.ant-picker-cell-today .ant-picker-calendar-date-value {
+          border: 1px solid $synaptica-gold;
+          border-radius: 4px;
+          color: $synaptica-gold;
+          padding: 0 4px;
+        }
+
+        .ant-picker-calendar-date {
+          background: rgba(255, 255, 255, 0.01) !important;
+          margin: 2px !important;
+          border-radius: 4px;
+          border-top: 2px solid rgba(255, 255, 255, 0.04) !important;
+          min-height: 90px;
+          
+          &:hover {
+            background: rgba(255, 255, 255, 0.03) !important;
+          }
+        }
+
+        .calendar-activities {
+          li {
+            color: rgba(255, 255, 255, 0.8) !important;
+            
+            .ant-badge-status-text {
+              color: rgba(255, 255, 255, 0.7) !important;
+            }
+          }
+        }
+      }
+    }
+
+    .ant-tabs-nav {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      
+      .ant-tabs-tab {
+        color: rgba(255, 255, 255, 0.6) !important;
+        
+        &:hover {
+          color: $synaptica-gold !important;
+        }
+
+        &.ant-tabs-tab-active .ant-tabs-tab-btn {
+          color: $synaptica-gold !important;
+          font-weight: 600;
+        }
+      }
+
+      .ant-tabs-ink-bar {
+        background: $synaptica-gold !important;
+      }
+    }
+  }
+
+  // Modals styled for Dark Mode with premium glassmorphism
+  .ant-modal-wrap {
+    backdrop-filter: blur(12px) !important;
+  }
+
+  .project-management-modal,
+  .ant-modal {
+    .ant-modal-content {
+      background: rgba(26, 27, 46, 0.9) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      backdrop-filter: blur(20px) !important;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5) !important;
+      color: #ffffff !important;
+
+      .ant-modal-header {
+        background: transparent !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+
+        .ant-modal-title {
+          color: #ffffff !important;
+          font-size: 18px;
+        }
+      }
+
+      .ant-modal-close-icon {
+        color: rgba(255, 255, 255, 0.45) !important;
+        &:hover {
+          color: #ffffff !important;
+        }
+      }
+
+      .ant-form-item-label > label {
+        color: rgba(255, 255, 255, 0.85) !important;
+      }
+
+      .ant-input,
+      .ant-input-number,
+      .ant-input-number-input,
+      .ant-input-affix-wrapper,
+      .ant-select-selector,
+      .ant-picker {
+        background: rgba(255, 255, 255, 0.05) !important;
+        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        color: #ffffff !important;
+        border-radius: 6px !important;
+
+        &::placeholder,
+        .ant-select-selection-placeholder {
+          color: rgba(255, 255, 255, 0.3) !important;
+        }
+
+        &:focus,
+        &:hover,
+        &-focused {
+          border-color: $synaptica-gold !important;
+          box-shadow: 0 0 8px rgba($synaptica-gold, 0.2) !important;
+        }
+      }
+
+      .ant-select-arrow,
+      .ant-picker-suffix {
+        color: rgba(255, 255, 255, 0.45) !important;
+      }
+
+      .ant-input-number-handler-wrap {
+        background: rgba(255, 255, 255, 0.05) !important;
+        border-left: 1px solid rgba(255, 255, 255, 0.15) !important;
+        
+        .ant-input-number-handler {
+          border-color: rgba(255, 255, 255, 0.1) !important;
+          color: rgba(255, 255, 255, 0.6) !important;
+          &:hover {
+            color: $synaptica-gold !important;
+          }
+        }
+      }
+
+      .ant-switch {
+        background: rgba(255, 255, 255, 0.15);
+        &.ant-switch-checked {
+          background: $synaptica-gold !important;
+        }
+      }
+
+      .ant-select-dropdown,
+      .ant-picker-dropdown {
+        background: #1a1b2e !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+        z-index: 1300 !important;
+
+        .ant-select-item {
+          color: rgba(255, 255, 255, 0.8) !important;
+
+          &-option-hover,
+          &-option-active {
+            background: rgba(255, 255, 255, 0.05) !important;
+          }
+
+          &-option-selected {
+            background: rgba($synaptica-gold, 0.2) !important;
+            color: $synaptica-gold !important;
+            font-weight: 600;
+          }
+        }
+
+        .ant-picker-panel-container {
+          background: #1a1b2e !important;
+          color: #ffffff !important;
+          border: none !important;
+
+          .ant-picker-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: #ffffff !important;
+            
+            button {
+              color: rgba(255, 255, 255, 0.45) !important;
+              &:hover {
+                color: #ffffff !important;
+              }
+            }
+          }
+
+          .ant-picker-content th {
+            color: rgba(255, 255, 255, 0.6) !important;
+          }
+
+          .ant-picker-cell {
+            color: rgba(255, 255, 255, 0.4) !important;
+
+            &.ant-picker-cell-in-view {
+              color: #ffffff !important;
+            }
+
+            &:hover .ant-picker-cell-inner {
+              background: rgba(255, 255, 255, 0.05) !important;
+            }
+
+            &.ant-picker-cell-selected .ant-picker-cell-inner {
+              background: $synaptica-gold !important;
+              color: $synaptica-dark !important;
+              font-weight: 600;
+            }
+
+            &.ant-picker-cell-today .ant-picker-cell-inner::before {
+              border-color: $synaptica-gold !important;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Responsive adjustments using CSS Grid
 @media (max-width: 1200px) {
   .activity-tracking-page {
     .weekly-view {
       .week-days {
+        grid-template-columns: repeat(4, 1fr);
+        
         .day-column {
           min-height: 300px;
         }
+      }
+    }
+  }
+}
+
+@media (max-width: 992px) {
+  .activity-tracking-page {
+    .weekly-view {
+      .week-days {
+        grid-template-columns: repeat(3, 1fr);
       }
     }
   }
@@ -270,6 +591,7 @@ $synaptica-dark: #1a1b2e;
     .page-header {
       flex-direction: column;
       gap: 12px;
+      align-items: flex-start;
 
       h1 {
         font-size: 20px;
@@ -277,10 +599,18 @@ $synaptica-dark: #1a1b2e;
     }
 
     .weekly-view {
-      overflow-x: auto;
-
       .week-days {
-        min-width: 700px;
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .activity-tracking-page {
+    .weekly-view {
+      .week-days {
+        grid-template-columns: 1fr;
       }
     }
   }

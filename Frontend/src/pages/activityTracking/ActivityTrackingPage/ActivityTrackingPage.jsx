@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useContext } from "react";
 import {
   Card,
   Table,
@@ -50,6 +50,7 @@ import isoWeek from "dayjs/plugin/isoWeek";
 import "dayjs/locale/es";
 
 import { useAuth } from "../../../hooks/useAuth";
+import { ThemeContext } from "../../../context/ThemeContext";
 import ActivityService, {
   ACTIVITY_TYPES,
   ACTIVITY_STATUSES,
@@ -75,6 +76,7 @@ const COLORS = [
 ];
 
 const ActivityTrackingPage = () => {
+  const { theme, isDark } = useContext(ThemeContext) || { theme: "light", isDark: false };
   const [activities, setActivities] = useState([]);
   const [projects, setProjects] = useState([]);
   const [statistics, setStatistics] = useState(null);
@@ -319,6 +321,7 @@ const ActivityTrackingPage = () => {
             value={record.status}
             onChange={(value) => handleStatusChange(record.id, value)}
             style={{ width: 100 }}
+            getPopupContainer={trigger => trigger.parentNode}
             options={ACTIVITY_STATUSES.map((s) => ({
               value: s.value,
               label: s.label,
@@ -365,7 +368,7 @@ const ActivityTrackingPage = () => {
           </Button>
         </div>
 
-        <Row gutter={8} className="week-days">
+        <div className="week-days">
           {weekDays.map((day, index) => {
             const currentDay = weekStart.add(index, "day");
             const dayActivities = activities.filter((a) =>
@@ -374,8 +377,7 @@ const ActivityTrackingPage = () => {
             const isToday = currentDay.isSame(dayjs(), "day");
 
             return (
-              <Col
-                span={3}
+              <div
                 key={day}
                 className={`day-column ${isToday ? "today" : ""}`}
               >
@@ -408,6 +410,9 @@ const ActivityTrackingPage = () => {
                     size="small"
                     icon={<PlusOutlined />}
                     onClick={() => {
+                      setEditingActivity(null);
+                      setProjectApplies(false);
+                      form.resetFields();
                       form.setFieldsValue({ scheduledDate: currentDay });
                       setModalVisible(true);
                     }}
@@ -416,10 +421,10 @@ const ActivityTrackingPage = () => {
                     Agregar
                   </Button>
                 </div>
-              </Col>
+              </div>
             );
           })}
-        </Row>
+        </div>
       </div>
     );
   };
@@ -484,7 +489,7 @@ const ActivityTrackingPage = () => {
 
     return (
       <Row gutter={[16, 16]} className="statistics-section">
-        <Col span={6}>
+        <Col xs={24} sm={12} lg={6}>
           <Card>
             <Statistic
               title="Total Actividades"
@@ -493,7 +498,7 @@ const ActivityTrackingPage = () => {
             />
           </Card>
         </Col>
-        <Col span={6}>
+        <Col xs={24} sm={12} lg={6}>
           <Card>
             <Statistic
               title="Horas Totales"
@@ -503,7 +508,7 @@ const ActivityTrackingPage = () => {
             />
           </Card>
         </Col>
-        <Col span={6}>
+        <Col xs={24} sm={12} lg={6}>
           <Card>
             <Statistic
               title="Completadas"
@@ -512,7 +517,7 @@ const ActivityTrackingPage = () => {
             />
           </Card>
         </Col>
-        <Col span={6}>
+        <Col xs={24} sm={12} lg={6}>
           <Card>
             <Statistic
               title="Pendientes"
@@ -528,18 +533,20 @@ const ActivityTrackingPage = () => {
           </Card>
         </Col>
 
-        <Col span={12}>
-          <Card title="Horas por Tipo de Actividad">
-            <ResponsiveContainer width="100%" height={300}>
+        <Col xs={24} lg={12}>
+          <Card title={<span style={{ color: 'var(--text-primary)' }}>Horas por Tipo de Actividad</span>}>
+            <ResponsiveContainer key={activeTab} width="100%" height={300}>
               <PieChart>
                 <Pie
                   data={byTypeData}
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ name, percent }) =>
-                    `${name} ${(percent * 100).toFixed(0)}%`
-                  }
+                  label={({ name, percent }) => {
+                    if (!name) return "";
+                    const displayPercent = percent && !isNaN(percent) ? (percent * 100).toFixed(0) : "0";
+                    return `${name} ${displayPercent}%`;
+                  }}
                   outerRadius={100}
                   fill="#8884d8"
                   dataKey="value"
@@ -548,21 +555,44 @@ const ActivityTrackingPage = () => {
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
-                <RechartsTooltip />
+                <RechartsTooltip
+                  contentStyle={{
+                    backgroundColor: isDark ? "#1f1f1f" : "#ffffff",
+                    borderColor: isDark ? "#303030" : "#cccccc",
+                    borderRadius: "8px",
+                    color: isDark ? "#ffffff" : "#000000"
+                  }}
+                  itemStyle={{ color: isDark ? "#ffffff" : "#000000" }}
+                />
               </PieChart>
             </ResponsiveContainer>
           </Card>
         </Col>
 
-        <Col span={12}>
-          <Card title="Actividades por Estado">
-            <ResponsiveContainer width="100%" height={300}>
+        <Col xs={24} lg={12}>
+          <Card title={<span style={{ color: 'var(--text-primary)' }}>Actividades por Estado</span>}>
+            <ResponsiveContainer key={activeTab} width="100%" height={300}>
               <BarChart data={byStatusData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis />
-                <RechartsTooltip />
-                <Bar dataKey="value" fill="#1890ff" />
+                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.08)"} />
+                <XAxis dataKey="name" stroke={isDark ? "rgba(255, 255, 255, 0.45)" : "#555555"} />
+                <YAxis stroke={isDark ? "rgba(255, 255, 255, 0.45)" : "#555555"} />
+                <RechartsTooltip
+                  contentStyle={{
+                    backgroundColor: isDark ? "#1f1f1f" : "#ffffff",
+                    borderColor: isDark ? "#303030" : "#cccccc",
+                    borderRadius: "8px",
+                    color: isDark ? "#ffffff" : "#000000"
+                  }}
+                  itemStyle={{ color: isDark ? "#ffffff" : "#000000" }}
+                />
+                <Bar dataKey="value" fill="#1890ff">
+                  {byStatusData.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={COLORS[index % COLORS.length]}
+                    />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </Card>
@@ -582,6 +612,7 @@ const ActivityTrackingPage = () => {
           icon={<PlusOutlined />}
           onClick={() => {
             setEditingActivity(null);
+            setProjectApplies(false);
             form.resetFields();
             setModalVisible(true);
           }}
@@ -613,7 +644,6 @@ const ActivityTrackingPage = () => {
         </Tabs>
       </Card>
 
-      {/* Activity Modal */}
       <Modal
         title={editingActivity ? "Editar Actividad" : "Nueva Actividad"}
         open={modalVisible}
@@ -624,6 +654,8 @@ const ActivityTrackingPage = () => {
         }}
         footer={null}
         width={700}
+        zIndex={1200}
+        className="project-management-modal"
       >
         <Form
           form={form}
@@ -653,7 +685,7 @@ const ActivityTrackingPage = () => {
                 label="Tipo"
                 rules={[{ required: true }]}
               >
-                <Select options={ACTIVITY_TYPES} />
+                <Select getPopupContainer={trigger => trigger.parentNode} options={ACTIVITY_TYPES} />
               </Form.Item>
             </Col>
           </Row>
@@ -687,6 +719,7 @@ const ActivityTrackingPage = () => {
                 >
                   <Select
                     allowClear
+                    getPopupContainer={trigger => trigger.parentNode}
                     placeholder="Seleccione un proyecto"
                     options={projects.map((p) => ({
                       value: p.id,
@@ -699,13 +732,14 @@ const ActivityTrackingPage = () => {
           </Row>
 
           <Row gutter={16}>
-            <Col span={6}>
+            <Col span={12}>
               <Form.Item
                 name="status"
                 label="Estado"
                 rules={[{ required: true }]}
               >
                 <Select
+                  getPopupContainer={trigger => trigger.parentNode}
                   options={ACTIVITY_STATUSES.map((s) => ({
                     value: s.value,
                     label: s.label,
@@ -713,13 +747,14 @@ const ActivityTrackingPage = () => {
                 />
               </Form.Item>
             </Col>
-            <Col span={6}>
+            <Col span={12}>
               <Form.Item
                 name="priority"
                 label="Prioridad"
                 rules={[{ required: true }]}
               >
                 <Select
+                  getPopupContainer={trigger => trigger.parentNode}
                   options={ACTIVITY_PRIORITIES.map((p) => ({
                     value: p.value,
                     label: p.label,
@@ -730,20 +765,21 @@ const ActivityTrackingPage = () => {
           </Row>
 
           <Row gutter={16}>
-            <Col span={8}>
+            <Col span={12}>
               <Form.Item
                 name="scheduledDate"
                 label="Fecha Programada"
                 rules={[{ required: true }]}
               >
-                <DatePicker style={{ width: "100%" }} format="DD/MM/YYYY" />
+                <DatePicker style={{ width: "100%" }} format="DD/MM/YYYY" getPopupContainer={trigger => trigger.parentNode} />
               </Form.Item>
             </Col>
-            <Col span={8}>
+            <Col span={12}>
               <Form.Item name="dueDate" label="Fecha de Vencimiento">
-                <DatePicker style={{ width: "100%" }} format="DD/MM/YYYY" />
+                <DatePicker style={{ width: "100%" }} format="DD/MM/YYYY" getPopupContainer={trigger => trigger.parentNode} />
               </Form.Item>
             </Col>
+          </Row>
             <Col span={4}>
               <Form.Item
                 name="estimatedHours"

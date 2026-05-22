@@ -17,7 +17,7 @@ namespace Synaptica.API.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.3")
+                .HasAnnotation("ProductVersion", "9.0.4")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -109,7 +109,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("ScheduledDate");
 
-                    b.ToTable("activities");
+                    b.ToTable("activities", (string)null);
 
                     b.HasData(
                         new
@@ -235,7 +235,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("audit_logs");
+                    b.ToTable("audit_logs", (string)null);
                 });
 
             modelBuilder.Entity("Synaptica.API.Model.Candidate", b =>
@@ -249,6 +249,9 @@ namespace Synaptica.API.Migrations
 
                     b.Property<DateTime>("AppliedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CulturalFitScore")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -264,6 +267,10 @@ namespace Synaptica.API.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<string>("Opportunities")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<string>("Phone")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
@@ -272,8 +279,14 @@ namespace Synaptica.API.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<int>("ProblemSolvingScore")
+                        .HasColumnType("integer");
+
                     b.Property<double>("Rating")
                         .HasColumnType("double precision");
+
+                    b.Property<int>("SoftSkillsScore")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Source")
                         .HasMaxLength(100)
@@ -284,6 +297,13 @@ namespace Synaptica.API.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<string>("Strengths")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("TechnicalScore")
+                        .HasColumnType("integer");
+
                     b.Property<long?>("VacancyId")
                         .HasColumnType("bigint")
                         .HasColumnName("vacancy_id");
@@ -292,33 +312,41 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("VacancyId");
 
-                    b.ToTable("candidates");
+                    b.ToTable("candidates", (string)null);
 
                     b.HasData(
                         new
                         {
                             Id = 1L,
                             AppliedAt = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CulturalFitScore = 0,
                             Email = "carlos.rod@example.com",
                             Name = "Carlos Rodríguez",
                             Phone = "3001234567",
                             Position = "Senior Full Stack Developer",
+                            ProblemSolvingScore = 0,
                             Rating = 4.5,
+                            SoftSkillsScore = 0,
                             Source = "LinkedIn",
                             Stage = "Entrevista técnica",
+                            TechnicalScore = 0,
                             VacancyId = 1L
                         },
                         new
                         {
                             Id = 2L,
                             AppliedAt = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CulturalFitScore = 0,
                             Email = "andrea.mtz@example.com",
                             Name = "Andrea Martínez",
                             Phone = "3109876543",
                             Position = "Senior Full Stack Developer",
+                            ProblemSolvingScore = 0,
                             Rating = 4.2000000000000002,
+                            SoftSkillsScore = 0,
                             Source = "Referido",
                             Stage = "Entrevista RRHH",
+                            TechnicalScore = 0,
                             VacancyId = 1L
                         });
                 });
@@ -362,7 +390,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("EmployeeId");
 
-                    b.ToTable("CompensationRequests");
+                    b.ToTable("CompensationRequests", (string)null);
 
                     b.HasData(
                         new
@@ -471,7 +499,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("Status");
 
-                    b.ToTable("disabilities");
+                    b.ToTable("disabilities", (string)null);
                 });
 
             modelBuilder.Entity("Synaptica.API.Model.Document", b =>
@@ -526,7 +554,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("UploadedBy");
 
-                    b.ToTable("documents");
+                    b.ToTable("documents", (string)null);
                 });
 
             modelBuilder.Entity("Synaptica.API.Model.Employee", b =>
@@ -534,6 +562,30 @@ namespace Synaptica.API.Migrations
                     b.Property<long>("id")
                         .HasColumnType("bigint")
                         .HasColumnName("id");
+
+                    b.Property<int>("EngagementScore")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("LeadershipScore")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Opportunities")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("RiskLevel")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("SoftSkillScore")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Strengths")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("TechnicalSkillScore")
+                        .HasColumnType("integer");
 
                     b.Property<string>("account_number")
                         .HasMaxLength(50)
@@ -578,12 +630,16 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("manager_id");
 
-                    b.ToTable("employees");
+                    b.ToTable("employees", (string)null);
 
                     b.HasData(
                         new
                         {
                             id = 123473L,
+                            EngagementScore = 0,
+                            LeadershipScore = 0,
+                            SoftSkillScore = 0,
+                            TechnicalSkillScore = 0,
                             manager_id = 1L,
                             name = "Diego López Ramírez",
                             position = "Desarrollador Full Stack",
@@ -592,6 +648,10 @@ namespace Synaptica.API.Migrations
                         new
                         {
                             id = 123541L,
+                            EngagementScore = 0,
+                            LeadershipScore = 0,
+                            SoftSkillScore = 0,
+                            TechnicalSkillScore = 0,
                             manager_id = 2L,
                             name = "Isabel Pineda Salcedo",
                             position = "Ingeniera QA",
@@ -600,6 +660,10 @@ namespace Synaptica.API.Migrations
                         new
                         {
                             id = 123495L,
+                            EngagementScore = 0,
+                            LeadershipScore = 0,
+                            SoftSkillScore = 0,
+                            TechnicalSkillScore = 0,
                             manager_id = 2L,
                             name = "Antonio Salcedo López",
                             position = "DevOps Engineer",
@@ -608,6 +672,10 @@ namespace Synaptica.API.Migrations
                         new
                         {
                             id = 123525L,
+                            EngagementScore = 0,
+                            LeadershipScore = 0,
+                            SoftSkillScore = 0,
+                            TechnicalSkillScore = 0,
                             manager_id = 2L,
                             name = "Ana Paula Montoya Estrada",
                             position = "Analista de Negocio",
@@ -616,6 +684,10 @@ namespace Synaptica.API.Migrations
                         new
                         {
                             id = 123456L,
+                            EngagementScore = 0,
+                            LeadershipScore = 0,
+                            SoftSkillScore = 0,
+                            TechnicalSkillScore = 0,
                             manager_id = 1L,
                             name = "Ana María García López",
                             position = "Arquitecta de Software",
@@ -624,6 +696,10 @@ namespace Synaptica.API.Migrations
                         new
                         {
                             id = 123643L,
+                            EngagementScore = 0,
+                            LeadershipScore = 0,
+                            SoftSkillScore = 0,
+                            TechnicalSkillScore = 0,
                             manager_id = 4L,
                             name = "Lina Morales Díaz",
                             position = "Project Manager",
@@ -632,6 +708,10 @@ namespace Synaptica.API.Migrations
                         new
                         {
                             id = 123529L,
+                            EngagementScore = 0,
+                            LeadershipScore = 0,
+                            SoftSkillScore = 0,
+                            TechnicalSkillScore = 0,
                             manager_id = 4L,
                             name = "Julio Calderón Pineda",
                             position = "Consultor SAP",
@@ -640,6 +720,10 @@ namespace Synaptica.API.Migrations
                         new
                         {
                             id = 654321L,
+                            EngagementScore = 0,
+                            LeadershipScore = 0,
+                            SoftSkillScore = 0,
+                            TechnicalSkillScore = 0,
                             manager_id = 2L,
                             name = "Juan Peréz",
                             position = "Desarrollador Mobile",
@@ -648,6 +732,10 @@ namespace Synaptica.API.Migrations
                         new
                         {
                             id = 123462L,
+                            EngagementScore = 0,
+                            LeadershipScore = 0,
+                            SoftSkillScore = 0,
+                            TechnicalSkillScore = 0,
                             manager_id = 5L,
                             name = "Miguel Ángel Torres Jiménez",
                             position = "Gerente de Tecnología",
@@ -656,6 +744,10 @@ namespace Synaptica.API.Migrations
                         new
                         {
                             id = 12349L,
+                            EngagementScore = 0,
+                            LeadershipScore = 0,
+                            SoftSkillScore = 0,
+                            TechnicalSkillScore = 0,
                             manager_id = 2L,
                             name = "Jose Miguel Ospina ",
                             position = "Líder Técnico",
@@ -715,7 +807,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("ProjectId");
 
-                    b.ToTable("estimations");
+                    b.ToTable("estimations", (string)null);
                 });
 
             modelBuilder.Entity("Synaptica.API.Model.ExtraHour", b =>
@@ -790,7 +882,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("id");
 
-                    b.ToTable("extra_hours");
+                    b.ToTable("extra_hours", (string)null);
 
                     b.HasData(
                         new
@@ -958,7 +1050,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasKey("id");
 
-                    b.ToTable("extra_hours_config");
+                    b.ToTable("extra_hours_config", (string)null);
 
                     b.HasData(
                         new
@@ -1009,7 +1101,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("interaction_logs");
+                    b.ToTable("interaction_logs", (string)null);
                 });
 
             modelBuilder.Entity("Synaptica.API.Model.InterviewFeedback", b =>
@@ -1045,7 +1137,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("InterviewerId");
 
-                    b.ToTable("interview_feedbacks");
+                    b.ToTable("interview_feedbacks", (string)null);
                 });
 
             modelBuilder.Entity("Synaptica.API.Model.JobApplication", b =>
@@ -1083,7 +1175,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("VacancyId");
 
-                    b.ToTable("job_applications");
+                    b.ToTable("job_applications", (string)null);
                 });
 
             modelBuilder.Entity("Synaptica.API.Model.Manager", b =>
@@ -1099,7 +1191,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasKey("manager_id");
 
-                    b.ToTable("managers");
+                    b.ToTable("managers", (string)null);
 
                     b.HasData(
                         new
@@ -1200,7 +1292,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("ChannelId");
 
-                    b.ToTable("marketing_campaigns");
+                    b.ToTable("marketing_campaigns", (string)null);
                 });
 
             modelBuilder.Entity("Synaptica.API.Model.MarketingCase", b =>
@@ -1245,7 +1337,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("marketing_cases");
+                    b.ToTable("marketing_cases", (string)null);
 
                     b.HasData(
                         new
@@ -1322,7 +1414,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("marketing_channels");
+                    b.ToTable("marketing_channels", (string)null);
 
                     b.HasData(
                         new
@@ -1425,7 +1517,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("ChannelId");
 
-                    b.ToTable("marketing_investments");
+                    b.ToTable("marketing_investments", (string)null);
 
                     b.HasData(
                         new
@@ -1816,7 +1908,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("notifications");
+                    b.ToTable("notifications", (string)null);
                 });
 
             modelBuilder.Entity("Synaptica.API.Model.PayrollConcept", b =>
@@ -1851,7 +1943,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("payroll_concepts");
+                    b.ToTable("payroll_concepts", (string)null);
 
                     b.HasData(
                         new
@@ -1922,7 +2014,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("PayrollEntryId");
 
-                    b.ToTable("payroll_details");
+                    b.ToTable("payroll_details", (string)null);
                 });
 
             modelBuilder.Entity("Synaptica.API.Model.PayrollEntry", b =>
@@ -1966,7 +2058,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("PeriodId");
 
-                    b.ToTable("payroll_entries");
+                    b.ToTable("payroll_entries", (string)null);
                 });
 
             modelBuilder.Entity("Synaptica.API.Model.PayrollPeriod", b =>
@@ -1997,7 +2089,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("payroll_periods");
+                    b.ToTable("payroll_periods", (string)null);
                 });
 
             modelBuilder.Entity("Synaptica.API.Model.Project", b =>
@@ -2053,7 +2145,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("projects");
+                    b.ToTable("projects", (string)null);
 
                     b.HasData(
                         new
@@ -2152,7 +2244,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("ProjectId");
 
-                    b.ToTable("project_assignments");
+                    b.ToTable("project_assignments", (string)null);
 
                     b.HasData(
                         new
@@ -2267,7 +2359,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("prospects");
+                    b.ToTable("prospects", (string)null);
 
                     b.HasData(
                         new
@@ -2344,7 +2436,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasKey("id");
 
-                    b.ToTable("users");
+                    b.ToTable("users", (string)null);
 
                     b.HasData(
                         new
@@ -2538,7 +2630,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("vacancies");
+                    b.ToTable("vacancies", (string)null);
 
                     b.HasData(
                         new
@@ -2642,7 +2734,7 @@ namespace Synaptica.API.Migrations
 
                     b.HasIndex("Status");
 
-                    b.ToTable("vacation_requests");
+                    b.ToTable("vacation_requests", (string)null);
                 });
 
             modelBuilder.Entity("Synaptica.API.Model.Activity", b =>

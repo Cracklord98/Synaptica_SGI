@@ -1,4 +1,4 @@
-﻿using Synaptica.API.Model;
+using Synaptica.API.Model;
 using Synaptica.API.Data;
 using Microsoft.EntityFrameworkCore;
 using Synaptica.API.Repositories.Interfaces;
@@ -17,7 +17,7 @@ namespace Synaptica.API.Repositories.Implementations
 
         public async Task<List<Employee>> GetEmployeesByManagerIdAsync(long managerId)
         {
-            return await _context.Employees
+            return await _context.Employees.AsNoTracking()
                 .Include(e => e.manager)
                 .ThenInclude(m => m!.User)
                 .Where(e => e.manager_id == managerId)
@@ -26,7 +26,7 @@ namespace Synaptica.API.Repositories.Implementations
 
         public async Task<Employee?> GetByIdAsync(long id)
         {
-            return await _context.Employees
+            return await _context.Employees.AsNoTracking()
                 .Include(e => e.manager)
                 .ThenInclude(m => m!.User)
                 .FirstOrDefaultAsync(e => e.id == id);
@@ -34,7 +34,7 @@ namespace Synaptica.API.Repositories.Implementations
 
         public async Task<List<Employee>> GetAllAsync()
         {
-            return await _context.Employees
+            return await _context.Employees.AsNoTracking()
                 .Include(e => e.manager)
                  .ThenInclude(m => m!.User)
                 .ToListAsync();

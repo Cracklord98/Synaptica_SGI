@@ -16,7 +16,7 @@ namespace Synaptica.API.Repositories.Implementations
 
         public async Task<IEnumerable<Activity>> GetAllAsync()
         {
-            return await _context.Activities
+            return await _context.Activities.AsNoTracking()
                 .Include(a => a.Employee)
                 .Include(a => a.Project)
                 .OrderByDescending(a => a.ScheduledDate)
@@ -25,7 +25,7 @@ namespace Synaptica.API.Repositories.Implementations
 
         public async Task<Activity?> GetByIdAsync(long id)
         {
-            return await _context.Activities
+            return await _context.Activities.AsNoTracking()
                 .Include(a => a.Employee)
                 .Include(a => a.Project)
                 .FirstOrDefaultAsync(a => a.Id == id);
@@ -60,7 +60,7 @@ namespace Synaptica.API.Repositories.Implementations
 
         public async Task<IEnumerable<Activity>> GetByEmployeeIdAsync(long employeeId)
         {
-            return await _context.Activities
+            return await _context.Activities.AsNoTracking()
                 .Include(a => a.Project)
                 .Where(a => a.EmployeeId == employeeId)
                 .OrderByDescending(a => a.ScheduledDate)
@@ -69,7 +69,7 @@ namespace Synaptica.API.Repositories.Implementations
 
         public async Task<IEnumerable<Activity>> GetByProjectIdAsync(long projectId)
         {
-            return await _context.Activities
+            return await _context.Activities.AsNoTracking()
                 .Include(a => a.Employee)
                 .Where(a => a.ProjectId == projectId)
                 .OrderByDescending(a => a.ScheduledDate)
@@ -78,7 +78,7 @@ namespace Synaptica.API.Repositories.Implementations
 
         public async Task<IEnumerable<Activity>> GetByDateRangeAsync(DateTime startDate, DateTime endDate)
         {
-            return await _context.Activities
+            return await _context.Activities.AsNoTracking()
                 .Include(a => a.Employee)
                 .Include(a => a.Project)
                 .Where(a => a.ScheduledDate >= startDate && a.ScheduledDate <= endDate)
@@ -88,7 +88,7 @@ namespace Synaptica.API.Repositories.Implementations
 
         public async Task<IEnumerable<Activity>> GetByEmployeeAndDateRangeAsync(long employeeId, DateTime startDate, DateTime endDate)
         {
-            return await _context.Activities
+            return await _context.Activities.AsNoTracking()
                 .Include(a => a.Project)
                 .Where(a => a.EmployeeId == employeeId && a.ScheduledDate >= startDate && a.ScheduledDate <= endDate)
                 .OrderBy(a => a.ScheduledDate)
@@ -97,7 +97,7 @@ namespace Synaptica.API.Repositories.Implementations
 
         public async Task<IEnumerable<Activity>> GetByStatusAsync(string status)
         {
-            return await _context.Activities
+            return await _context.Activities.AsNoTracking()
                 .Include(a => a.Employee)
                 .Include(a => a.Project)
                 .Where(a => a.Status == status)
@@ -108,7 +108,7 @@ namespace Synaptica.API.Repositories.Implementations
         public async Task<IEnumerable<Activity>> GetOverdueActivitiesAsync()
         {
             var today = DateTime.Today;
-            return await _context.Activities
+            return await _context.Activities.AsNoTracking()
                 .Include(a => a.Employee)
                 .Include(a => a.Project)
                 .Where(a => a.DueDate.HasValue && a.DueDate.Value.Date < today && a.Status != "completed")
@@ -119,7 +119,7 @@ namespace Synaptica.API.Repositories.Implementations
         public async Task<IEnumerable<Activity>> GetWeeklyActivitiesAsync(long employeeId, DateTime weekStart)
         {
             var weekEnd = weekStart.AddDays(7);
-            return await _context.Activities
+            return await _context.Activities.AsNoTracking()
                 .Include(a => a.Project)
                 .Where(a => a.EmployeeId == employeeId && a.ScheduledDate >= weekStart && a.ScheduledDate < weekEnd)
                 .OrderBy(a => a.ScheduledDate)
@@ -128,7 +128,7 @@ namespace Synaptica.API.Repositories.Implementations
 
         public async Task<IEnumerable<Activity>> GetMonthlyActivitiesAsync(long employeeId, int year, int month)
         {
-            return await _context.Activities
+            return await _context.Activities.AsNoTracking()
                 .Include(a => a.Project)
                 .Where(a => a.EmployeeId == employeeId && a.ScheduledDate.Year == year && a.ScheduledDate.Month == month)
                 .OrderBy(a => a.ScheduledDate)

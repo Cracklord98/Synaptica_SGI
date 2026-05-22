@@ -141,37 +141,62 @@
       max-width: 500px;
 
       .ant-input-search {
-        .ant-input {
+        background: transparent;
+        border: none;
+        
+        // Target the wrapper of the search input
+        .ant-input-wrapper {
+          display: flex;
+          align-items: center;
+        }
+
+        .ant-input-affix-wrapper {
           height: 52px;
           border-radius: 14px 0 0 14px;
           background: rgba(255, 255, 255, 0.03);
           border: 1px solid rgba(255, 255, 255, 0.1);
-          color: white;
           padding: 0 1.5rem;
 
           [data-theme="light"] & {
             background: #f8fafc;
             border-color: rgba(15, 23, 42, 0.1);
-            color: #0c1222;
           }
 
-          &:focus {
+          .ant-input {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            height: 100% !important;
+            padding: 0 !important;
+            color: white;
+
+            [data-theme="light"] & {
+              color: #0c1222;
+            }
+          }
+
+          &:focus-within {
             border-color: var(--synaptica-gold);
             box-shadow: 0 0 0 4px rgba(241, 163, 35, 0.1);
           }
         }
 
         .ant-input-group-addon {
+          position: relative;
+          left: -1px; // Slight overlap to prevent double border line or gaps
+
           .ant-btn {
             height: 52px;
             border-radius: 0 14px 14px 0 !important;
             background: var(--synaptica-gold);
-            border: none;
-            width: 60px;
+            border: 1px solid var(--synaptica-gold);
+            width: 80px;
             color: var(--synaptica-dark);
+            font-weight: 700;
 
             &:hover {
               background: var(--synaptica-gold-light);
+              border-color: var(--synaptica-gold-light);
             }
           }
         }
@@ -313,9 +338,10 @@
     margin-bottom: 4px;
   }
 
-  .ant-input,
   .ant-input-number,
-  .ant-select-selector {
+  .ant-input-affix-wrapper,
+  .ant-select-selector,
+  .ant-input:not(.ant-input-affix-wrapper .ant-input):not(.ant-input-group .ant-input) {
     background: rgba(255, 255, 255, 0.02) !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-radius: 12px !important;
@@ -338,22 +364,42 @@
     }
 
     &:focus,
+    &:focus-within,
     &:hover {
       border-color: var(--synaptica-gold) !important;
       box-shadow: 0 0 0 4px rgba(241, 163, 35, 0.1) !important;
     }
   }
 
-  .ant-input-placeholder {
-    color: rgba(255, 255, 255, 0.3) !important;
+  // Ensure inner elements don't have their own borders/backgrounds when wrapped
+  .ant-input-affix-wrapper .ant-input,
+  .ant-input-group .ant-input,
+  .ant-input-number-input-wrap .ant-input-number-input {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    height: 100% !important;
+    color: inherit !important;
+  }
 
-    [data-theme="light"] & {
-      color: #94a3b8 !important;
+  .ant-input-number-input-wrap {
+    width: 100%;
+    height: 100%;
+  }
+
+  .ant-input-number {
+    padding: 0 !important; // InputNumber handles its own padding via the input field
+    overflow: hidden;
+    
+    .ant-input-number-input {
+      padding: 0 1rem !important;
+      height: 46px !important;
     }
   }
 
-  .ant-input-number-input {
-    height: 46px !important;
+  .ant-select-selector {
+    padding: 0 0.5rem !important;
   }
 
   .ant-select-selection-item {

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useContext } from "react";
 import { Calculator, CalendarDays, ArrowRight } from "lucide-react";
 import {
   Card,
@@ -60,6 +60,7 @@ import ProjectService from "../../../api/project.api";
 import { getAllEmployees } from "../../../api/employee.api";
 import ActivityService from "../../../api/activity.api";
 import { getEstimationsByProject } from "../../../api/estimation.api";
+import { ThemeContext } from "../../../context/ThemeContext";
 import "./ProjectManagementPage.scss";
 
 dayjs.locale("es");
@@ -115,6 +116,7 @@ const ASSIGNMENT_ROLES = [
 ];
 
 const ProjectManagementPage = () => {
+  const { theme, isDark } = useContext(ThemeContext) || { theme: "light", isDark: false };
   const [projects, setProjects] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [selectedProject, setSelectedProject] = useState(null);
@@ -138,7 +140,21 @@ const ProjectManagementPage = () => {
         ProjectService.getProjectsWithAssignments(),
         getAllEmployees(),
       ]);
-      setProjects(projectsRes);
+      
+      // Normalize statuses and values from database seed data
+      const normalizedProjects = projectsRes.map(p => {
+        let status = p.status;
+        if (status === 'InProgress' || status === 'in_progress') status = 'active';
+        if (status === 'Planning' || status === 'planning') status = 'active';
+        if (status === 'Completed') status = 'completed';
+        
+        return {
+          ...p,
+          status: status
+        };
+      });
+
+      setProjects(normalizedProjects);
       setEmployees(employeesRes);
     } catch (error) {
       console.error("Error loading projects:", error);
@@ -151,8 +167,9 @@ const ProjectManagementPage = () => {
   // Load team dashboard
   const loadTeamDashboard = useCallback(async () => {
     try {
-      const startDate = dayjs().subtract(30, "days").format("YYYY-MM-DD");
-      const endDate = dayjs().format("YYYY-MM-DD");
+      // Use 2 years back to ensure 2025 seed data is correctly loaded and displayed
+      const startDate = dayjs().subtract(2, "years").format("YYYY-MM-DD");
+      const endDate = dayjs().add(1, "month").format("YYYY-MM-DD");
       const dashboardRes = await ActivityService.getTeamDashboard(
         startDate,
         endDate,
@@ -514,16 +531,17 @@ const ProjectManagementPage = () => {
 
   // Render dashboard
   const renderDashboard = () => {
-    // Prepare data for charts
+    // Prepare data for charts with fallback budget/default hours
     const projectDistribution = projects
-      .map((p, index) => ({
-        name: p.name,
-        hours:
-          p.assignments?.reduce((sum, a) => sum + (a.assignedHours || 0), 0) ||
-          0,
-        color: COLORS[index % COLORS.length],
-      }))
-      .filter((p) => p.hours > 0);
+      .map((p, index) => {
+        const assignedHours = p.assignments?.reduce((sum, a) => sum + (a.assignedHours || 0), 0) || 0;
+        const hours = assignedHours || p.budgetHours || 40; // Fallback to budgetHours or 40
+        return {
+          name: p.name,
+          hours: hours,
+          color: COLORS[index % COLORS.length],
+        };
+      });
 
     const statusDistribution = PROJECT_STATUSES.map((status) => ({
       name: status.label,
@@ -586,20 +604,21 @@ const ProjectManagementPage = () => {
 
         <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
           <Col span={12}>
-            <Card title="Distribución de Horas por Proyecto">
-              <ResponsiveContainer width="100%" height={300}>
+            <Card title={<span style={{ color: 'var(--text-primary)' }}>Distribución de Horas por Proyecto</span>}>
+              <ResponsiveContainer key={activeTab} width="100%" height={300}>
                 <PieChart>
                   <Pie
                     data={projectDistribution}
                     cx="50%"
                     cy="50%"
                     labelLine={false}
-                    label={({ name, percent }) =>
-                      `${name.substring(0, 10)}... ${(percent * 100).toFixed(
-                        0,
-                      )}%`
-                    }
-                    outerRadius={100}
+                    label={({ name, percent }) => {
+                      if (!name) return "";
+                      const displayName = name.length > 12 ? `${name.substring(0, 12)}...` : name;
+                      const displayPercent = percent && !isNaN(percent) ? (percent * 100).toFixed(0) : "0";
+                      return `${displayName} ${displayPercent}%`;
+                    }}
+                    outerRadius={95}
                     fill="#8884d8"
                     dataKey="hours"
                   >
@@ -607,22 +626,38 @@ const ProjectManagementPage = () => {
                       <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
                   </Pie>
-                  <RechartsTooltip />
-                  <Legend />
+                  <RechartsTooltip
+                    contentStyle={{
+                      backgroundColor: isDark ? "#1f1f1f" : "#ffffff",
+                      borderColor: isDark ? "#303030" : "#cccccc",
+                      borderRadius: "8px",
+                      color: isDark ? "#ffffff" : "#000000"
+                    }}
+                    itemStyle={{ color: isDark ? "#ffffff" : "#000000" }}
+                  />
+                  <Legend formatter={(value) => <span style={{ color: isDark ? "#ffffff" : "#555555" }}>{value}</span>} />
                 </PieChart>
               </ResponsiveContainer>
             </Card>
           </Col>
 
           <Col span={12}>
-            <Card title="Proyectos por Estado">
-              <ResponsiveContainer width="100%" height={300}>
+            <Card title={<span style={{ color: 'var(--text-primary)' }}>Proyectos por Estado</span>}>
+              <ResponsiveContainer key={activeTab} width="100%" height={300}>
                 <BarChart data={statusDistribution}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" />
-                  <YAxis />
-                  <RechartsTooltip />
-                  <Bar dataKey="value" fill="#1890ff">
+                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.08)"} />
+                  <XAxis dataKey="name" stroke={isDark ? "rgba(255, 255, 255, 0.45)" : "#555555"} />
+                  <YAxis stroke={isDark ? "rgba(255, 255, 255, 0.45)" : "#555555"} />
+                  <RechartsTooltip
+                    contentStyle={{
+                      backgroundColor: isDark ? "#1f1f1f" : "#ffffff",
+                      borderColor: isDark ? "#303030" : "#cccccc",
+                      borderRadius: "8px",
+                      color: isDark ? "#ffffff" : "#000000"
+                    }}
+                    itemStyle={{ color: isDark ? "#ffffff" : "#000000" }}
+                  />
+                  <Bar dataKey="value" fill="#1890ff" radius={[4, 4, 0, 0]}>
                     {statusDistribution.map((entry, index) => (
                       <Cell
                         key={`cell-${index}`}
@@ -638,17 +673,26 @@ const ProjectManagementPage = () => {
 
         <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
           <Col span={24}>
-            <Card title="Horas por Empleado (Últimos 30 días)">
-              <ResponsiveContainer width="100%" height={300}>
+            <Card title={<span style={{ color: 'var(--text-primary)' }}>Horas de Trabajo por Colaborador</span>}>
+              <ResponsiveContainer key={activeTab} width="100%" height={300}>
                 <BarChart data={employeeHours} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis type="number" />
-                  <YAxis dataKey="employeeName" type="category" width={150} />
-                  <RechartsTooltip />
+                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.08)"} />
+                  <XAxis type="number" stroke={isDark ? "rgba(255, 255, 255, 0.45)" : "#555555"} />
+                  <YAxis dataKey="employeeName" type="category" width={150} stroke={isDark ? "rgba(255, 255, 255, 0.45)" : "#555555"} />
+                  <RechartsTooltip
+                    contentStyle={{
+                      backgroundColor: isDark ? "#1f1f1f" : "#ffffff",
+                      borderColor: isDark ? "#303030" : "#cccccc",
+                      borderRadius: "8px",
+                      color: isDark ? "#ffffff" : "#000000"
+                    }}
+                    itemStyle={{ color: isDark ? "#ffffff" : "#000000" }}
+                  />
                   <Bar
                     dataKey="totalHours"
-                    fill="#52c41a"
+                    fill="#f1a323"
                     name="Horas Totales"
+                    radius={[0, 4, 4, 0]}
                   />
                 </BarChart>
               </ResponsiveContainer>
@@ -673,7 +717,7 @@ const ProjectManagementPage = () => {
 
                 return {
                   key: emp.id,
-                  employeeName: `${emp.firstName} ${emp.lastName}`,
+                  employeeName: emp.name || `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || 'Empleado',
                   projects: empProjects,
                   totalHours,
                   projectCount: empProjects.length,
@@ -777,6 +821,8 @@ const ProjectManagementPage = () => {
             footer={null}
             width={640}
             destroyOnClose
+            zIndex={1000}
+            className="project-management-modal"
           >
             {renderProjectDetails()}
           </Modal>
@@ -790,7 +836,7 @@ const ProjectManagementPage = () => {
           }
           key="dashboard"
         >
-          {renderDashboard()}
+          {activeTab === "dashboard" && renderDashboard()}
         </TabPane>
       </Tabs>
 
@@ -805,6 +851,8 @@ const ProjectManagementPage = () => {
         }}
         footer={null}
         width={600}
+        zIndex={1200}
+        className="project-management-modal"
       >
         <Form
           form={form}
@@ -838,12 +886,12 @@ const ProjectManagementPage = () => {
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item name="startDate" label="Fecha de Inicio">
-                <DatePicker style={{ width: "100%" }} format="DD/MM/YYYY" />
+                <DatePicker style={{ width: "100%" }} format="DD/MM/YYYY" getPopupContainer={trigger => trigger.parentNode} />
               </Form.Item>
             </Col>
             <Col span={12}>
               <Form.Item name="endDate" label="Fecha de Fin">
-                <DatePicker style={{ width: "100%" }} format="DD/MM/YYYY" />
+                <DatePicker style={{ width: "100%" }} format="DD/MM/YYYY" getPopupContainer={trigger => trigger.parentNode} />
               </Form.Item>
             </Col>
           </Row>
@@ -856,6 +904,7 @@ const ProjectManagementPage = () => {
                 rules={[{ required: true }]}
               >
                 <Select
+                  getPopupContainer={trigger => trigger.parentNode}
                   options={PROJECT_STATUSES.map((s) => ({
                     value: s.value,
                     label: s.label,
@@ -899,6 +948,8 @@ const ProjectManagementPage = () => {
         }}
         footer={null}
         width={500}
+        zIndex={1200}
+        className="project-management-modal"
       >
         <Form
           form={assignForm}
@@ -916,18 +967,19 @@ const ProjectManagementPage = () => {
             rules={[{ required: true, message: "Seleccione un empleado" }]}
           >
             <Select
+              getPopupContainer={trigger => trigger.parentNode}
               placeholder="Seleccione un empleado"
               showSearch
               optionFilterProp="children"
               options={employees.map((e) => ({
                 value: e.id,
-                label: `${e.firstName} ${e.lastName}`,
+                label: e.name || `${e.firstName || ''} ${e.lastName || ''}`.trim() || 'Empleado',
               }))}
             />
           </Form.Item>
 
           <Form.Item name="role" label="Rol" rules={[{ required: true }]}>
-            <Select options={ASSIGNMENT_ROLES} />
+            <Select getPopupContainer={trigger => trigger.parentNode} options={ASSIGNMENT_ROLES} />
           </Form.Item>
 
           <Form.Item name="assignedHours" label="Horas Asignadas">
@@ -937,12 +989,12 @@ const ProjectManagementPage = () => {
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item name="startDate" label="Fecha de Inicio">
-                <DatePicker style={{ width: "100%" }} format="DD/MM/YYYY" />
+                <DatePicker style={{ width: "100%" }} format="DD/MM/YYYY" getPopupContainer={trigger => trigger.parentNode} />
               </Form.Item>
             </Col>
             <Col span={12}>
               <Form.Item name="endDate" label="Fecha de Fin">
-                <DatePicker style={{ width: "100%" }} format="DD/MM/YYYY" />
+                <DatePicker style={{ width: "100%" }} format="DD/MM/YYYY" getPopupContainer={trigger => trigger.parentNode} />
               </Form.Item>
             </Col>
           </Row>

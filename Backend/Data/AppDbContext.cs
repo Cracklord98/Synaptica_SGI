@@ -9,10 +9,20 @@ namespace Synaptica.API.Data
         {
         }
 
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            optionsBuilder.ConfigureWarnings(warnings => 
+                warnings.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+            
+            base.OnConfiguring(optionsBuilder);
+        }
+
         // Core
         public DbSet<User> Users { get; set; }
         public DbSet<Employee> Employees { get; set; }
         public DbSet<Manager> Managers { get; set; }
+        public DbSet<EmployeeHistory> EmployeeHistories { get; set; }
+        public DbSet<PerformanceEvaluation> PerformanceEvaluations { get; set; }
 
         // Extra Hours
         public DbSet<ExtraHour> ExtraHours { get; set; }
@@ -29,6 +39,7 @@ namespace Synaptica.API.Data
         public DbSet<Vacancy> Vacancies { get; set; }
         public DbSet<Candidate> Candidates { get; set; }
         public DbSet<JobApplication> JobApplications { get; set; }
+        public DbSet<Interview> Interviews { get; set; }
         public DbSet<InterviewFeedback> InterviewFeedbacks { get; set; }
         public DbSet<Disability> Disabilities { get; set; }
         public DbSet<VacationRequest> VacationRequests { get; set; }

@@ -12,3 +12,4 @@ export * from './payroll.api';
 export * from './project.api';
 export * from './user.api';
 export * from './vacation.api';
+export * from './evaluation.api';

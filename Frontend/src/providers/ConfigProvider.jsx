@@ -6,6 +6,7 @@ import ConfigContext from "../context/ConfigContext";
 export const ConfigProvider = ({ children }) => {
   const [config, setConfig] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isReforma2026, setIsReforma2026] = useState(true);
 
   useEffect(() => {
     const fetchConfig = async () => {
@@ -58,7 +59,9 @@ export const ConfigProvider = ({ children }) => {
   }
 
   return (
-    <ConfigContext.Provider value={{ config, setConfig }}>
+    <ConfigContext.Provider
+      value={{ config, setConfig, isReforma2026, setIsReforma2026 }}
+    >
       {children}
     </ConfigContext.Provider>
   );

@@ -1,0 +1,11 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+C:\Users\pipet\Documents\Synaptica.NET\Backend\Model\Employee.cs(74,25): error CS0102: The type 'Employee' already contains a definition for 'manager' [C:\Users\pipet\Documents\Synaptica.NET\Backend\Synaptica.API.csproj]
+
+Build FAILED.
+
+C:\Users\pipet\Documents\Synaptica.NET\Backend\Model\Employee.cs(74,25): error CS0102: The type 'Employee' already contains a definition for 'manager' [C:\Users\pipet\Documents\Synaptica.NET\Backend\Synaptica.API.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:00.96

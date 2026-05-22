@@ -1,89 +1,112 @@
-# Modelo de Datos Strategico - Synaptica Operations Hub
+# 🏗️ Arquitectura de Datos - Synaptica Ecosystem
 
-Este documento detalla la arquitectura de datos de **Synaptica**, una solución de **Professional Services Automation (PSA)** diseñada para escalar las operaciones de consultoría de datos. El modelo ha sido estructurado para garantizar la trazabilidad total de la rentabilidad por proyecto, la eficiencia del talento y el cumplimiento normativo.
-
----
-
-## 🏗 Arquitectura de Entidades
-
-### 👥 Núcleo de Talento y Jerarquía
-- **USER**: La base de la identidad digital. Gestiona credenciales, roles de acceso (RBAC) y perfiles únicos.
-- **EMPLOYEE**: Perfil profesional extendido. Almacena data crítica como posición corporativa y base salarial para cálculos de rentabilidad.
-- **MANAGER**: Define la estructura de liderazgo. Actúa como el puente de aprobación para procesos operativos y administrativos.
-
-### 📊 Gestión de Proyectos (Core Business)
-- **PROJECT**: Representa el compromiso con el cliente. Controla presupuestos (`budget_hours`), cronogramas y estados de salud del proyecto.
-- **PROJECT_ASSIGNMENT**: El tejido que une al talento con la estrategia. Define qué consultor trabaja en qué proyecto, bajo qué rol y en qué periodo de tiempo.
-
-### ⏱ Operación y Productividad (Execution Layer)
-- **ACTIVITY**: La unidad mínima de trabajo. Captura el esfuerzo diario (Timesheets), categorizando el tiempo entre proyectos externos, formación interna y soporte técnico. Permite el análisis de desviación entre horas estimadas y reales.
-- **EXTRA_HOUR**: Sistema de gestión de tiempos excedentes. Integra un motor de cálculo legal que transforma horas brutas en valores ponderados según la normativa laboral colombiana.
-- **COMPENSATION_REQUEST**: Módulo de balance vida-trabajo. Permite la redención de tiempo laborado en días de descanso, gestionando el flujo completo de solicitud y aprobación.
-
-### ⚙ Configuración y Reglas de Negocio
-- **EXTRA_HOURS_CONFIG**: El cerebro paramétrico del sistema. Define los límites de seguridad, multiplicadores legales y franjas horarias operativas globales.
+Este documento detalla el diseño de la base de datos de **Synaptica**, estructurado para garantizar escalabilidad, trazabilidad financiera y gestión integral del talento humano. El modelo está normalizado para soportar operaciones complejas de consultoría y automatización de procesos administrativos.
 
 ---
 
-## 🔗 Relaciones Estratégicas
+## 📂 Módulos de Datos
 
-1. **Visibilidad de Proyecto**: Un `PROJECT` centraliza múltiples `ACTIVITY` y `PROJECT_ASSIGNMENT`, permitiendo auditar el consumo del presupuesto en tiempo real.
-2. **Supervisión Directa**: Un `MANAGER` tiene visibilidad sobre los `EMPLOYEE` a su cargo, siendo el autorizador final de sus reportes de `EXTRA_HOUR` y `COMPENSATION_REQUEST`.
-3. **Productividad del Consultor**: Un `EMPLOYEE` genera un historial de `ACTIVITY` que alimenta directamente los dashboards de eficiencia y los reportes de facturación.
+### 👥 1. Núcleo de Identidad y Talento (Human Capital)
+*Gestiona la estructura organizacional y el acceso.*
+- **USER**: Base de autenticación y RBAC (Admin, Manager, Consultor).
+- **EMPLOYEE**: Perfil maestro del colaborador (salario base, cargo, departamento).
+- **MANAGER**: Define la jerarquía de reporte y flujos de aprobación.
+- **VACATION_REQUEST / DISABILITY**: Seguimiento de ausentismos y bienestar.
+
+### 📊 2. Operación de Consultoría (PSA Core)
+*Controla la ejecución de proyectos y el esfuerzo.*
+- **PROJECT**: Entidad comercial (presupuesto, cliente, estado).
+- **PROJECT_ASSIGNMENT**: Vinculación de consultores con roles específicos en proyectos.
+- **ACTIVITY**: Registro granular de tiempos (Timesheets) y desviaciones.
+
+### 💰 3. Nómina y Compliance (Finance & Legal)
+*Automatiza el cumplimiento normativo colombiano.*
+- **EXTRA_HOUR**: Registros de recargos calculados por el motor legal.
+- **COMPENSATION_REQUEST**: Gestión de días de descanso compensatorios.
+- **PAYROLL_ENTRY / PERIOD**: Consolidación de pagos y conceptos salariales.
+- **EXTRA_HOURS_CONFIG**: Parámetros globales (multiplicadores, límites legales).
+
+### 📢 4. Growth & Marketing (Commercial Layer)
+*Métricas de atracción y posicionamiento.*
+- **MARKETING_CAMPAIGN**: Iniciativas de captación y sus KPIs.
+- **MARKETING_CHANNEL**: Canales de difusión (LinkedIn, Ads, Eventos).
+- **MARKETING_CASE**: Repositorio de éxitos para preventa.
+- **MARKETING_INVESTMENT**: Registro de gastos publicitarios.
+
+### 🎯 5. Atracción de Talento (Selection Hub)
+*Pipeline de reclutamiento.*
+- **VACANCY**: Publicaciones de vacantes abiertas.
+- **CANDIDATE**: Base de datos de talento externo.
+- **JOB_APPLICATION**: Estado de los candidatos en el embudo.
+- **INTERVIEW_FEEDBACK**: Evaluación cualitativa de prospectos.
 
 ---
 
-## 📝 Diagrama ER (Mermaid)
+## 🔗 Relaciones Clave (Mermaid ER)
 
 ```mermaid
 erDiagram
-    USER ||--|| MANAGER : "define identidad de"
-    USER ||--|| EMPLOYEE : "define identidad de"
-    MANAGER ||--o{ EMPLOYEE : "lidera equipo de"
+    %% Core & Identity
+    USER ||--|| EMPLOYEE : "es"
+    MANAGER ||--o{ EMPLOYEE : "supervisa"
+    EMPLOYEE ||--o{ VACATION_REQUEST : "solicita"
     
-    PROJECT ||--o{ PROJECT_ASSIGNMENT : "requiere"
-    EMPLOYEE ||--o{ PROJECT_ASSIGNMENT : "es asignado a"
+    %% Operations
+    PROJECT ||--o{ PROJECT_ASSIGNMENT : "asigna"
+    EMPLOYEE ||--o{ PROJECT_ASSIGNMENT : "participa en"
+    PROJECT ||--o{ ACTIVITY : "registra en"
+    EMPLOYEE ||--o{ ACTIVITY : "reporta"
     
-    PROJECT ||--o{ ACTIVITY : "consume tiempo en"
-    EMPLOYEE ||--o{ ACTIVITY : "reporta esfuerzo en"
+    %% Marketing
+    MARKETING_CHANNEL ||--o{ MARKETING_CAMPAIGN : "difunde"
+    MARKETING_CAMPAIGN ||--o{ MARKETING_INVESTMENT : "requiere"
     
-    EMPLOYEE ||--o{ EXTRA_HOUR : "genera registros de"
-    MANAGER ||--o{ EXTRA_HOUR : "valida y aprueba"
+    %% Talent Acquisition
+    VACANCY ||--o{ JOB_APPLICATION : "recibe"
+    CANDIDATE ||--o{ JOB_APPLICATION : "aplica"
+    JOB_APPLICATION ||--o{ INTERVIEW_FEEDBACK : "genera"
     
-    EMPLOYEE ||--o{ COMPENSATION_REQUEST : "solicita"
-    MANAGER ||--o{ COMPENSATION_REQUEST : "gestiona"
-    
-    EXTRA_HOURS_CONFIG ||..o{ EXTRA_HOUR : "parametriza motor de"
+    %% Payroll
+    EMPLOYEE ||--o{ PAYROLL_ENTRY : "recibe pago"
+    PAYROLL_PERIOD ||--o{ PAYROLL_ENTRY : "contiene"
+    PAYROLL_ENTRY ||--o{ PAYROLL_DETAIL : "desglosa"
 
     USER {
-        long id PK "Identificador único"
-        string email "Correo corporativo"
-        string username "ID de acceso"
-        string role "Admin, Manager, Consultor"
+        long id PK
+        string email
+        string role
+    }
+
+    EMPLOYEE {
+        long id PK
+        string position
+        double base_salary
     }
 
     PROJECT {
         long id PK
-        string name "Nombre del proyecto"
-        string client_name "Nombre del cliente"
-        string status "Active, Completed, OnHold"
-        double budget_hours "Presupuesto de horas"
+        string name
+        double budget_hours
     }
-
-    ACTIVITY {
+    
+    MARKETING_CAMPAIGN {
         long id PK
-        long project_id FK "Enlace a proyecto"
-        long employee_id FK "Enlace a consultor"
-        string activity_type "Project, Training, Support"
-        double estimated_hours "Esfuerzo planificado"
-        double actual_hours "Esfuerzo real ejecutado"
+        string name
+        string target_audience
     }
 
-    EXTRA_HOUR {
-        int registry PK
-        long employee_id FK
-        datetime date "Fecha del reporte"
-        double total_hours "Horas trabajadas"
-        boolean approved "Estado de validación"
+    VACANCY {
+        long id PK
+        string title
+        string status
     }
 ```
+
+---
+
+## 🔒 Auditoría y Seguridad
+- **AUDIT_LOG**: Registro inmutable de cambios críticos en entidades sensibles.
+- **NOTIFICATION**: Sistema de alertas transversales (aprobaciones, cumpleaños, alertas de presupuesto).
+
+---
+*Ultima actualización: 2026-03-08*

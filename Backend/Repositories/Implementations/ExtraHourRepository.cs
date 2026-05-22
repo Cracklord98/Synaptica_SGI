@@ -1,4 +1,4 @@
-﻿using Synaptica.API.Data;
+using Synaptica.API.Data;
 using Synaptica.API.Model;
 using Synaptica.API.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -15,19 +15,19 @@ namespace Synaptica.API.Repositories.Implementations
             
         public async Task<List<ExtraHour>> FindExtraHoursByIdAsync(long id)
         {
-            return await _context.ExtraHours.Where(e => e.id == id).ToListAsync();
+            return await _context.ExtraHours.AsNoTracking().Where(e => e.id == id).ToListAsync();
         }
 
         public async Task<List<ExtraHour>> FindByDateRangeAsync(DateTime startDate, DateTime endDate)
         {
-            return await _context.ExtraHours
+            return await _context.ExtraHours.AsNoTracking()
                 .Where(e => e.date >= startDate && e.date <= endDate)
                 .ToListAsync();
         }
 
         public async Task<IEnumerable<ExtraHour>> FindExtraHoursByIdAndDateRangeAsync(long employeeId, DateTime startDate, DateTime endDate)
         {
-            return await _context.ExtraHours
+            return await _context.ExtraHours.AsNoTracking()
                 .Where(e => e.id == employeeId && e.date >= startDate && e.date <= endDate)
                 .OrderByDescending(e => e.date)
                 .ToListAsync();
@@ -35,7 +35,7 @@ namespace Synaptica.API.Repositories.Implementations
 
         public async Task<ExtraHour?> FindByRegistryAsync(long registry)
         {
-            return await _context.ExtraHours.FirstOrDefaultAsync(e => e.registry == registry);
+            return await _context.ExtraHours.AsNoTracking().FirstOrDefaultAsync(e => e.registry == registry);
         }
 
         public async Task<bool> DeleteByRegistryAsync(long registry)
@@ -69,7 +69,7 @@ namespace Synaptica.API.Repositories.Implementations
 
         public async Task<List<ExtraHour>> FindAllAsync()
         {
-            return await _context.ExtraHours.ToListAsync();
+            return await _context.ExtraHours.AsNoTracking().ToListAsync();
         }
                
     }

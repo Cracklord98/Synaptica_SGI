@@ -46,5 +46,11 @@ namespace Synaptica.API.Model
         [ForeignKey("manager_id")]
         public Manager? manager { get; set; }
 
+        // Las métricas analíticas (Performance, Potential, Scores, RiskLevel, Strengths, Opportunities)
+        // se movieron a PerformanceEvaluation para llevar historial anual de las competencias.
+        
+        [MaxLength(150)]
+        public string? Email { get; set; }
+
     }
 }

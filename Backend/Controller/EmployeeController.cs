@@ -1,4 +1,4 @@
-﻿using Synaptica.API.Model;
+using Synaptica.API.Model;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Synaptica.API.Service.Interfaces;
@@ -18,13 +18,20 @@ namespace Synaptica.API.Controller
         private readonly IUserRepository _userRepository;
         private readonly IManagerRepository _managerRepository;
         private readonly IUserService _userService;
+        private readonly IPerformanceEvaluationService _performanceEvaluationService;
 
-        public EmployeeController(IEmployeeService employeeService, IUserRepository usersRepo, IManagerRepository managerRepository, IUserService userService)
+        public EmployeeController(
+            IEmployeeService employeeService, 
+            IUserRepository usersRepo, 
+            IManagerRepository managerRepository, 
+            IUserService userService,
+            IPerformanceEvaluationService performanceEvaluationService)
         {
             _employeeService = employeeService;
             _userRepository = usersRepo;
             _managerRepository = managerRepository;
             _userService = userService;
+            _performanceEvaluationService = performanceEvaluationService;
         }
 
         [HttpGet("{id}")]
@@ -61,6 +68,69 @@ namespace Synaptica.API.Controller
         {
             var employees = await _employeeService.GetAllAsync();
             return Ok(employees);
+        }
+
+        [HttpGet("hierarchy")]
+        public async Task<IActionResult> GetHierarchy()
+        {
+            var employees = await _employeeService.GetAllAsync();
+            var allUsers = await _userRepository.GetAllAsync(); // Necesitamos los roles
+            var allEvaluations = await _performanceEvaluationService.GetAllAsync();
+            
+            // Create dictionary for fast role lookup
+            var roleDict = allUsers.ToDictionary(u => u.id, u => u.role);
+            var userDict = allUsers.ToDictionary(u => u.id, u => u.email);
+
+            // Create dictionary of latest evaluation for each employee
+            var latestEvalDict = allEvaluations
+                .GroupBy(pe => pe.EmployeeId)
+                .ToDictionary(g => g.Key, g => g.First());
+
+            // 1. Convert all employees to NodeDTOs
+            var lookup = employees.Select(e => {
+                PerformanceEvaluation? latestEval = latestEvalDict.TryGetValue(e.id, out var eval) ? eval : null;
+                
+                return new OrgChartNodeDTO
+                {
+                    Id = e.id,
+                    Name = e.name,
+                    Position = e.position,
+                    Department = e.department,
+                    Role = roleDict.ContainsKey(e.id) ? roleDict[e.id] : "empleado",
+                    RiskLevel = latestEval?.RiskLevel ?? "low", 
+                    Performance = latestEval?.Performance ?? e.performance ?? "medium", 
+                    Potential = latestEval?.Potential ?? e.potential ?? "medium", 
+                    TechnicalSkillScore = latestEval?.TechnicalSkillScore ?? 0,
+                    SoftSkillScore = latestEval?.SoftSkillScore ?? 0,
+                    EngagementScore = latestEval?.EngagementScore ?? 0,
+                    LeadershipScore = latestEval?.LeadershipScore ?? 0,
+                    Strengths = latestEval?.Strengths ?? "",
+                    Opportunities = latestEval?.Opportunities ?? "",
+                    Email = e.Email ?? (userDict.ContainsKey(e.id) ? userDict[e.id] : null),
+                    JoiningDate = e.joining_date
+                };
+            }).ToDictionary(n => n.Id, n => n);
+
+            List<OrgChartNodeDTO> roots = new List<OrgChartNodeDTO>();
+
+            // 2. Build the tree
+            foreach (var employee in employees)
+            {
+                var node = lookup[employee.id];
+                
+                // Si tiene un manager, y ese manager también es un empleado mapeado en el árbol
+                if (employee.manager_id.HasValue && lookup.ContainsKey(employee.manager_id.Value))
+                {
+                    lookup[employee.manager_id.Value].Children.Add(node);
+                }
+                else
+                {
+                    // Si no tiene manager o su manager no es un "empleado" (ej CEO top level), es un nodo raíz
+                    roots.Add(node);
+                }
+            }
+
+            return Ok(roots);
         }
 
         [HttpPost]

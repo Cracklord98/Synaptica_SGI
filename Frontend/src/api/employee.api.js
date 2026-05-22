@@ -83,3 +83,15 @@ export const deleteEmployee = async (employeeId) => {
     throw error.response?.data?.message ? new Error(error.response.data.message) : error;
   }
 };
+
+export const getOrganizationHierarchy = async () => {
+  try {
+    const response = await axios.get(`${API_CONFIG.BASE_URL}/api/employee/hierarchy`, {
+      headers: getAuthHeaders(),
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error al obtener la jerarquía empresarial:", error.message);
+    throw error;
+  }
+};

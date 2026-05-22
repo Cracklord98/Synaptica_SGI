@@ -36,5 +36,28 @@ namespace Synaptica.API.Model
 
         [MaxLength(2000)]
         public string? Description { get; set; }
+
+        [MaxLength(4000)]
+        public string? Requirements { get; set; } // JSON array of strings
+
+        [MaxLength(4000)]
+        public string? Responsibilities { get; set; } // JSON array of strings
+
+        [MaxLength(2000)]
+        public string? Benefits { get; set; } // JSON array of strings
+
+        [MaxLength(2000)]
+        public string? Skills { get; set; } // JSON array of strings (technical skills)
+
+        public int? ExperienceYears { get; set; }
+
+        [MaxLength(100)]
+        public string? EducationLevel { get; set; }
+
+        [Column("hiring_manager_id")]
+        public long? HiringManagerId { get; set; }
+
+        [ForeignKey("HiringManagerId")]
+        public Employee? HiringManager { get; set; }
     }
 }
